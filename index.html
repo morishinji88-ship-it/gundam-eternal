@@ -5867,9 +5867,9 @@ window.CloudSync = (function () {
 
         <div class="panel">
           <div class="panel-head">
-            <h2>🌐 当期最新活动实时看板${state.liveEventsMeta && state.liveEventsMeta.lastFetchedAt ? ` <span class="muted small">(${state.liveEventsMeta.lastFetchedAt} · 每日 JST 12:00 自动刷新)</span>` : ` <span class="muted small">(每日 JST 12:00 自动刷新)</span>`}</h2>
+            <h2>🌐 当期最新活动实时看板${state.liveEventsMeta && state.liveEventsMeta.lastFetchedAt ? ` <span class="muted small">(${state.liveEventsMeta.lastFetchedAt} · 每日 11:30 / 20:00 自动更新)</span>` : ` <span class="muted small">(每日 11:30 / 20:00 自动更新)</span>`}</h2>
             <div class="btn-group">
-              <button class="btn btn-sm btn-accent" data-refresh-live-events="1">🌐 联网刷新当期活动</button>
+              <button class="btn btn-xs btn-ghost" data-refresh-live-events="1" title="手动立即刷新当期活动（平时每天北京时间 11:30 与 20:00 打开即自动更新，无需手动点）">🔄</button>
               <button class="btn btn-sm btn-ghost" data-goto-tab="events">进活动区 →</button>
             </div>
           </div>
@@ -6388,18 +6388,20 @@ window.CloudSync = (function () {
         <div>
           <div class="zone-hero-kicker">EVENT &amp; FIERCE ENEMY ASSAULT // RAID COMMAND</div>
           <div class="zone-hero-title">⚡ イベント・強敵襲来（活动关卡 & 强敌复刻）</div>
-          <div class="zone-hero-desc">点击右侧「🌐 联网刷新当期活动」实时获取今天正在开放的新活动与卡池，并一键为任意新活动高难本生成日文逐手指令书！</div>
+          <div class="zone-hero-desc">每天北京时间 11:30 / 20:00 打开页面自动同步日服最新活动与卡池，并可一键为任意新活动高难本生成日文逐手指令书！</div>
         </div>
         <div class="zone-hero-right">
-          <button class="btn btn-sm btn-primary" data-refresh-live-events="1">🌐 联网刷新当期活动</button>
-          <button class="btn btn-sm btn-accent" data-new-zone-guide="EVENT">🌐 + 联网新建活动关卡攻略</button>
+          <button class="btn btn-sm btn-accent" data-new-zone-guide="EVENT">🌐 + 新建活动关卡攻略</button>
         </div>
       </div>
 
       <div class="panel" style="margin-bottom:16px;">
         <div class="panel-head">
-          <h2>📡 当前正在开放的活动（实时联网同步）</h2>
-          <span class="muted small">${state.liveEventsMeta && state.liveEventsMeta.lastFetchedAt ? "上次同步：" + state.liveEventsMeta.lastFetchedAt : "点击上方按钮同步今日最新活动"}</span>
+          <h2>📡 当前正在开放的活动（每日 11:30 / 20:00 自动更新）</h2>
+          <div class="btn-group" style="align-items:center;">
+            <span class="muted small">${state.liveEventsMeta && state.liveEventsMeta.lastFetchedAt ? "上次同步：" + state.liveEventsMeta.lastFetchedAt : "打开页面将自动同步今日最新活动"}</span>
+            <button class="btn btn-xs btn-ghost" data-refresh-live-events="1" title="手动立即刷新当期活动">🔄</button>
+          </div>
         </div>
         ${renderLiveEventsSummaryHtml(nextFierce)}
       </div>
@@ -6788,7 +6790,7 @@ window.CloudSync = (function () {
     }
     const refreshLiveEvBtn = e.target.closest("[data-refresh-live-events]");
     if (refreshLiveEvBtn) {
-      openLiveEventsModal();
+      triggerDirectLiveEventsRefresh(refreshLiveEvBtn);
       return;
     }
     const liveEvGuideBtn = e.target.closest("[data-live-event-guide]");
@@ -8206,31 +8208,85 @@ window.CloudSync = (function () {
     }
   }
 
-  // ==================== ⏰ 按游戏更新节奏（每日日本时间 12:00 / 北京时间 11:00）打开即静默自动刷新 ====================
-  function getLatestJstNoonWindowTs(nowMs = Date.now()) {
-    const JST_OFFSET_MS = 9 * 3600 * 1000;
-    const jstNow = new Date(nowMs + JST_OFFSET_MS);
-    const jstNoonUtcMs = Date.UTC(
-      jstNow.getUTCFullYear(),
-      jstNow.getUTCMonth(),
-      jstNow.getUTCDate(),
-      12, 0, 0, 0
-    ) - JST_OFFSET_MS;
-    return nowMs >= jstNoonUtcMs ? jstNoonUtcMs : (jstNoonUtcMs - 24 * 3600 * 1000);
+  // ==================== ⏰ 按游戏与攻略站更新节奏（每日北京时间 11:30 / 20:00 两档）打开即静默自动刷新 ====================
+  function getLatestAutoSyncWindowTs(nowMs = Date.now()) {
+    // 第1档：北京时间 11:30（日本时间 12:30，比游戏 12:00 换活动延后 30 分钟等 Game8 表格更新完）
+    // 第2档：北京时间 20:00（日本时间 21:00，覆盖晚间官方生放送/公告与傍晚更新）
+    const BJ_OFFSET_MS = 8 * 3600 * 1000;
+    const bjNow = new Date(nowMs + BJ_OFFSET_MS);
+    const y = bjNow.getUTCFullYear();
+    const m = bjNow.getUTCMonth();
+    const d = bjNow.getUTCDate();
+    const w1 = Date.UTC(y, m, d, 11, 30, 0, 0) - BJ_OFFSET_MS;
+    const w2 = Date.UTC(y, m, d, 20, 0, 0, 0) - BJ_OFFSET_MS;
+    if (nowMs >= w2) return w2;
+    if (nowMs >= w1) return w1;
+    return Date.UTC(y, m, d - 1, 20, 0, 0, 0) - BJ_OFFSET_MS;
   }
 
   let autoEventsSyncing = false;
+  async function triggerDirectLiveEventsRefresh(btn) {
+    if (autoEventsSyncing) {
+      showToast("⏳ 正在同步当期活动中，请稍候...");
+      return;
+    }
+    if (!window.PlannerUpdater || !window.PlannerUpdater.fetchLiveActiveEvents) return;
+    autoEventsSyncing = true;
+    const oldText = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "⏳"; }
+    showToast("⚡ 正在自动同步日服 Game8 最新当期活动...");
+    try {
+      const res = await window.PlannerUpdater.fetchLiveActiveEvents(state, { mode: "auto_wiki" });
+      state.liveEventsMeta = {
+        lastFetchedAt: res.lastFetchedAt,
+        lastSyncedAtMs: Date.now(),
+        isFierceEnemyActive: res.isFierceEnemyActive,
+        summary: res.summary,
+        activeEvents: res.activeEvents,
+        sources: res.sources
+      };
+      if (res.suggestedDailyTasks && res.suggestedDailyTasks.length) {
+        state.dailyTasks = res.suggestedDailyTasks.map((text, i) => ({
+          id: "d_live_" + i + "_" + Date.now(),
+          text,
+          done: false
+        }));
+      }
+      saveState();
+      renderAll();
+      showToast(res.syncNote || `✅ 已同步最新当期活动（共 ${res.activeEvents.length} 项）并更新每日清单！`);
+    } catch (err) {
+      showErrorModal(err, {
+        title: "⚠️ 刷新当期活动失败",
+        onSwitchManualMode: () => {
+          openLiveEventsModal();
+          const sel = document.getElementById("le-mode-select");
+          if (sel) {
+            sel.value = "manual_paste";
+            window.PlannerUpdater.setLiveFetchMode("manual_paste");
+            updateLiveEventsModeUI();
+            const ta = document.getElementById("le-manual-text");
+            if (ta) ta.focus();
+          }
+        }
+      });
+    } finally {
+      autoEventsSyncing = false;
+      if (btn) { btn.disabled = false; btn.textContent = oldText || "🔄"; }
+    }
+  }
+
   async function maybeAutoSyncLiveEvents(reason = "boot") {
     if (autoEventsSyncing) return;
     if (!window.PlannerUpdater || !window.PlannerUpdater.fetchLiveActiveEvents) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
 
     const meta = state.liveEventsMeta || {};
-    const latestWindowTs = getLatestJstNoonWindowTs(Date.now());
+    const latestWindowTs = getLatestAutoSyncWindowTs(Date.now());
     const lastSyncedMs = Number(meta.lastSyncedAtMs || 0);
     const hasEvents = Array.isArray(meta.activeEvents) && meta.activeEvents.length > 0;
 
-    // 如果从未同步过，或已跨过最新的「日本时间 12:00（北京时间 11:00）」游戏更新节点，则自动静默刷新！
+    // 如果从未同步过，或已跨过最新的「北京时间 11:30 / 20:00」更新节点，则自动静默刷新！
     if (hasEvents && lastSyncedMs >= latestWindowTs) return;
 
     autoEventsSyncing = true;
@@ -8253,9 +8309,8 @@ window.CloudSync = (function () {
       }
       saveState();
       renderAll();
-      showToast(`⚡ 已按日本时间 12:00 游戏更新节点自动同步最新当期活动（共 ${res.activeEvents.length} 项）`);
+      showToast(`⚡ 已自动同步最新当期活动（共 ${res.activeEvents.length} 项）`);
     } catch (e) {
-      // 后台自动刷新静默失败，不影响正常浏览
       console.warn("Auto live events sync skipped:", e && e.message ? e.message : e);
     } finally {
       autoEventsSyncing = false;
@@ -8269,9 +8324,9 @@ window.CloudSync = (function () {
   initLiveEventsModal();
   initCloudSyncModal();
   renderAll();
-  // 打开网页时自动检查是否已过最新日本时间 12:00 更新点，过了就自动刷新
+  // 打开网页时自动检查是否已跨过最新北京时间 11:30 / 20:00 节点
   maybeAutoSyncLiveEvents("boot");
-  // 手机 PWA 后台切回前台时也自动检查是否跨过新的日本时间 12:00 更新点
+  // 手机 PWA 后台切回前台时也自动检查
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") maybeAutoSyncLiveEvents("resume");
   });
