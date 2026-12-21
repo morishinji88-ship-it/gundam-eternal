@@ -1077,6 +1077,161 @@ tbody tr:last-child td { border-bottom: none; }
 }
 #toast.show { opacity: 1; transform: translateY(0); }
 
+/* ==================== 模型检测 / 免联网兜底 / 报错诊断弹窗 ==================== */
+.modal-error-backdrop { z-index: 120; }
+.modal-error-box {
+  max-width: 620px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-color: rgba(239, 68, 68, 0.55);
+}
+.error-diag-card {
+  border-radius: 11px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  background: rgba(239, 68, 68, 0.1);
+}
+.error-diag-card.diag-warn {
+  border-color: rgba(245, 158, 11, 0.48);
+  background: rgba(245, 158, 11, 0.1);
+}
+.error-diag-card.diag-info {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.1);
+}
+.error-diag-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fecaca;
+  margin-bottom: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.error-diag-card.diag-warn .error-diag-title { color: #fde68a; }
+.error-diag-card.diag-info .error-diag-title { color: #bae6fd; }
+.error-diag-list {
+  margin: 6px 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #e2e8f0;
+}
+.error-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.error-raw-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.error-raw-pre {
+  max-height: 220px;
+  overflow: auto;
+  background: rgba(4, 8, 18, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.mode-toggle-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  cursor: pointer;
+  font-size: 12.5px;
+}
+.mode-toggle-box.is-manual {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+.mode-toggle-box input[type="checkbox"] {
+  margin-top: 3px;
+  accent-color: var(--success);
+  flex-shrink: 0;
+}
+.manual-textarea {
+  width: 100%;
+  min-height: 112px;
+  resize: vertical;
+  background: rgba(7, 12, 24, 0.88);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  font-family: inherit;
+  line-height: 1.55;
+}
+.manual-textarea:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+}
+.model-pill-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  border-radius: 9px;
+  background: rgba(9, 15, 29, 0.72);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+.quick-wiki-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.quick-wiki-links a {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 99px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  text-decoration: none;
+}
+.quick-wiki-links a:hover { background: rgba(56, 189, 248, 0.24); }
+.custom-model-input {
+  margin-top: 5px;
+  width: 100%;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+@media (max-width: 680px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .modal-box { padding: 16px; }
+  #toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
+}
+
 </style>
 </head>
 <body>
@@ -1353,19 +1508,30 @@ tbody tr:last-child td { border-bottom: none; }
         <button class="btn btn-xs btn-ghost" id="btn-close-ocr">✕</button>
       </div>
 
-      <div class="api-config-box">
+      <div class="api-config-box" id="api-config-section">
         <div class="form-grid" style="margin: 0;">
-          <label>
+          <label class="full">
             Gemini API Key（仅存于本机浏览器，不上传第三方）
-            <div style="display:flex; gap:6px;">
-              <input type="password" id="ocr-api-key" placeholder="粘贴你的 AIza... Key" style="flex:1;" />
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <input type="password" id="ocr-api-key" placeholder="粘贴你的 AIza... Key" style="flex:1; min-width:180px;" />
               <button type="button" class="btn btn-xs btn-ghost" id="btn-save-apikey">保存</button>
+              <button type="button" class="btn btn-xs btn-primary" id="btn-detect-models">🔍 检测可用模型</button>
             </div>
+            <div id="model-detect-status" class="muted small" style="font-weight:400; margin-top:2px;">点击「检测可用模型」可实时拉取当前 Key 可调用的模型列表（也可在下拉框末尾手动输入模型 ID）</div>
           </label>
           <label>
-            识别模型（Gemini Interactions API v1）
+            🎬 识图 / 录屏同步默认模型
             <select id="ocr-model-select"></select>
+            <input type="text" id="ocr-model-custom" class="custom-model-input hidden" placeholder="输入自定义模型 ID，如 gemini-3.5-flash-lite" />
           </label>
+          <label>
+            🌐 活动刷新 / AI 查攻略默认模型
+            <select id="guide-model-select"></select>
+            <input type="text" id="guide-model-custom" class="custom-model-input hidden" placeholder="输入自定义模型 ID，如 gemini-3.8-flash" />
+          </label>
+        </div>
+        <div class="muted small" style="margin-top:8px; line-height:1.5;">
+          💡 <strong>免费层建议：</strong>优先选用 <code>gemini-3.5-flash-lite</code> / <code>gemini-3.8-flash</code> / <code>gemini-4-hydrogen</code> 等免费层稳定模型；Google Search 联网搜索工具在免费 Key 下通常配额为 0，若报 429 可在刷新活动或查攻略弹窗中一键切换为「手动粘贴文本解析」模式。
         </div>
       </div>
 
@@ -1412,9 +1578,17 @@ tbody tr:last-child td { border-bottom: none; }
         <h2 id="live-guide-title">🌐 AI 联网查最新攻略 + 按你 Box 定制</h2>
         <button class="btn btn-xs btn-ghost" id="btn-close-live-guide">✕</button>
       </div>
-      <p class="muted small" style="margin-bottom: 10px;">
-        程序会用你的 Gemini API Key 实时调用 <strong>Google 搜索</strong> 查阅 Game8 / Altema / Wikiwiki / 巴哈姆特最新敌人数据与走位，再严格结合你本地最新的 Box（含星数和武装等级）生成专属攻略并永久保存！
-      </p>
+      <div class="model-pill-bar">
+        <span>当前攻略模型：<strong id="lg-current-model" style="color:#7dd3fc; font-family:ui-monospace, monospace;"></strong></span>
+        <button type="button" class="btn btn-xs btn-ghost" data-open-api-config="1">⚙️ 切换模型 / 检测 Key</button>
+      </div>
+      <label class="mode-toggle-box" id="lg-mode-box">
+        <input type="checkbox" id="lg-disable-search" />
+        <div>
+          <strong>📋 关闭自动联网搜索，改为手动粘贴公告/攻略文本由 AI 解析更新</strong>
+          <div class="muted small">免费 API Key 通常不含 Google Search 联网工具配额（容易直接 429）。勾选此项后不调用联网搜索，直接由 AI 结合下方粘贴文本 / 实机截图与你的 Box 生成专属逐手指令书！</div>
+        </div>
+      </label>
 
       <form id="form-live-guide">
         <input type="hidden" id="lg-target-stage-id" value="" />
@@ -1436,8 +1610,18 @@ tbody tr:last-child td { border-bottom: none; }
             关卡名称 / 主题
             <input type="text" id="lg-name" required placeholder="例如：机动战士高达 00 / 南塔 15F / 最新强敌袭来" />
           </label>
+          <label class="full hidden" id="lg-manual-wrap">
+            粘贴攻略 / 敌人机制原文（免 Search Grounding 兜底模式）
+            <div class="quick-wiki-links">
+              <a href="https://game8.jp/ggene-eternal" target="_blank" rel="noopener">Game8 ↗</a>
+              <a href="https://appmedia.jp/ggene_eternal" target="_blank" rel="noopener">AppMedia ↗</a>
+              <a href="https://altema.jp/ggeneeternal" target="_blank" rel="noopener">Altema ↗</a>
+              <a href="https://forum.gamer.com.tw/B.php?bsn=74906" target="_blank" rel="noopener">巴哈姆特 ↗</a>
+            </div>
+            <textarea id="lg-manual-text" class="manual-textarea" placeholder="把攻略站的敌方配置、BOSS HP、支援攻击/防御次数、回合数、通关心得或游戏公告直接粘贴到这里（也可以只贴下方战场截图）..."></textarea>
+          </label>
           <label class="full">
-            出击限制提示（可选，不填则由 AI 联网自动查出）
+            出击限制提示（可选，不填则由 AI 自动识别）
             <input type="text" id="lg-restriction" placeholder="例如：仅限高达00系列、或仅限「突破力」标签、或无限制" />
           </label>
           <label class="full">
@@ -1446,7 +1630,7 @@ tbody tr:last-child td { border-bottom: none; }
           </label>
           <label class="full">
             附带实机敌军/开局战场截图（可选，最多 2 张，支持 Ctrl+V 粘贴，最防 AI 瞎编敌人！）
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-xs btn-ghost" id="btn-lg-pick-img">📎 选择战场截图</button>
               <button type="button" class="btn btn-xs btn-ghost" id="btn-lg-clear-img">清空</button>
               <span id="lg-img-status" class="muted small">未附截图（可直接在弹窗内 Ctrl+V 粘贴）</span>
@@ -1457,8 +1641,49 @@ tbody tr:last-child td { border-bottom: none; }
         </div>
 
         <div class="action-footer" style="justify-content: space-between; align-items: center;">
-          <span id="lg-status" class="muted small">将实时检索攻略站并读取你当前本地 Box</span>
+          <span id="lg-status" class="muted small">将结合你当前本地 Box 生成专属攻略</span>
           <button type="submit" class="btn btn-accent" id="btn-run-live-guide">🌐 联网生成并保存攻略</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 🌐 刷新当期活动 & 每日清单弹窗（支持联网搜索 & 免联网粘贴公告兜底） -->
+  <div id="modal-live-events" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg" onclick="event.stopPropagation()">
+      <div class="panel-head">
+        <h2>🌐 刷新当期活动 &amp; 更新每日清单</h2>
+        <button class="btn btn-xs btn-ghost" id="btn-close-live-events">✕</button>
+      </div>
+      <div class="model-pill-bar">
+        <span>当前活动模型：<strong id="le-current-model" style="color:#7dd3fc; font-family:ui-monospace, monospace;"></strong></span>
+        <button type="button" class="btn btn-xs btn-ghost" data-open-api-config="1">⚙️ 切换模型 / 检测 Key</button>
+      </div>
+      <label class="mode-toggle-box" id="le-mode-box">
+        <input type="checkbox" id="le-disable-search" />
+        <div>
+          <strong>📋 关闭自动联网搜索，改为手动粘贴公告/攻略文本由 AI 解析更新</strong>
+          <div class="muted small">免费 API Key 对 Google Search 联网搜索配额常为 0（会直接 429）。勾选后不调用 Search Grounding，直接粘贴活动公告/攻略站文字，即可正常解析并更新当期活动看板和每日清单！</div>
+        </div>
+      </label>
+
+      <form id="form-live-events">
+        <div id="le-auto-hint" class="callout" style="margin-bottom:12px;">
+          将调用 Gemini + <strong>Google Search</strong> 实时检索今日日服活动排期与卡池。若你的 API Key 为免费层且触发 429，请勾选上方开关切换为手动粘贴解析模式。
+        </div>
+        <div id="le-manual-wrap" class="hidden" style="margin-bottom:12px;">
+          <div class="muted small" style="margin-bottom:4px; font-weight:600; color:#cbd5e1;">粘贴游戏内公告 / 官方 X / 攻略站当前活动列表文本：</div>
+          <div class="quick-wiki-links">
+            <a href="https://game8.jp/ggene-eternal" target="_blank" rel="noopener">Game8 最新活动 ↗</a>
+            <a href="https://appmedia.jp/ggene_eternal" target="_blank" rel="noopener">AppMedia 活动速报 ↗</a>
+            <a href="https://altema.jp/ggeneeternal" target="_blank" rel="noopener">Altema 攻略 ↗</a>
+            <a href="https://x.com/ggene_eternal" target="_blank" rel="noopener">官方 X (@ggene_eternal) ↗</a>
+          </div>
+          <textarea id="le-manual-text" class="manual-textarea" rows="6" placeholder="直接把当前正在举办的活动公告、卡池时间、强敌袭来/世代之塔/大师联赛说明复制粘贴到这里即可..."></textarea>
+        </div>
+        <div class="action-footer" style="justify-content: space-between; align-items: center;">
+          <span id="le-status" class="muted small">准备同步当期活动与每日清单</span>
+          <button type="submit" class="btn btn-accent" id="btn-run-live-events">🌐 联网刷新当期活动</button>
         </div>
       </form>
     </div>
@@ -1519,6 +1744,30 @@ tbody tr:last-child td { border-bottom: none; }
       </div>
 
       <div id="cloud-modal-status" class="muted small" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ⚠️ 可滚动报错与 429 诊断弹窗（替代原生 alert，防止手机端截断） -->
+  <div id="modal-error" class="modal-backdrop modal-error-backdrop hidden">
+    <div class="modal-box modal-error-box" onclick="event.stopPropagation()">
+      <div class="panel-head" style="margin-bottom:10px;">
+        <h2 id="err-modal-title">⚠️ 请求提示</h2>
+        <button class="btn btn-xs btn-ghost" id="btn-close-error">✕</button>
+      </div>
+      <div id="err-modal-diag" class="error-diag-card hidden"></div>
+      <div id="err-modal-meta" class="error-meta-strip hidden"></div>
+      <div id="err-modal-actions" class="btn-group hidden" style="margin-bottom:12px;"></div>
+      <div id="err-modal-raw-wrap">
+        <div class="error-raw-label">
+          <span>完整报错详情（可上下滚动 / 长按选中）</span>
+          <span id="err-modal-raw-len" class="muted small"></span>
+        </div>
+        <pre id="err-modal-raw" class="error-raw-pre"></pre>
+      </div>
+      <div class="action-footer" style="margin-top:14px; justify-content: flex-end;">
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-copy-error">📋 一键复制报错</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-ok-error">我知道了</button>
+      </div>
     </div>
   </div>
 
@@ -2456,14 +2705,31 @@ window.QUICK_ALIASES = {
 
 window.PlannerUpdater = (function () {
   const API_KEY_STORAGE = "sd_gundam_gemini_api_key";
-  const MODEL_STORAGE = "sd_gundam_gemini_model";
+  const LEGACY_MODEL_STORAGE = "sd_gundam_gemini_model";
+  const OCR_MODEL_STORAGE = "sd_gundam_gemini_ocr_model";
+  const GUIDE_MODEL_STORAGE = "sd_gundam_gemini_guide_model";
+  const DETECTED_MODELS_STORAGE = "sd_gundam_gemini_detected_models";
+  const DISABLE_SEARCH_STORAGE = "sd_gundam_disable_search_grounding";
   const UNDO_STORAGE = "sd_gundam_eternal_undo_backup";
 
+  // 仅保留当前免费层确认有可用额度的稳定 Flash / Hydrogen 系列模型（移除已废弃或免费层配额为 0 的模型）
+  const DEFAULT_OCR_MODEL = "gemini-3.5-flash-lite";
+  const DEFAULT_GUIDE_MODEL = "gemini-3.8-flash";
+  const DEPRECATED_OR_PAID_ONLY = new Set(["gemini-4-argon", "gemini-4-carbon", "gemini-4-neon", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash", "gemini-1.5-pro"]);
+
   const VALID_MODELS = [
-    { id: "gemini-4-hydrogen", label: "gemini-4-hydrogen（推荐·快速精准多模态）" },
-    { id: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite（极速稳定·不易繁忙）" },
-    { id: "gemini-4-argon", label: "gemini-4-argon（高精度推理）" },
-    { id: "gemini-3.1-flash-lite", label: "gemini-3.1-flash-lite（备用极速模型）" }
+    { id: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite（识图默认·免费层高吞吐 Flash-Lite）", tier: "free" },
+    { id: "gemini-3.8-flash", label: "gemini-3.8-flash（攻略默认·免费层稳定主力 Flash）", tier: "free" },
+    { id: "gemini-4-hydrogen", label: "gemini-4-hydrogen（免费层高精度多模态）", tier: "free" },
+    { id: "gemini-3.6-flash", label: "gemini-3.6-flash（免费层稳定 Flash 备选）", tier: "free" },
+    { id: "gemini-3.1-flash-lite", label: "gemini-3.1-flash-lite（轻量极速备选）", tier: "free" }
+  ];
+
+  const FREE_FALLBACK_CHAIN = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-4-hydrogen",
+    "gemini-3.6-flash"
   ];
 
   function getApiKey() { return localStorage.getItem(API_KEY_STORAGE) || ""; }
@@ -2471,11 +2737,182 @@ window.PlannerUpdater = (function () {
     if (k && k.trim()) localStorage.setItem(API_KEY_STORAGE, k.trim());
     else localStorage.removeItem(API_KEY_STORAGE);
   }
-  function getModel() {
-    const saved = localStorage.getItem(MODEL_STORAGE);
-    return VALID_MODELS.some(m => m.id === saved) ? saved : "gemini-4-hydrogen";
+
+  function sanitizeSavedModel(raw, fallbackId) {
+    const val = String(raw || "").trim().replace(/^models\//i, "");
+    if (!val || DEPRECATED_OR_PAID_ONLY.has(val)) return fallbackId;
+    return val;
   }
-  function setModel(m) { localStorage.setItem(MODEL_STORAGE, m); }
+
+  function getOcrModel() {
+    const saved = localStorage.getItem(OCR_MODEL_STORAGE) || localStorage.getItem(LEGACY_MODEL_STORAGE);
+    const resolved = sanitizeSavedModel(saved, DEFAULT_OCR_MODEL);
+    if (saved && resolved !== saved) {
+      try { localStorage.setItem(OCR_MODEL_STORAGE, resolved); } catch (e) {}
+    }
+    return resolved;
+  }
+  function setOcrModel(m) {
+    const clean = String(m || "").trim().replace(/^models\//i, "");
+    if (clean) localStorage.setItem(OCR_MODEL_STORAGE, clean);
+  }
+
+  function getGuideModel() {
+    const saved = localStorage.getItem(GUIDE_MODEL_STORAGE);
+    const resolved = sanitizeSavedModel(saved, DEFAULT_GUIDE_MODEL);
+    if (saved && resolved !== saved) {
+      try { localStorage.setItem(GUIDE_MODEL_STORAGE, resolved); } catch (e) {}
+    }
+    return resolved;
+  }
+  function setGuideModel(m) {
+    const clean = String(m || "").trim().replace(/^models\//i, "");
+    if (clean) localStorage.setItem(GUIDE_MODEL_STORAGE, clean);
+  }
+
+  // 兼容旧调用
+  function getModel() { return getOcrModel(); }
+  function setModel(m) { setOcrModel(m); }
+
+  function getDetectedModelsCache() {
+    try {
+      const raw = localStorage.getItem(DETECTED_MODELS_STORAGE);
+      if (!raw) return { fetchedAt: "", models: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        fetchedAt: parsed.fetchedAt || "",
+        models: Array.isArray(parsed.models) ? parsed.models : []
+      };
+    } catch (e) {
+      return { fetchedAt: "", models: [] };
+    }
+  }
+
+  function getDisableSearchDefault() {
+    return localStorage.getItem(DISABLE_SEARCH_STORAGE) === "1";
+  }
+  function setDisableSearchDefault(flag) {
+    try { localStorage.setItem(DISABLE_SEARCH_STORAGE, flag ? "1" : "0"); } catch (e) {}
+  }
+
+  // 通过 Gemini REST API 动态拉取当前 Key 实际可用的对话/多模态模型列表
+  async function fetchAvailableModels(customKey) {
+    const apiKey = String(customKey || getApiKey() || "").trim();
+    if (!apiKey) {
+      throw new GeminiApiError("请先输入并保存你的 Gemini API Key 后再检测可用模型。", {
+        status: 0,
+        scene: "detect_models",
+        rawBody: "未检测到本地保存的 API Key。"
+      });
+    }
+
+    const endpoints = [
+      "https://generativelanguage.googleapis.com/v1/models?pageSize=200",
+      "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200"
+    ];
+
+    let lastStatus = 0;
+    let lastRaw = "";
+    let allRawModels = [];
+
+    for (const baseUrl of endpoints) {
+      let pageToken = "";
+      let pageCount = 0;
+      const collected = [];
+      let okThisEndpoint = false;
+
+      while (pageCount < 4) {
+        const url = pageToken ? `${baseUrl}&pageToken=${encodeURIComponent(pageToken)}` : baseUrl;
+        let res;
+        try {
+          res = await fetch(url, {
+            method: "GET",
+            headers: { "x-goog-api-key": apiKey }
+          });
+        } catch (netErr) {
+          throw new GeminiApiError("网络请求失败：无法连接 Gemini API，请检查代理或网络设置。", {
+            status: 0,
+            scene: "detect_models",
+            rawBody: String(netErr && netErr.message ? netErr.message : netErr)
+          });
+        }
+
+        if (!res.ok) {
+          lastStatus = res.status;
+          lastRaw = await res.text();
+          // 401/403 直接报错不再尝试下个端点
+          if (res.status === 401 || res.status === 403) {
+            throw buildGeminiApiError(res.status, lastRaw, "models.list", { scene: "detect_models" });
+          }
+          break;
+        }
+
+        okThisEndpoint = true;
+        const data = await res.json();
+        if (Array.isArray(data.models)) collected.push(...data.models);
+        if (!data.nextPageToken) break;
+        pageToken = data.nextPageToken;
+        pageCount++;
+      }
+
+      if (okThisEndpoint && collected.length > 0) {
+        allRawModels = collected;
+        break;
+      }
+    }
+
+    if (!allRawModels.length) {
+      if (lastStatus) {
+        throw buildGeminiApiError(lastStatus, lastRaw, "models.list", { scene: "detect_models" });
+      }
+      throw new GeminiApiError("未能从 API 拉取到可用模型列表，请检查 Key 权限或稍后重试。", {
+        status: 0,
+        scene: "detect_models",
+        rawBody: lastRaw || "models 数组为空"
+      });
+    }
+
+    const EXCLUDE_RE = /embedding|imagen|veo|lyria|tts|transcribe|decision|genie|aqa|bison|gecko|learnlm|robotics|computer-use|-image($|-)|live|audio|whisper/i;
+    const seen = new Set();
+    const usable = [];
+
+    for (const item of allRawModels) {
+      const id = String(item.name || "").replace(/^models\//i, "").trim();
+      if (!id || seen.has(id)) continue;
+      if (EXCLUDE_RE.test(id)) continue;
+      const methods = Array.isArray(item.supportedGenerationMethods) ? item.supportedGenerationMethods : [];
+      if (methods.length > 0 && !methods.some(m => /generateContent|createInteraction/i.test(m))) continue;
+      if (!/^(gemini|gemma)-/i.test(id)) continue;
+      seen.add(id);
+      usable.push({
+        id,
+        displayName: item.displayName || id,
+        description: (item.description || "").slice(0, 80)
+      });
+    }
+
+    // 排序：Flash / Flash-Lite / Hydrogen 优先，其余按版本号倒序
+    function rankModel(id) {
+      if (id === "gemini-3.5-flash-lite") return 1;
+      if (id === "gemini-3.8-flash") return 2;
+      if (id === "gemini-4-hydrogen") return 3;
+      if (id === "gemini-3.6-flash") return 4;
+      if (/flash-lite/i.test(id)) return 10;
+      if (/flash/i.test(id)) return 15;
+      if (/hydrogen/i.test(id)) return 18;
+      if (/gemini-4/i.test(id)) return 25;
+      if (/gemini-3/i.test(id)) return 30;
+      return 50;
+    }
+    usable.sort((a, b) => rankModel(a.id) - rankModel(b.id) || b.id.localeCompare(a.id));
+
+    const fetchedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    try {
+      localStorage.setItem(DETECTED_MODELS_STORAGE, JSON.stringify({ fetchedAt, models: usable }));
+    } catch (e) {}
+
+    return { fetchedAt, models: usable };
+  }
 
   function saveUndoBackup(state) {
     try { localStorage.setItem(UNDO_STORAGE, JSON.stringify(state)); } catch (e) {}
@@ -2792,53 +3229,388 @@ window.PlannerUpdater = (function () {
     }
   }
 
-  // ==================== 4. 容灾调用 + 429 自动冷却续跑 ====================
-  async function callInteractionsWithFallback(apiKey, preferredModel, bodyBase, onProgress, shouldStop) {
-    const fallbackOrder = [
-      preferredModel,
-      ...VALID_MODELS.map(m => m.id).filter(id => id !== preferredModel)
-    ];
+  // ==================== 4. 结构化 429 报错解析 & 防无效连环重试调用引擎 ====================
+  class GeminiApiError extends Error {
+    constructor(message, meta = {}) {
+      super(message);
+      this.name = "GeminiApiError";
+      this.status = meta.status || 0;
+      this.model = meta.model || "";
+      this.attemptedModels = Array.isArray(meta.attemptedModels) ? meta.attemptedModels : (meta.model ? [meta.model] : []);
+      this.rawBody = meta.rawBody || message;
+      this.usedSearchGrounding = Boolean(meta.usedSearchGrounding);
+      this.scene = meta.scene || "";
+      this.diagnosis = meta.diagnosis || null;
+    }
+  }
 
-    // 最多 2 轮全模型重试（应对免费层分钟级 429 冷却）
-    for (let round = 0; round < 2; round++) {
-      let lastErr = null;
-      let hitRateLimitAll = true;
+  function parseRetryDelaySeconds(rawDelay, msgText) {
+    if (typeof rawDelay === "number" && isFinite(rawDelay) && rawDelay > 0) return Math.ceil(rawDelay);
+    if (typeof rawDelay === "string") {
+      const m = rawDelay.match(/(\d+(?:\.\d+)?)\s*s?/i);
+      if (m) return Math.ceil(Number(m[1]));
+    }
+    if (rawDelay && typeof rawDelay === "object" && rawDelay.seconds) {
+      return Math.ceil(Number(rawDelay.seconds));
+    }
+    if (msgText) {
+      const m = String(msgText).match(/retry\s+in\s+(\d+(?:\.\d+)?)\s*s/i);
+      if (m) return Math.ceil(Number(m[1]));
+    }
+    return 0;
+  }
 
-      for (let i = 0; i < fallbackOrder.length; i++) {
-        if (shouldStop && shouldStop()) throw new Error("__USER_STOPPED__");
-        const m = fallbackOrder[i];
-        if (i > 0 && onProgress) {
-          onProgress(`${fallbackOrder[i - 1]} 临时繁忙，自动切到 ${m} 重试...`);
-          await sleep(1000);
-        }
+  function diagnoseGeminiError(status, rawBody, model, ctx = {}) {
+    const usedSearch = Boolean(ctx.usedSearchGrounding);
+    const rawStr = String(rawBody || "");
+    let parsedJson = null;
+    try { parsedJson = JSON.parse(rawStr); } catch (e) {}
 
-        const res = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify({ ...bodyBase, model: m })
-        });
+    const errObj = (parsedJson && parsedJson.error) ? parsedJson.error : parsedJson;
+    const errMsg = String((errObj && errObj.message) || rawStr || "");
+    const errStatus = String((errObj && errObj.status) || "");
+    const details = Array.isArray(errObj && errObj.details) ? errObj.details : [];
 
-        if (res.ok) return await res.json();
+    let retryDelaySec = 0;
+    const violations = [];
 
-        const errText = await res.text();
-        lastErr = new Error(`Gemini API (${m}) 错误 ${res.status}: ${errText.slice(0, 200)}`);
-        if (![429, 500, 502, 503, 504, 404].includes(res.status)) {
-          throw lastErr; // 401/403 Key 无效直接报出
-        }
-        if (res.status !== 429 && res.status !== 503) hitRateLimitAll = false;
+    for (const d of details) {
+      if (!d || typeof d !== "object") continue;
+      if (d.retryDelay) {
+        const s = parseRetryDelaySeconds(d.retryDelay, "");
+        if (s > retryDelaySec) retryDelaySec = s;
       }
-
-      if (round === 0 && hitRateLimitAll) {
-        for (let sec = 20; sec > 0; sec--) {
-          if (shouldStop && shouldStop()) throw new Error("__USER_STOPPED__");
-          if (onProgress) onProgress(`免费 API 触发分钟限流，自动冷却 ${sec} 秒后原地续跑（前面已识好的进度已保住）...`);
-          await sleep(1000);
-        }
-      } else {
-        throw lastErr || new Error("所有模型暂时繁忙");
+      if (Array.isArray(d.violations)) {
+        for (const v of d.violations) violations.push(v);
       }
     }
-    throw new Error("连续重试后模型仍限流，已保留此前识别成功的全部结果。");
+    if (!retryDelaySec) retryDelaySec = parseRetryDelaySeconds(null, errMsg);
+
+    const quotaBlob = [
+      errMsg,
+      errStatus,
+      ...violations.map(v => `${v.quotaMetric || ""} ${v.quotaId || ""} ${v.quotaValue ?? ""} ${JSON.stringify(v.quotaDimensions || {})}`)
+    ].join(" | ");
+
+    const hasZeroLimit =
+      /\blimit\s*:\s*0\b/i.test(errMsg) ||
+      violations.some(v => String(v.quotaValue) === "0" || String(v.limit) === "0") ||
+      /not available on the free tier|free_tier.*limit:\s*0|billing/i.test(errMsg);
+
+    const isSearchQuota =
+      /search|grounding|google_search|web_search/i.test(quotaBlob);
+
+    const isDailyQuota =
+      /PerDay|Daily|requests_per_day|\bRPD\b|GenerateRequestsPerDay/i.test(quotaBlob);
+
+    const isMinuteQuota =
+      /PerMinute|requests_per_minute|tokens_per_minute|\bRPM\b|\bTPM\b|GenerateRequestsPerMinute|GenerateContentInputTokensPerMinute/i.test(quotaBlob);
+
+    const quotaMetrics = violations
+      .map(v => {
+        const metric = v.quotaMetric || v.quotaId || "";
+        const val = (v.quotaValue !== undefined && v.quotaValue !== null) ? `limit=${v.quotaValue}` : "";
+        const mDim = v.quotaDimensions && v.quotaDimensions.model ? `model=${v.quotaDimensions.model}` : "";
+        return [metric, val, mDim].filter(Boolean).join(" · ");
+      })
+      .filter(Boolean);
+
+    if (status === 429 || /RESOURCE_EXHAUSTED/i.test(errStatus)) {
+      // (c) 情况 1：开启了 Google Search 联网搜索，且报配额为 0 或命中 search/grounding 限制
+      if (usedSearch && (isSearchQuota || hasZeroLimit || (!isMinuteQuota && !isDailyQuota))) {
+        return {
+          category: "quota_zero_search",
+          severity: "danger",
+          badge: "429 · 免费层联网搜索/模型配额为 0",
+          title: "当前模型或 Google Search 联网搜索工具在免费层配额为 0",
+          reason: "Gemini 3 / 4 系列在免费层（Free Tier）默认不含 Google Search Grounding 联网搜索额度（或当前所选模型在免费层 limit=0），因此继续切模型重试也会同样报 429，程序已立即停止无效重试。",
+          suggestions: [
+            "最稳妥方案：点击下方「📋 关闭联网搜索，切到手动粘贴模式」，把游戏公告或攻略站文字粘进来，免 Search Grounding 即可正常解析更新！",
+            "如果你确实想用自动联网搜索，需要在 Google AI Studio 为当前项目绑定结算升级为 Paid Tier，或改用支持联网额度的付费 Key。",
+            "也可以点击「⚙️ 去切换模型 / 检测可用模型」，换用免费层稳定 Flash 模型。"
+          ],
+          retryDelaySec,
+          quotaMetrics,
+          canSwitchManualMode: true,
+          stopImmediately: true
+        };
+      }
+
+      // (c) 情况 2：未开联网搜索，但明确 limit: 0（当前模型免费层无配额）
+      if (hasZeroLimit) {
+        return {
+          category: "quota_zero_model",
+          severity: "danger",
+          badge: "429 · 当前模型免费层配额为 0",
+          title: `模型 ${model} 在当前 Key 的免费层配额为 0`,
+          reason: "API 返回该模型的可用配额上限为 0（limit: 0），说明此模型在你的免费层账号下不可用或需要开启计费，重复等待/重试不会恢复。",
+          suggestions: [
+            "点击「⚙️ 去切换模型 / 检测可用模型」，点击「🔍 检测可用模型」拉取当前 Key 实际可用的列表。",
+            "优先选择免费层稳定的 Flash 系列模型（如 gemini-3.5-flash-lite、gemini-3.8-flash 或 gemini-4-hydrogen）。"
+          ],
+          retryDelaySec,
+          quotaMetrics,
+          canSwitchManualMode: usedSearch,
+          stopImmediately: false
+        };
+      }
+
+      // (b) 情况：当日免费额度耗尽（RPD）
+      if (isDailyQuota) {
+        return {
+          category: "quota_daily_exhausted",
+          severity: "danger",
+          badge: "429 · 当日免费额度耗尽 (RPD)",
+          title: `模型 ${model} 的当日免费请求额度（RPD）已耗尽`,
+          reason: "你今天的免费调用次数已用完（Google 免费层配额通常在太平洋时间次日 0:00 / 北京时间约 15:00~16:00 重置），原地等待几十秒无法恢复。",
+          suggestions: [
+            "点击「⚙️ 去切换模型 / 检测可用模型」，切换到另一个免费层 Flash 模型（不同模型家族的每日配额独立计算）。",
+            "如非必要可减少单次录屏帧数，或等明日配额重置后再同步。"
+          ],
+          retryDelaySec,
+          quotaMetrics,
+          canSwitchManualMode: usedSearch,
+          stopImmediately: false
+        };
+      }
+
+      // (a) 情况：每分钟请求过快（RPM / TPM）或返回了明确 retryDelay
+      if (isMinuteQuota || retryDelaySec > 0) {
+        const waitHint = retryDelaySec > 0
+          ? `Google 建议等待 ${retryDelaySec} 秒后再发起请求。`
+          : "建议等待 30~60 秒后再重试。";
+        return {
+          category: "rate_limit_rpm",
+          severity: "warn",
+          badge: retryDelaySec > 0 ? `429 · 每分钟限流（建议等 ${retryDelaySec} 秒）` : "429 · 每分钟请求过快 (RPM/TPM)",
+          title: `每分钟请求频率/Token 过快（建议等待 ${retryDelaySec || 30} 秒）`,
+          reason: `触发了免费层每分钟请求数（RPM）或每分钟输入 Token（TPM）限流。${waitHint}`,
+          suggestions: [
+            `请稍等 ${retryDelaySec || 30} 秒后再点击重试，不要连续高频点击。`,
+            "如果正在批量识图，可删除多余模糊帧，或切到高吞吐的 gemini-3.5-flash-lite。"
+          ],
+          retryDelaySec,
+          quotaMetrics,
+          canSwitchManualMode: usedSearch,
+          stopImmediately: false
+        };
+      }
+
+      // 兜底 429：信息不全时给出清晰排查方向
+      return {
+        category: "quota_generic_429",
+        severity: "danger",
+        badge: "429 · 配额超限 / 限流",
+        title: `模型 ${model} 返回 429 配额超限`,
+        reason: "API 返回 429 RESOURCE_EXHAUSTED，但响应未包含更细的配额周期字段。可能是当日免费额度已满、当前模型在免费层无配额，或每分钟请求过快。",
+        suggestions: [
+          "请查看下方完整报错原文中的 quota / limit / retry 字段（可点一键复制）。",
+          "尝试点击「⚙️ 去切换模型 / 检测可用模型」更换免费层稳定 Flash 模型，或稍候 1 分钟再试。"
+        ],
+        retryDelaySec,
+        quotaMetrics,
+        canSwitchManualMode: usedSearch,
+        stopImmediately: true
+      };
+    }
+
+    if (status === 401 || status === 403) {
+      return {
+        category: "auth_error",
+        severity: "danger",
+        badge: `${status} · API Key 无效或权限不足`,
+        title: "Gemini API Key 无效、已过期或无访问权限",
+        reason: "服务器拒绝了当前 API Key，请确认粘贴完整（AIza 开头、无多余空格），且未被限制调用域。",
+        suggestions: [
+          "点击「⚙️ 去切换模型 / 检测可用模型」重新核对并保存 API Key。"
+        ],
+        retryDelaySec: 0,
+        quotaMetrics,
+        canSwitchManualMode: false,
+        stopImmediately: true
+      };
+    }
+
+    if (status === 404) {
+      return {
+        category: "model_not_found",
+        severity: "warn",
+        badge: "404 · 模型不存在或已下线",
+        title: `模型 ${model} 不存在或不支持当前接口`,
+        reason: "该模型 ID 可能已下线、拼写有误，或当前 API Key 尚未开通此模型。",
+        suggestions: [
+          "点击「⚙️ 去切换模型 / 检测可用模型」，按「🔍 检测可用模型」重新拉取当前 Key 可用模型列表。"
+        ],
+        retryDelaySec: 0,
+        quotaMetrics,
+        canSwitchManualMode: false,
+        stopImmediately: false
+      };
+    }
+
+    if ([500, 502, 503, 504].includes(status)) {
+      return {
+        category: "server_busy",
+        severity: "warn",
+        badge: `${status} · Google 服务端临时繁忙`,
+        title: `Google 服务器临时过载 (${status})`,
+        reason: "这是 Google API 服务端临时抖动，并非你的配额问题。",
+        suggestions: [
+          "稍等 10~20 秒重试，或切换另一个 Flash 模型。"
+        ],
+        retryDelaySec: 10,
+        quotaMetrics,
+        canSwitchManualMode: false,
+        stopImmediately: false
+      };
+    }
+
+    return {
+      category: "http_error",
+      severity: "danger",
+      badge: status ? `HTTP ${status} 错误` : "请求异常",
+      title: status ? `Gemini API 请求失败 (HTTP ${status})` : "请求未能完成",
+      reason: errMsg.slice(0, 260) || "请展开下方完整报错详情排查。",
+      suggestions: [
+        "如果是网络或代理中断，请确认当前设备可以访问 generativelanguage.googleapis.com。"
+      ],
+      retryDelaySec,
+      quotaMetrics,
+      canSwitchManualMode: usedSearch,
+      stopImmediately: true
+    };
+  }
+
+  function buildGeminiApiError(status, rawBody, model, ctx = {}) {
+    const diagnosis = diagnoseGeminiError(status, rawBody, model, ctx);
+    const shortMsg = `Gemini API (${model}) ${diagnosis.badge}：${diagnosis.title}`;
+    return new GeminiApiError(shortMsg, {
+      status,
+      model,
+      attemptedModels: ctx.attemptedModels || [model],
+      rawBody: rawBody || shortMsg,
+      usedSearchGrounding: Boolean(ctx.usedSearchGrounding),
+      scene: ctx.scene || "",
+      diagnosis
+    });
+  }
+
+  // 智能单次/有限容灾调用：绝不针对配额为 0 或每日耗尽做无脑连环重试！
+  async function callInteractionsWithFallback(apiKey, preferredModel, bodyBase, onProgress, shouldStop, options = {}) {
+    const usedSearchGrounding = Array.isArray(bodyBase.tools) && bodyBase.tools.some(t => t && t.type === "google_search");
+    const scene = options.scene || "";
+    const allowRpmWait = Boolean(options.allowRpmWait);
+
+    // 只在必要时准备【最多 1 个】免费层稳定备用 Flash 模型（严禁把免费额度可能为 0 的模型写进回退链）
+    const primaryModel = String(preferredModel || DEFAULT_GUIDE_MODEL).trim();
+    const secondaryFreeModel = FREE_FALLBACK_CHAIN.find(id => id !== primaryModel) || null;
+    const attemptedModels = [];
+
+    async function sendOnce(modelId) {
+      if (shouldStop && shouldStop()) throw new Error("__USER_STOPPED__");
+      if (!attemptedModels.includes(modelId)) attemptedModels.push(modelId);
+
+      let res;
+      try {
+        res = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({ ...bodyBase, model: modelId })
+        });
+      } catch (netErr) {
+        throw new GeminiApiError("网络连接失败：无法访问 Gemini API（请检查代理/网络）。", {
+          status: 0,
+          model: modelId,
+          attemptedModels: [...attemptedModels],
+          rawBody: String(netErr && netErr.message ? netErr.message : netErr),
+          usedSearchGrounding,
+          scene,
+          diagnosis: {
+            category: "network_error",
+            severity: "danger",
+            badge: "网络连接失败",
+            title: "无法连接到 Google Gemini API",
+            reason: "浏览器发出的请求被网络拦截、超时或离线，未到达 Gemini 服务器。",
+            suggestions: [
+              "请确认手机/电脑当前网络或代理可以正常访问 generativelanguage.googleapis.com。"
+            ],
+            retryDelaySec: 0,
+            quotaMetrics: [],
+            canSwitchManualMode: false,
+            stopImmediately: true
+          }
+        });
+      }
+
+      if (res.ok) return { ok: true, data: await res.json() };
+      const rawBody = await res.text();
+      return {
+        ok: false,
+        status: res.status,
+        rawBody,
+        err: buildGeminiApiError(res.status, rawBody, modelId, {
+          usedSearchGrounding,
+          scene,
+          attemptedModels: [...attemptedModels]
+        })
+      };
+    }
+
+    // 第 1 次尝试：用户选定的首选模型
+    const first = await sendOnce(primaryModel);
+    if (first.ok) return first.data;
+
+    const d1 = first.err.diagnosis;
+
+    // 明确不可靠重试恢复的场景（401/403/400、联网搜索免费层配额为 0、或带 Search Grounding 的 429）：立刻停止，绝不无脑轮询！
+    if (
+      d1.stopImmediately ||
+      first.status === 400 ||
+      first.status === 401 ||
+      first.status === 403 ||
+      (first.status === 429 && usedSearchGrounding)
+    ) {
+      throw first.err;
+    }
+
+    // 情况 A：每分钟 RPM 限流（且无配额为 0 / 非当日耗尽）
+    if (d1.category === "rate_limit_rpm") {
+      const waitSec = Math.min(Math.max(d1.retryDelaySec || 18, 5), 60);
+      // 仅在批量识图或 Google 给出的等待时间 <= 15 秒时做 1 次精准冷却重试，绝不连环重试
+      if (allowRpmWait || (d1.retryDelaySec > 0 && d1.retryDelaySec <= 15)) {
+        for (let sec = waitSec; sec > 0; sec--) {
+          if (shouldStop && shouldStop()) throw new Error("__USER_STOPPED__");
+          if (onProgress) onProgress(`触发每分钟限流 (429 RPM)，按建议冷却 ${sec} 秒后重试 1 次...`);
+          await sleep(1000);
+        }
+        const retrySame = await sendOnce(primaryModel);
+        if (retrySame.ok) return retrySame.data;
+        throw retrySame.err;
+      }
+      // 交互式操作等待时间较长时直接停止并告知精确等待秒数
+      throw first.err;
+    }
+
+    // 情况 B：仅在【未开启联网搜索】且遇到单模型 404 / 503 / 单模型配额为 0 / 单模型当日耗尽时，
+    // 尝试【最多 1 次】切换到另一个免费层稳定 Flash 模型；若再次失败立即停止，绝不连环重试！
+    if (
+      !usedSearchGrounding &&
+      secondaryFreeModel &&
+      ["model_not_found", "server_busy", "quota_zero_model", "quota_daily_exhausted"].includes(d1.category)
+    ) {
+      if (onProgress) {
+        const why = d1.category === "server_busy"
+          ? "临时繁忙"
+          : (d1.category === "model_not_found" ? "不可用" : "免费配额受限");
+        onProgress(`${primaryModel} ${why}，尝试切到免费稳定备选 ${secondaryFreeModel}（最多 1 次回退）...`);
+      }
+      await sleep(800);
+      const second = await sendOnce(secondaryFreeModel);
+      if (second.ok) return second.data;
+      throw second.err;
+    }
+
+    throw first.err;
   }
 
   async function analyzeBatchWithGemini(apiKey, model, state, batchImages, onProgress, shouldStop) {
@@ -2956,7 +3728,7 @@ window.PlannerUpdater = (function () {
       store: false,
       input: inputParts,
       response_format: { type: "text", mime_type: "application/json", schema: responseSchema }
-    }, onProgress, shouldStop);
+    }, onProgress, shouldStop, { scene: "ocr", allowRpmWait: true });
 
     let jsonText = "";
     if (Array.isArray(data.steps)) {
@@ -2983,7 +3755,7 @@ window.PlannerUpdater = (function () {
     const { onProgress, onBatchUpdate, shouldStop, defaultUnseenWeaponLv1 = true } = options;
     const apiKey = getApiKey();
     if (!apiKey) throw new Error("请先填入你的 Gemini API Key（仅存在本机浏览器）");
-    const model = getModel();
+    const model = getOcrModel();
 
     const BATCH_SIZE = 4;
     const totalBatches = Math.ceil(allImages.length / BATCH_SIZE);
@@ -3398,14 +4170,32 @@ window.PlannerUpdater = (function () {
     return applied;
   }
 
-  // ==================== 5. 🌐 AI 联网查最新攻略 + 按用户当前 Box 定制关卡 ====================
+  // ==================== 5. 🌐 AI 查最新攻略（支持 Search Grounding & 免联网手动粘贴兜底） ====================
   async function generateLiveStageGuide(state, params, onProgress) {
-    const { stageCode, stageName, diff, restrictionHint, extraNotes, screenshots = [] } = params;
+    const {
+      stageCode,
+      stageName,
+      diff,
+      restrictionHint,
+      extraNotes,
+      screenshots = [],
+      useSearchGrounding = true,
+      manualGuideText = ""
+    } = params;
     const apiKey = getApiKey();
     if (!apiKey) throw new Error("请先在「🎬 截图/录屏同步」中填入并保存你的 Gemini API Key！");
-    const model = getModel();
+    const model = getGuideModel();
+    const cleanManual = String(manualGuideText || "").trim();
 
-    if (onProgress) onProgress("🌐 正在通过 Google 实时检索日服 Wiki / 攻略站并核对你的最新 Box...");
+    if (!useSearchGrounding && !cleanManual && screenshots.length === 0 && !extraNotes) {
+      throw new Error("已关闭自动联网搜索：请至少粘贴一段攻略/公告原文、填写卡点说明，或附带 1 张战场截图再生成。");
+    }
+
+    if (onProgress) {
+      onProgress(useSearchGrounding
+        ? `🌐 正在用 ${model} + Google 实时检索日服攻略站并核对你的最新 Box...`
+        : `🧠 正在用 ${model}（免联网模式）解析你提供的攻略/截图并结合你的 Box 演算...`);
+    }
 
     // 整理用户当前真实 Box 摘要（含星数与武装等级）给 AI
     const boxUnitsText = state.units
@@ -3424,13 +4214,18 @@ window.PlannerUpdater = (function () {
       .map(s => `${s.name}[${s.rarity}/LV${s.lv}/${s.stars}★/${s.tag}]`)
       .join("；");
 
+    const sourceDirective = useSearchGrounding
+      ? `请先使用 Google Search 实时检索日文攻略站（Game8、Altema、AppMedia、Wikiwiki）及中文社区（巴哈姆特、B站）关于以下关卡的真实敌方数据（BOSS/精英HP、支援攻击/支援防御次数、MAP兵器范围、增援或第三军规律、回合限制、出击限制）：`
+      : `当前处于【免自动联网搜索 · 文本/截图解析模式】，严禁尝试联网搜索！请严格基于下方玩家粘贴的公告/攻略原文、附带实机战场截图以及你已知的游戏机制，结合玩家真实 Box 定制攻略（若文本未给具体敌人数值，请明确标出「待实机核实」而不是胡编）：`;
+
     const promptText = [
       `你是《SDガンダム ジージェネレーション エターナル（SD高达G世代永恒）》顶级战术演算专家。`,
-      `请先使用 Google Search 实时检索日文攻略站（Game8、Altema、AppMedia、Wikiwiki）及中文社区（巴哈姆特、B站）关于以下关卡的真实敌方数据（BOSS/精英HP、支援攻击/支援防御次数、MAP兵器范围、增援或第三军规律、回合限制、出击限制）：`,
+      sourceDirective,
       `- 目标关卡：${stageCode || ""} ${stageName}`,
       `- 难度/类型：${diff || "EXPERT"}`,
       restrictionHint ? `- 已知出击限制提示：${restrictionHint}` : "",
       extraNotes ? `- 玩家补充现状/卡点：${extraNotes}` : "",
+      cleanManual ? `\n【玩家手动粘贴的公告 / 攻略站原文】\n${cleanManual.slice(0, 18000)}\n` : "",
       screenshots.length ? `- 玩家同时附上了 ${screenshots.length} 张游戏实机战场/敌军截图，请严格以截图中的敌方站位、HP 与限制为准进行精确演算！` : "",
       "",
       `【玩家当前真实 Box（严禁推荐玩家没有的UR抽卡机！若需开发SSR请明确标注「开发补位」；注意区分初代SEED与SEED_D、外传与ZZ本篇等作品限制）】`,
@@ -3491,11 +4286,18 @@ window.PlannerUpdater = (function () {
       inputParts.push({ type: "image", data: img.base64, mime_type: img.mimeType });
     }
 
-    const data = await callInteractionsWithFallback(apiKey, model, {
+    const reqBody = {
       store: false,
-      tools: [{ type: "google_search" }],
       input: inputParts
-    }, onProgress);
+    };
+    if (useSearchGrounding) {
+      reqBody.tools = [{ type: "google_search" }];
+    }
+
+    const data = await callInteractionsWithFallback(apiKey, model, reqBody, onProgress, null, {
+      scene: "live_guide",
+      allowRpmWait: false
+    });
 
     let rawText = "";
     const sources = [];
@@ -3593,21 +4395,49 @@ window.PlannerUpdater = (function () {
     };
   }
 
-  // ==================== 6. 🌐 实时联网同步「当期正在开放的最新活动 & 每日清单」 ====================
-  async function fetchLiveActiveEvents(state, onProgress) {
+  // ==================== 6. 🌐 同步「当期正在开放的最新活动 & 每日清单」（支持联网搜索 & 免联网粘贴公告兜底） ====================
+  async function fetchLiveActiveEvents(state, optionsOrProgress, maybeProgress) {
+    let options = {};
+    let onProgress = null;
+    if (typeof optionsOrProgress === "function") {
+      onProgress = optionsOrProgress;
+    } else if (optionsOrProgress && typeof optionsOrProgress === "object") {
+      options = optionsOrProgress;
+      onProgress = typeof maybeProgress === "function" ? maybeProgress : options.onProgress;
+    }
+
+    const useSearchGrounding = options.useSearchGrounding !== false;
+    const manualText = String(options.manualText || "").trim();
+
     const apiKey = getApiKey();
     if (!apiKey) throw new Error("请先在「🎬 截图/录屏同步」中填入并保存你的 Gemini API Key！");
-    const model = getModel();
+    const model = getGuideModel();
     const today = new Date().toISOString().slice(0, 10);
 
-    if (onProgress) onProgress(`🌐 正在实时检索 ${today}《ジージェネエターナル》当期开放活动与卡池...`);
+    if (!useSearchGrounding && !manualText) {
+      throw new Error("已关闭自动联网搜索：请先粘贴游戏公告、官方 X 或攻略站的当期活动文本后再点击解析。");
+    }
 
-    const promptText = [
+    if (onProgress) {
+      onProgress(useSearchGrounding
+        ? `🌐 正在用 ${model} 实时检索 ${today}《ジージェネエターナル》当期开放活动与卡池...`
+        : `🧠 正在用 ${model}（免联网模式）解析你粘贴的活动公告并生成今日每日清单...`);
+    }
+
+    const promptText = (useSearchGrounding ? [
       `今天日期是 ${today}。请你使用 Google Search 实时检索《SDガンダム ジージェネレーション エターナル（ジージェネエターナル）》目前（${today} 前后）正在举办（開催中）的最新活动、卡池、大师联赛/世代之塔/强敌袭来状态。`,
       `优先查询 Game8、AppMedia、Altema、GameWith、官方 X 的最新活动排期，严格剔除已经结束的旧活动！`,
       `如果「強敵襲来」目前没有在举办，isFierceEnemyActive 必须设为 false！`,
       `解说用简体中文，活动/卡池/机体名称保留日文原名。`,
-      `请严格输出一个 JSON 代码块：`,
+      `请严格输出一个 JSON 代码块：`
+    ] : [
+      `今天日期是 ${today}。当前处于【免自动联网搜索 · 公告文本解析模式】，严禁尝试联网搜索！`,
+      `请严格根据下方玩家粘贴的《SDガンダム ジージェネレーション エターナル》公告/攻略文本，提取目前正在举办的活动、卡池、大师联赛/世代之塔/强敌袭来状态，并定制今日每日清单。`,
+      `如果粘贴文本里没有正在举办「強敵襲来」，isFierceEnemyActive 必须设为 false！`,
+      `解说用简体中文，活动/卡池/机体名称保留日文原名。`,
+      `\n【玩家粘贴的活动公告 / 攻略站文本】\n${manualText.slice(0, 18000)}\n`,
+      `请严格输出一个 JSON 代码块：`
+    ]).concat([
       "```json",
       `{`,
       `  "summary": "一句话总结今天最该优先把体力砸在哪个当期活动",`,
@@ -3629,13 +4459,20 @@ window.PlannerUpdater = (function () {
       `  ]`,
       `}`,
       "```"
-    ].join("\n");
+    ]).join("\n");
 
-    const data = await callInteractionsWithFallback(apiKey, model, {
+    const reqBody = {
       store: false,
-      tools: [{ type: "google_search" }],
       input: [{ type: "text", text: promptText }]
-    }, onProgress);
+    };
+    if (useSearchGrounding) {
+      reqBody.tools = [{ type: "google_search" }];
+    }
+
+    const data = await callInteractionsWithFallback(apiKey, model, reqBody, onProgress, null, {
+      scene: "live_events",
+      allowRpmWait: false
+    });
 
     let rawText = "";
     const sources = [];
@@ -3701,8 +4538,18 @@ window.PlannerUpdater = (function () {
 
   return {
     VALID_MODELS,
+    DEFAULT_OCR_MODEL,
+    DEFAULT_GUIDE_MODEL,
+    GeminiApiError,
+    diagnoseGeminiError,
     getApiKey, setApiKey,
     getModel, setModel,
+    getOcrModel, setOcrModel,
+    getGuideModel, setGuideModel,
+    getDetectedModelsCache,
+    fetchAvailableModels,
+    getDisableSearchDefault,
+    setDisableSearchDefault,
     hasUndoBackup, popUndoBackup,
     parseAndApplyQuickCommand,
     compressImageToBase64,
@@ -5428,9 +6275,14 @@ window.CloudSync = (function () {
       openLiveGuideModal(null, newZoneBtn.dataset.newZoneGuide);
       return;
     }
+    const openApiCfgBtn = e.target.closest("[data-open-api-config]");
+    if (openApiCfgBtn) {
+      openApiConfigPanel();
+      return;
+    }
     const refreshLiveEvBtn = e.target.closest("[data-refresh-live-events]");
     if (refreshLiveEvBtn) {
-      refreshLiveActiveEvents(refreshLiveEvBtn);
+      openLiveEventsModal();
       return;
     }
     const liveEvGuideBtn = e.target.closest("[data-live-event-guide]");
@@ -5678,27 +6530,293 @@ window.CloudSync = (function () {
       showToast(`✅ 已同步 ${logs.length} 项：${logs.slice(0, 2).join("；")}${logs.length > 2 ? "…" : ""}`);
     }
     if (errors.length > 0) {
-      alert("部分指令未识别：\n" + errors.join("\n") + "\n\n示例：卡碧尼 100级，托里斯 1星，EX18 已过，抽到 デスティニーガンダム(EX)");
+      showErrorModal(
+        "部分指令未识别：\n" + errors.join("\n") + "\n\n示例：卡碧尼 100级，托里斯 1星，EX18 已过，抽到 デスティニーガンダム(EX)",
+        { title: "⚠️ 一句话指令提示", isSimpleInfo: true }
+      );
     }
   });
 
-  // ==================== 截图 AI 自动识别弹窗 ====================
+  // ==================== ⚠️ 通用可滚动报错与 429 诊断弹窗（替代原生 alert） ====================
+  let lastErrorCopyText = "";
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function copyTextWithFallback(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {}
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function openApiConfigPanel() {
+    document.getElementById("modal-error").classList.add("hidden");
+    const ocrModal = document.getElementById("modal-ocr");
+    if (ocrModal) {
+      ocrModal.classList.remove("hidden");
+      const cfg = document.getElementById("api-config-section");
+      if (cfg && cfg.scrollIntoView) cfg.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function showErrorModal(errOrMsg, opts = {}) {
+    const modal = document.getElementById("modal-error");
+    const titleEl = document.getElementById("err-modal-title");
+    const diagEl = document.getElementById("err-modal-diag");
+    const metaEl = document.getElementById("err-modal-meta");
+    const actionsEl = document.getElementById("err-modal-actions");
+    const rawEl = document.getElementById("err-modal-raw");
+    const rawLenEl = document.getElementById("err-modal-raw-len");
+
+    const isObjErr = errOrMsg && typeof errOrMsg === "object";
+    const isGeminiErr = Boolean(isObjErr && (errOrMsg.name === "GeminiApiError" || errOrMsg.diagnosis));
+    const message = isObjErr ? (errOrMsg.message || String(errOrMsg)) : String(errOrMsg || "发生未知错误");
+    const rawBody = isObjErr && errOrMsg.rawBody ? String(errOrMsg.rawBody) : message;
+
+    let prettyRaw = rawBody;
+    try {
+      const parsed = JSON.parse(rawBody);
+      prettyRaw = JSON.stringify(parsed, null, 2);
+    } catch (e) {}
+
+    titleEl.textContent = opts.title || (isGeminiErr ? "⚠️ Gemini API 调用异常诊断" : "⚠️ 提示 / 错误详情");
+
+    // 解析后的中文诊断区
+    if (isGeminiErr && errOrMsg.diagnosis) {
+      const d = errOrMsg.diagnosis;
+      diagEl.className = "error-diag-card" + (d.severity === "warn" ? " diag-warn" : (d.severity === "info" ? " diag-info" : ""));
+      const metricsHtml = (d.quotaMetrics && d.quotaMetrics.length)
+        ? `<div class="muted small" style="margin-top:6px; font-family:ui-monospace, monospace;">命中配额项：${escapeHtml(d.quotaMetrics.join("；"))}</div>`
+        : "";
+      const delayHtml = d.retryDelaySec > 0
+        ? `<div style="margin-top:5px; color:#fde68a; font-weight:700;">⏱ API 建议等待时间：约 ${d.retryDelaySec} 秒</div>`
+        : "";
+      const suggHtml = (d.suggestions && d.suggestions.length)
+        ? `<ul class="error-diag-list">${d.suggestions.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>`
+        : "";
+
+      diagEl.innerHTML = `
+        <div class="error-diag-title">
+          <span class="pill ${d.severity === "warn" ? "pill-hard" : "pill-expert"}">${escapeHtml(d.badge || "API 错误")}</span>
+          <span>${escapeHtml(d.title || message)}</span>
+        </div>
+        <div>${escapeHtml(d.reason || "")}</div>
+        ${delayHtml}
+        ${metricsHtml}
+        ${suggHtml}
+      `;
+      diagEl.classList.remove("hidden");
+
+      const chips = [];
+      if (errOrMsg.status) chips.push(`HTTP ${errOrMsg.status}`);
+      if (errOrMsg.attemptedModels && errOrMsg.attemptedModels.length) {
+        chips.push(`尝试模型: ${errOrMsg.attemptedModels.join(" → ")}`);
+      } else if (errOrMsg.model) {
+        chips.push(`模型: ${errOrMsg.model}`);
+      }
+      chips.push(errOrMsg.usedSearchGrounding ? "联网搜索: 已开启 (google_search)" : "联网搜索: 已关闭");
+      metaEl.innerHTML = chips.map(c => `<span class="chip">${escapeHtml(c)}</span>`).join("");
+      metaEl.classList.remove("hidden");
+
+      // 快捷修复按钮
+      const actionBtns = [];
+      if ((d.canSwitchManualMode || errOrMsg.usedSearchGrounding) && typeof opts.onSwitchManualMode === "function") {
+        actionBtns.push(`<button type="button" class="btn btn-sm btn-accent" id="btn-err-switch-manual">📋 关闭联网搜索，切到手动粘贴模式</button>`);
+      }
+      if (errOrMsg.scene !== "detect_models") {
+        actionBtns.push(`<button type="button" class="btn btn-sm btn-ghost" id="btn-err-open-config">⚙️ 去切换模型 / 检测可用模型</button>`);
+      }
+      if (actionBtns.length) {
+        actionsEl.innerHTML = actionBtns.join("");
+        actionsEl.classList.remove("hidden");
+        const swBtn = document.getElementById("btn-err-switch-manual");
+        if (swBtn) {
+          swBtn.addEventListener("click", () => {
+            modal.classList.add("hidden");
+            opts.onSwitchManualMode();
+          });
+        }
+        const cfgBtn = document.getElementById("btn-err-open-config");
+        if (cfgBtn) {
+          cfgBtn.addEventListener("click", () => openApiConfigPanel());
+        }
+      } else {
+        actionsEl.innerHTML = "";
+        actionsEl.classList.add("hidden");
+      }
+    } else {
+      diagEl.className = "error-diag-card " + (opts.isSimpleInfo ? "diag-info" : "diag-warn");
+      diagEl.innerHTML = `<div class="error-diag-title">${escapeHtml(opts.summary || (opts.isSimpleInfo ? "操作提示" : "执行失败"))}</div><div>${escapeHtml(message)}</div>`;
+      diagEl.classList.remove("hidden");
+      metaEl.classList.add("hidden");
+      actionsEl.innerHTML = "";
+      actionsEl.classList.add("hidden");
+    }
+
+    rawEl.textContent = prettyRaw;
+    rawLenEl.textContent = `${prettyRaw.length} 字符`;
+
+    lastErrorCopyText = [
+      `[${titleEl.textContent}]`,
+      isGeminiErr && errOrMsg.diagnosis ? `诊断：${errOrMsg.diagnosis.badge} - ${errOrMsg.diagnosis.title}` : `摘要：${message}`,
+      isGeminiErr && errOrMsg.attemptedModels && errOrMsg.attemptedModels.length ? `模型：${errOrMsg.attemptedModels.join(" -> ")}` : "",
+      isGeminiErr ? `Search Grounding：${errOrMsg.usedSearchGrounding ? "ON" : "OFF"}` : "",
+      `--- 完整响应 ---`,
+      prettyRaw
+    ].filter(Boolean).join("\n");
+
+    modal.classList.remove("hidden");
+  }
+
+  function initErrorModal() {
+    const modal = document.getElementById("modal-error");
+    const close = () => modal.classList.add("hidden");
+    document.getElementById("btn-close-error").addEventListener("click", close);
+    document.getElementById("btn-ok-error").addEventListener("click", close);
+    modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+    document.getElementById("btn-copy-error").addEventListener("click", async () => {
+      const ok = await copyTextWithFallback(lastErrorCopyText || document.getElementById("err-modal-raw").textContent || "");
+      showToast(ok ? "✅ 已复制完整报错文本！" : "复制失败，请长按上方报错框手动全选复制");
+    });
+  }
+
+  function syncModelBadgeLabels() {
+    const gModel = window.PlannerUpdater.getGuideModel();
+    const lgBadge = document.getElementById("lg-current-model");
+    const leBadge = document.getElementById("le-current-model");
+    if (lgBadge) lgBadge.textContent = gModel;
+    if (leBadge) leBadge.textContent = gModel;
+  }
+
+  // ==================== 截图 AI 自动识别弹窗 + 模型配置/动态检测 ====================
   let ocrImages = [];
   let ocrDiffItems = [];
 
   function initOcrModal() {
-    const modelSel = document.getElementById("ocr-model-select");
+    const ocrModelSel = document.getElementById("ocr-model-select");
+    const ocrCustomInput = document.getElementById("ocr-model-custom");
+    const guideModelSel = document.getElementById("guide-model-select");
+    const guideCustomInput = document.getElementById("guide-model-custom");
     const keyInput = document.getElementById("ocr-api-key");
-    if (modelSel) {
-      window.PlannerUpdater.VALID_MODELS.forEach(m => {
+    const detectBtn = document.getElementById("btn-detect-models");
+    const detectStatus = document.getElementById("model-detect-status");
+
+    function populateModelSelect(selectEl, customInputEl, currentModelId) {
+      if (!selectEl) return;
+      const detectedCache = window.PlannerUpdater.getDetectedModelsCache();
+      const presets = window.PlannerUpdater.VALID_MODELS || [];
+      const presetIds = new Set(presets.map(m => m.id));
+      const detectedExtra = (detectedCache.models || []).filter(m => !presetIds.has(m.id));
+      const allKnownIds = new Set([...presetIds, ...detectedExtra.map(m => m.id)]);
+
+      selectEl.innerHTML = "";
+
+      const grpPreset = document.createElement("optgroup");
+      grpPreset.label = "推荐免费层稳定 Flash / Hydrogen 模型";
+      presets.forEach(m => {
         const opt = document.createElement("option");
         opt.value = m.id;
         opt.textContent = m.label;
-        modelSel.appendChild(opt);
+        grpPreset.appendChild(opt);
       });
-      modelSel.value = window.PlannerUpdater.getModel();
-      modelSel.addEventListener("change", () => window.PlannerUpdater.setModel(modelSel.value));
+      selectEl.appendChild(grpPreset);
+
+      if (detectedExtra.length > 0) {
+        const grpDet = document.createElement("optgroup");
+        grpDet.label = `API 检测到当前 Key 可用模型 (${detectedExtra.length})`;
+        detectedExtra.forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m.id;
+          opt.textContent = m.displayName && m.displayName !== m.id ? `${m.id}（${m.displayName}）` : m.id;
+          grpDet.appendChild(opt);
+        });
+        selectEl.appendChild(grpDet);
+      }
+
+      const grpCustom = document.createElement("optgroup");
+      grpCustom.label = "自定义模型";
+      const customOpt = document.createElement("option");
+      customOpt.value = "__custom__";
+      customOpt.textContent = "✏️ 手动输入自定义模型 ID...";
+      grpCustom.appendChild(customOpt);
+      selectEl.appendChild(grpCustom);
+
+      if (currentModelId && allKnownIds.has(currentModelId)) {
+        selectEl.value = currentModelId;
+        if (customInputEl) customInputEl.classList.add("hidden");
+      } else {
+        selectEl.value = "__custom__";
+        if (customInputEl) {
+          customInputEl.value = currentModelId || "";
+          customInputEl.classList.remove("hidden");
+        }
+      }
     }
+
+    function refreshAllModelSelectors() {
+      populateModelSelect(ocrModelSel, ocrCustomInput, window.PlannerUpdater.getOcrModel());
+      populateModelSelect(guideModelSel, guideCustomInput, window.PlannerUpdater.getGuideModel());
+      syncModelBadgeLabels();
+      const cache = window.PlannerUpdater.getDetectedModelsCache();
+      if (detectStatus && cache.models && cache.models.length) {
+        detectStatus.textContent = `✅ 上次检测（${cache.fetchedAt || "已缓存"}）：当前 Key 共拉取到 ${cache.models.length} 个可用模型，已同步至下拉列表`;
+      }
+    }
+
+    function bindModelSelectControl(selectEl, customInputEl, getter, setter, labelName) {
+      if (!selectEl) return;
+      selectEl.addEventListener("change", () => {
+        if (selectEl.value === "__custom__") {
+          if (customInputEl) {
+            customInputEl.value = getter();
+            customInputEl.classList.remove("hidden");
+            customInputEl.focus();
+          }
+        } else {
+          if (customInputEl) customInputEl.classList.add("hidden");
+          setter(selectEl.value);
+          syncModelBadgeLabels();
+          showToast(`已切换${labelName}：${selectEl.value}`);
+        }
+      });
+      if (customInputEl) {
+        const applyCustom = () => {
+          const val = customInputEl.value.trim().replace(/^models\//i, "");
+          if (!val) return;
+          setter(val);
+          syncModelBadgeLabels();
+          showToast(`已保存自定义${labelName}：${val}`);
+        };
+        customInputEl.addEventListener("change", applyCustom);
+        customInputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); applyCustom(); }
+        });
+      }
+    }
+
+    bindModelSelectControl(ocrModelSel, ocrCustomInput, window.PlannerUpdater.getOcrModel, window.PlannerUpdater.setOcrModel, "识图模型");
+    bindModelSelectControl(guideModelSel, guideCustomInput, window.PlannerUpdater.getGuideModel, window.PlannerUpdater.setGuideModel, "攻略/活动模型");
+    refreshAllModelSelectors();
+
     if (keyInput) {
       keyInput.value = window.PlannerUpdater.getApiKey();
     }
@@ -5707,6 +6825,32 @@ window.CloudSync = (function () {
       window.PlannerUpdater.setApiKey(keyInput.value);
       showToast(keyInput.value.trim() ? "API Key 已安全保存在本机浏览器" : "已清除本地 API Key");
     });
+
+    if (detectBtn) {
+      detectBtn.addEventListener("click", async () => {
+        if (keyInput && keyInput.value.trim()) {
+          window.PlannerUpdater.setApiKey(keyInput.value);
+        }
+        detectBtn.disabled = true;
+        const oldTxt = detectBtn.textContent;
+        detectBtn.textContent = "⏳ 检测中...";
+        if (detectStatus) detectStatus.textContent = "⏳ 正在调用 Gemini models.list 拉取当前 Key 实际可用模型...";
+        try {
+          const res = await window.PlannerUpdater.fetchAvailableModels(keyInput ? keyInput.value : "");
+          refreshAllModelSelectors();
+          if (detectStatus) {
+            detectStatus.textContent = `✅ 检测成功（${res.fetchedAt}）：当前 Key 共返回 ${res.models.length} 个可用模型，已更新至两个下拉框！`;
+          }
+          showToast(`🔍 已拉取 ${res.models.length} 个可用模型，可在下拉框自由切换！`);
+        } catch (err) {
+          if (detectStatus) detectStatus.textContent = "❌ 模型检测失败：" + (err.message || err);
+          showErrorModal(err, { title: "⚠️ 检测可用模型失败" });
+        } finally {
+          detectBtn.disabled = false;
+          detectBtn.textContent = oldTxt;
+        }
+      });
+    }
 
     const modal = document.getElementById("modal-ocr");
     document.getElementById("btn-open-ocr").addEventListener("click", () => {
@@ -5835,7 +6979,7 @@ window.CloudSync = (function () {
         status.textContent = `✅ ${proposal.summary}（可改错数字，同步后亦支持一键撤销）`;
       } catch (err) {
         status.textContent = "❌ " + err.message;
-        alert(err.message);
+        showErrorModal(err, { title: "⚠️ 识图 / 录屏同步失败" });
       } finally {
         runBtn.disabled = ocrImages.length === 0;
         stopBtn.classList.add("hidden");
@@ -5891,7 +7035,7 @@ window.CloudSync = (function () {
           ocrImages.push(...frames);
           showToast(`视频本地抽帧完成：共提取 ${frames.length} 个不重复清晰画面！`);
         } catch (err) {
-          alert(err.message);
+          showErrorModal(err, { title: "⚠️ 视频本地抽帧失败" });
         }
       } else if (f.type.startsWith("image/")) {
         try {
@@ -5957,7 +7101,7 @@ window.CloudSync = (function () {
         showToast("存档导入成功！");
         renderAll();
       } catch (err) {
-        alert("导入失败：请确认选择的是本程序导出的 JSON 存档文件。");
+        showErrorModal("导入失败：请确认选择的是本程序导出的 JSON 存档文件。\n\n" + (err && err.message ? err.message : ""), { title: "⚠️ 存档导入失败" });
       }
     };
     reader.readAsText(file);
@@ -5993,17 +7137,35 @@ window.CloudSync = (function () {
     }
   });
 
-  // ==================== 🌐 联网生成 / 更新关卡攻略弹窗 ====================
+  // ==================== 🌐 联网生成 / 免联网粘贴解析关卡攻略弹窗 ====================
   let lgImages = [];
+
+  function updateLiveGuideModeUI() {
+    const cb = document.getElementById("lg-disable-search");
+    const box = document.getElementById("lg-mode-box");
+    const wrap = document.getElementById("lg-manual-wrap");
+    const btn = document.getElementById("btn-run-live-guide");
+    const status = document.getElementById("lg-status");
+    const isManual = Boolean(cb && cb.checked);
+    if (box) box.classList.toggle("is-manual", isManual);
+    if (wrap) wrap.classList.toggle("hidden", !isManual);
+    if (btn) btn.textContent = isManual ? "🧠 AI 解析文本/截图并保存攻略" : "🌐 联网生成并保存攻略";
+    if (status && !btn.disabled) {
+      status.textContent = isManual
+        ? "免 Search Grounding 模式：将解析粘贴的攻略文本/截图并结合你的 Box 生成"
+        : "联网模式：将调用 Google Search 检索攻略站并结合你的 Box 生成";
+    }
+  }
 
   function openLiveGuideModal(existingStage, defaultDiff) {
     lgImages = [];
     renderLgThumbs();
+    syncModelBadgeLabels();
     const modal = document.getElementById("modal-live-guide");
     document.getElementById("lg-target-stage-id").value = existingStage ? existingStage.id : "";
     document.getElementById("live-guide-title").textContent = existingStage
-      ? `🌐 联网刷新攻略：${existingStage.code} ${existingStage.name}`
-      : (defaultDiff === "EVENT" ? "🌐 联网新建活动 / 强敌 / 主线隐藏关攻略" : (defaultDiff === "TOWER" ? "🌐 联网新建世代之塔楼层攻略" : "🌐 联网新建永恒之路攻略"));
+      ? `🌐 刷新攻略：${existingStage.code} ${existingStage.name}`
+      : (defaultDiff === "EVENT" ? "🌐 新建活动 / 强敌 / 主线隐藏关攻略" : (defaultDiff === "TOWER" ? "🌐 新建世代之塔楼层攻略" : "🌐 新建永恒之路攻略"));
     document.getElementById("lg-code").value = existingStage ? existingStage.code : "";
     document.getElementById("lg-diff").value = existingStage ? (existingStage.diff === "HARD" ? "HARD" : "EXPERT") : (defaultDiff || "EXPERT");
     document.getElementById("lg-name").value = existingStage ? existingStage.name : "";
@@ -6013,7 +7175,11 @@ window.CloudSync = (function () {
         : (existingStage.restrictionType === "tag" ? "标签：" + existingStage.restrictionValue : (existingStage.restrictionValue || "")))
       : "";
     document.getElementById("lg-notes").value = "";
-    document.getElementById("lg-status").textContent = "将实时检索日服攻略站并结合你本地最新 Box + 武装等级生成";
+    const manualEl = document.getElementById("lg-manual-text");
+    if (manualEl) manualEl.value = "";
+    const disableCb = document.getElementById("lg-disable-search");
+    if (disableCb) disableCb.checked = window.PlannerUpdater.getDisableSearchDefault();
+    updateLiveGuideModeUI();
     modal.classList.remove("hidden");
   }
 
@@ -6069,6 +7235,14 @@ window.CloudSync = (function () {
       if (files.length) addLgFiles(files);
     });
 
+    const disableSearchCb = document.getElementById("lg-disable-search");
+    if (disableSearchCb) {
+      disableSearchCb.addEventListener("change", () => {
+        window.PlannerUpdater.setDisableSearchDefault(disableSearchCb.checked);
+        updateLiveGuideModeUI();
+      });
+    }
+
     document.getElementById("form-live-guide").addEventListener("submit", async (e) => {
       e.preventDefault();
       const targetId = document.getElementById("lg-target-stage-id").value;
@@ -6077,16 +7251,23 @@ window.CloudSync = (function () {
       const stageName = document.getElementById("lg-name").value.trim();
       const restrictionHint = document.getElementById("lg-restriction").value.trim();
       const extraNotes = document.getElementById("lg-notes").value.trim();
+      const useSearchGrounding = !(disableSearchCb && disableSearchCb.checked);
+      const manualGuideText = (document.getElementById("lg-manual-text") || {}).value || "";
       if (!stageCode || !stageName) return;
 
       const btn = document.getElementById("btn-run-live-guide");
       const status = document.getElementById("lg-status");
       btn.disabled = true;
-      status.textContent = "⏳ 正在联网检索最新敌人数据与攻略，请稍候（约 10~20 秒）...";
+      status.textContent = useSearchGrounding
+        ? "⏳ 正在联网检索最新敌人数据与攻略，请稍候（约 10~20 秒）..."
+        : "⏳ 正在免联网解析你提供的攻略/截图并结合你的 Box 生成...";
 
       try {
         const result = await window.PlannerUpdater.generateLiveStageGuide(state, {
-          stageCode, stageName, diff, restrictionHint, extraNotes, screenshots: lgImages
+          stageCode, stageName, diff, restrictionHint, extraNotes,
+          screenshots: lgImages,
+          useSearchGrounding,
+          manualGuideText
         }, (msg) => { status.textContent = "⏳ " + msg; });
 
         if (targetId) {
@@ -6172,47 +7353,133 @@ window.CloudSync = (function () {
         showToast(`🌐 已联网生成并保存「${result.code}」专属攻略！`);
       } catch (err) {
         status.textContent = "❌ " + err.message;
-        alert(err.message);
+        showErrorModal(err, {
+          title: "⚠️ 生成关卡攻略失败",
+          onSwitchManualMode: () => {
+            if (disableSearchCb) {
+              disableSearchCb.checked = true;
+              window.PlannerUpdater.setDisableSearchDefault(true);
+              updateLiveGuideModeUI();
+              const ta = document.getElementById("lg-manual-text");
+              if (ta) ta.focus();
+              showToast("已切换为免联网粘贴文本解析模式！粘贴攻略文本或截图后即可生成");
+            }
+          }
+        });
       } finally {
         btn.disabled = false;
       }
     });
   }
 
-  // ==================== ☁️ 免费云端自动同步（GitHub 私密 Gist） ====================
-  async function refreshLiveActiveEvents(btn) {
-    if (!window.PlannerUpdater || !window.PlannerUpdater.fetchLiveActiveEvents) return;
-    const oldText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "⏳ 联网检索今日活动中...";
-    try {
-      const res = await window.PlannerUpdater.fetchLiveActiveEvents(state, (msg) => {
-        showToast(msg);
-      });
-      state.liveEventsMeta = {
-        lastFetchedAt: res.lastFetchedAt,
-        isFierceEnemyActive: res.isFierceEnemyActive,
-        summary: res.summary,
-        activeEvents: res.activeEvents,
-        sources: res.sources
-      };
-      if (res.suggestedDailyTasks && res.suggestedDailyTasks.length) {
-        state.dailyTasks = res.suggestedDailyTasks.map((text, i) => ({
-          id: "d_live_" + i + "_" + Date.now(),
-          text,
-          done: false
-        }));
-      }
-      saveState();
-      renderAll();
-      showToast(`🌐 已同步今日最新活动（共 ${res.activeEvents.length} 项）并更新每日清单！`);
-    } catch (err) {
-      alert(err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = oldText;
+  // ==================== 🌐 刷新当期活动 & 每日清单弹窗（支持联网 & 免联网粘贴公告兜底） ====================
+  function updateLiveEventsModeUI() {
+    const cb = document.getElementById("le-disable-search");
+    const box = document.getElementById("le-mode-box");
+    const autoHint = document.getElementById("le-auto-hint");
+    const manualWrap = document.getElementById("le-manual-wrap");
+    const btn = document.getElementById("btn-run-live-events");
+    const status = document.getElementById("le-status");
+    const isManual = Boolean(cb && cb.checked);
+    if (box) box.classList.toggle("is-manual", isManual);
+    if (autoHint) autoHint.classList.toggle("hidden", isManual);
+    if (manualWrap) manualWrap.classList.toggle("hidden", !isManual);
+    if (btn) btn.textContent = isManual ? "🧠 AI 解析公告文本并更新活动" : "🌐 联网刷新当期活动";
+    if (status && !btn.disabled) {
+      status.textContent = isManual
+        ? "免 Search Grounding 模式：粘贴公告/攻略站文字即可解析并更新每日清单"
+        : "联网模式：将使用 Google Search 检索今日开放活动（免费 Key 若 429 可勾上方开关）";
     }
   }
+
+  function openLiveEventsModal() {
+    syncModelBadgeLabels();
+    const modal = document.getElementById("modal-live-events");
+    const cb = document.getElementById("le-disable-search");
+    if (cb) cb.checked = window.PlannerUpdater.getDisableSearchDefault();
+    updateLiveEventsModeUI();
+    modal.classList.remove("hidden");
+  }
+
+  function initLiveEventsModal() {
+    const modal = document.getElementById("modal-live-events");
+    const cb = document.getElementById("le-disable-search");
+    const form = document.getElementById("form-live-events");
+    if (!modal || !form) return;
+
+    document.getElementById("btn-close-live-events").addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+
+    if (cb) {
+      cb.addEventListener("change", () => {
+        window.PlannerUpdater.setDisableSearchDefault(cb.checked);
+        updateLiveEventsModeUI();
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!window.PlannerUpdater || !window.PlannerUpdater.fetchLiveActiveEvents) return;
+      const useSearchGrounding = !(cb && cb.checked);
+      const manualText = (document.getElementById("le-manual-text") || {}).value || "";
+      const btn = document.getElementById("btn-run-live-events");
+      const status = document.getElementById("le-status");
+
+      btn.disabled = true;
+      btn.textContent = useSearchGrounding ? "⏳ 联网检索今日活动中..." : "⏳ 正在解析公告文本...";
+      status.textContent = useSearchGrounding
+        ? "⏳ 正在通过 Gemini + Google Search 检索当期活动..."
+        : "⏳ 正在免联网解析公告文本并更新每日清单...";
+
+      try {
+        const res = await window.PlannerUpdater.fetchLiveActiveEvents(state, {
+          useSearchGrounding,
+          manualText
+        }, (msg) => {
+          status.textContent = "⏳ " + msg;
+          showToast(msg);
+        });
+        state.liveEventsMeta = {
+          lastFetchedAt: res.lastFetchedAt + (useSearchGrounding ? "" : " · 文本解析"),
+          isFierceEnemyActive: res.isFierceEnemyActive,
+          summary: res.summary,
+          activeEvents: res.activeEvents,
+          sources: res.sources
+        };
+        if (res.suggestedDailyTasks && res.suggestedDailyTasks.length) {
+          state.dailyTasks = res.suggestedDailyTasks.map((text, i) => ({
+            id: "d_live_" + i + "_" + Date.now(),
+            text,
+            done: false
+          }));
+        }
+        saveState();
+        modal.classList.add("hidden");
+        renderAll();
+        showToast(`✅ 已同步当期活动（共 ${res.activeEvents.length} 项）并更新每日清单！`);
+      } catch (err) {
+        status.textContent = "❌ " + err.message;
+        showErrorModal(err, {
+          title: "⚠️ 刷新当期活动失败",
+          onSwitchManualMode: () => {
+            if (cb) {
+              cb.checked = true;
+              window.PlannerUpdater.setDisableSearchDefault(true);
+              updateLiveEventsModeUI();
+              const ta = document.getElementById("le-manual-text");
+              if (ta) ta.focus();
+              showToast("已关闭联网搜索！粘贴活动公告文字即可由 AI 解析更新");
+            }
+          }
+        });
+      } finally {
+        btn.disabled = false;
+        updateLiveEventsModeUI();
+      }
+    });
+  }
+
+  // ==================== ☁️ 免费云端自动同步（GitHub 私密 Gist） ====================
 
   function hydrateIncomingState(parsed) {
     if (!parsed || !parsed.units || !parsed.stages) return null;
@@ -6281,7 +7548,7 @@ window.CloudSync = (function () {
         showToast("☁️ 私密云存档创建成功！以后修改会自动同步。");
       } catch (err) {
         statusEl.textContent = "❌ " + err.message;
-        alert(err.message);
+        showErrorModal(err, { title: "⚠️ 创建云存档失败" });
       } finally {
         btn.disabled = false;
       }
@@ -6310,7 +7577,7 @@ window.CloudSync = (function () {
         showToast("☁️ 绑定成功并已拉取最新进度！");
       } catch (err) {
         statusEl.textContent = "❌ " + err.message;
-        alert(err.message);
+        showErrorModal(err, { title: "⚠️ 绑定云存档失败" });
       } finally {
         btn.disabled = false;
       }
@@ -6322,7 +7589,7 @@ window.CloudSync = (function () {
         await navigator.clipboard.writeText(code);
         showToast("已复制手机一键绑定码！发到微信文件传输助手，在手机里粘贴即可");
       } catch (err) {
-        try { prompt("复制以下绑定码到手机粘贴：", window.CloudSync.makeBindCode()); } catch (e) { alert(e.message); }
+        try { prompt("复制以下绑定码到手机粘贴：", window.CloudSync.makeBindCode()); } catch (e) { showErrorModal(e, { title: "⚠️ 生成绑定码失败" }); }
       }
     });
 
@@ -6331,7 +7598,7 @@ window.CloudSync = (function () {
         await window.CloudSync.pushState(state);
         refreshCloudModalUI();
         showToast("☁️ 已手动上传最新进度到云端！");
-      } catch (err) { alert(err.message); }
+      } catch (err) { showErrorModal(err, { title: "⚠️ 上传云存档失败" }); }
     });
 
     document.getElementById("btn-cloud-pull").addEventListener("click", async () => {
@@ -6347,7 +7614,7 @@ window.CloudSync = (function () {
           }
         }
         refreshCloudModalUI();
-      } catch (err) { alert(err.message); }
+      } catch (err) { showErrorModal(err, { title: "⚠️ 拉取云存档失败" }); }
     });
 
     document.getElementById("btn-cloud-disconnect").addEventListener("click", () => {
@@ -6377,8 +7644,10 @@ window.CloudSync = (function () {
   }
 
   initPresetDropdowns();
+  initErrorModal();
   initOcrModal();
   initLiveGuideModal();
+  initLiveEventsModal();
   initCloudSyncModal();
   renderAll();
 })();
