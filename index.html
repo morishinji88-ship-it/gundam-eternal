@@ -1571,24 +1571,29 @@ tbody tr:last-child td { border-bottom: none; }
     </div>
   </div>
 
-  <!-- 🌐 新活动/新关卡 AI 联网查攻略弹窗 -->
+  <!-- 🌐 新活动/新关卡 AI 查最新攻略弹窗（默认 0 元全自动抓取日服攻略站，免 Search 429） -->
   <div id="modal-live-guide" class="modal-backdrop hidden">
     <div class="modal-box modal-lg" onclick="event.stopPropagation()">
       <div class="panel-head">
-        <h2 id="live-guide-title">🌐 AI 联网查最新攻略 + 按你 Box 定制</h2>
+        <h2 id="live-guide-title">🌐 AI 查最新攻略 + 按你 Box 定制</h2>
         <button class="btn btn-xs btn-ghost" id="btn-close-live-guide">✕</button>
       </div>
       <div class="model-pill-bar">
         <span>当前攻略模型：<strong id="lg-current-model" style="color:#7dd3fc; font-family:ui-monospace, monospace;"></strong></span>
         <button type="button" class="btn btn-xs btn-ghost" data-open-api-config="1">⚙️ 切换模型 / 检测 Key</button>
       </div>
-      <label class="mode-toggle-box" id="lg-mode-box">
-        <input type="checkbox" id="lg-disable-search" />
-        <div>
-          <strong>📋 关闭自动联网搜索，改为手动粘贴公告/攻略文本由 AI 解析更新</strong>
-          <div class="muted small">免费 API Key 通常不含 Google Search 联网工具配额（容易直接 429）。勾选此项后不调用联网搜索，直接由 AI 结合下方粘贴文本 / 实机截图与你的 Box 生成专属逐手指令书！</div>
+      <div class="mode-toggle-box is-manual" id="lg-mode-box" style="flex-direction:column; gap:6px; cursor:default;">
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>📡 攻略数据获取模式</strong>
+          <span class="pill pill-new">默认 0 元免 Search 429</span>
         </div>
-      </label>
+        <select id="lg-mode-select" style="width:100%;">
+          <option value="auto_wiki">⚡ 0 元全自动：直连日服 Game8 自动抓取关卡攻略 + 免费 AI 按 Box 定制（推荐）</option>
+          <option value="manual_paste">📋 手动粘贴公告 / 攻略站文本由 AI 解析（完全免联网）</option>
+          <option value="google_search">🌐 Gemini 原生 Google Search 联网（仅已绑卡付费 Tier 1 Key 可用）</option>
+        </select>
+        <div id="lg-mode-desc" class="muted small">自动从 Game8 拉取对应关卡实查敌人数据，再交给免费层 Flash 模型（不带 google_search）按你的 Box 生成逐手指令书！</div>
+      </div>
 
       <form id="form-live-guide">
         <input type="hidden" id="lg-target-stage-id" value="" />
@@ -1608,14 +1613,17 @@ tbody tr:last-child td { border-bottom: none; }
           </label>
           <label class="full">
             关卡名称 / 主题
-            <input type="text" id="lg-name" required placeholder="例如：机动战士高达 00 / 南塔 15F / 最新强敌袭来" />
+            <input type="text" id="lg-name" required placeholder="例如：機動戦士ガンダム00 / 強敵襲来 特務モード / 逆襲のシャア" />
+          </label>
+          <label class="full" id="lg-url-wrap">
+            指定攻略站文章链接（可选，留空则程序自动去 Game8 匹配该关卡页面）
+            <input type="text" id="lg-wiki-url" placeholder="可留空自动匹配；也可粘贴 https://game8.jp/ggene-eternal/... 或 AppMedia 页面链接" />
           </label>
           <label class="full hidden" id="lg-manual-wrap">
-            粘贴攻略 / 敌人机制原文（免 Search Grounding 兜底模式）
+            粘贴攻略 / 敌人机制原文（手动粘贴模式）
             <div class="quick-wiki-links">
               <a href="https://game8.jp/ggene-eternal" target="_blank" rel="noopener">Game8 ↗</a>
               <a href="https://appmedia.jp/ggene_eternal" target="_blank" rel="noopener">AppMedia ↗</a>
-              <a href="https://altema.jp/ggeneeternal" target="_blank" rel="noopener">Altema ↗</a>
               <a href="https://forum.gamer.com.tw/B.php?bsn=74906" target="_blank" rel="noopener">巴哈姆特 ↗</a>
             </div>
             <textarea id="lg-manual-text" class="manual-textarea" placeholder="把攻略站的敌方配置、BOSS HP、支援攻击/防御次数、回合数、通关心得或游戏公告直接粘贴到这里（也可以只贴下方战场截图）..."></textarea>
@@ -1641,14 +1649,14 @@ tbody tr:last-child td { border-bottom: none; }
         </div>
 
         <div class="action-footer" style="justify-content: space-between; align-items: center;">
-          <span id="lg-status" class="muted small">将结合你当前本地 Box 生成专属攻略</span>
-          <button type="submit" class="btn btn-accent" id="btn-run-live-guide">🌐 联网生成并保存攻略</button>
+          <span id="lg-status" class="muted small">自动抓取 Game8 关卡攻略并结合你的 Box 生成</span>
+          <button type="submit" class="btn btn-accent" id="btn-run-live-guide">⚡ 自动抓攻略并定制生成</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 🌐 刷新当期活动 & 每日清单弹窗（支持联网搜索 & 免联网粘贴公告兜底） -->
+  <!-- 🌐 刷新当期活动 & 每日清单弹窗（默认 0 元全自动直连日服 Game8/AppMedia，免 Search 429！） -->
   <div id="modal-live-events" class="modal-backdrop hidden">
     <div class="modal-box modal-lg" onclick="event.stopPropagation()">
       <div class="panel-head">
@@ -1659,31 +1667,41 @@ tbody tr:last-child td { border-bottom: none; }
         <span>当前活动模型：<strong id="le-current-model" style="color:#7dd3fc; font-family:ui-monospace, monospace;"></strong></span>
         <button type="button" class="btn btn-xs btn-ghost" data-open-api-config="1">⚙️ 切换模型 / 检测 Key</button>
       </div>
-      <label class="mode-toggle-box" id="le-mode-box">
-        <input type="checkbox" id="le-disable-search" />
-        <div>
-          <strong>📋 关闭自动联网搜索，改为手动粘贴公告/攻略文本由 AI 解析更新</strong>
-          <div class="muted small">免费 API Key 对 Google Search 联网搜索配额常为 0（会直接 429）。勾选后不调用 Search Grounding，直接粘贴活动公告/攻略站文字，即可正常解析并更新当期活动看板和每日清单！</div>
+      <div class="mode-toggle-box is-manual" id="le-mode-box" style="flex-direction:column; gap:6px; cursor:default;">
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>📡 活动同步方式</strong>
+          <span class="pill pill-new">默认 0 元全自动 · 免手复制</span>
         </div>
-      </label>
+        <select id="le-mode-select" style="width:100%;">
+          <option value="auto_wiki">⚡ 0 元全自动：直连日服 Game8 / AppMedia 实时抓取（推荐·不报 Search 429）</option>
+          <option value="manual_paste">📋 手动粘贴公告 / 攻略站文本由 AI 解析</option>
+          <option value="google_search">🌐 Gemini 原生 Google Search 联网（仅已绑卡付费 Tier 1 Key 可用）</option>
+        </select>
+        <div id="le-mode-desc" class="muted small">点击下方按钮直接自动拉取日服 Game8 当期「開催中のイベント」和「開催中のガチャ」实时排期，并用免费模型总结每日必做；即使没填 API Key 或免费额度用完也能秒速直读更新！</div>
+      </div>
 
       <form id="form-live-events">
-        <div id="le-auto-hint" class="callout" style="margin-bottom:12px;">
-          将调用 Gemini + <strong>Google Search</strong> 实时检索今日日服活动排期与卡池。若你的 API Key 为免费层且触发 429，请勾选上方开关切换为手动粘贴解析模式。
+        <div id="le-auto-wiki-opts" style="margin-bottom:12px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#cbd5e1; cursor:pointer; padding:8px 11px; border-radius:9px; background:rgba(9,15,29,0.65); border:1px solid var(--border);">
+            <input type="checkbox" id="le-skip-ai" style="accent-color:var(--cyan);" />
+            <span>⚡ 纯 0 消耗直读 Game8 实时表格（跳过 AI 总结，秒出结果、完全不耗 Gemini 额度）</span>
+          </label>
+        </div>
+        <div id="le-search-hint" class="callout hidden" style="margin-bottom:12px;">
+          将调用 Gemini + <strong>Google Search</strong> 实时检索（仅支持已绑卡的 Paid Tier Key；免费 Key 会报 429，建议使用默认的「0 元全自动直连攻略站」模式）。
         </div>
         <div id="le-manual-wrap" class="hidden" style="margin-bottom:12px;">
           <div class="muted small" style="margin-bottom:4px; font-weight:600; color:#cbd5e1;">粘贴游戏内公告 / 官方 X / 攻略站当前活动列表文本：</div>
           <div class="quick-wiki-links">
             <a href="https://game8.jp/ggene-eternal" target="_blank" rel="noopener">Game8 最新活动 ↗</a>
             <a href="https://appmedia.jp/ggene_eternal" target="_blank" rel="noopener">AppMedia 活动速报 ↗</a>
-            <a href="https://altema.jp/ggeneeternal" target="_blank" rel="noopener">Altema 攻略 ↗</a>
             <a href="https://x.com/ggene_eternal" target="_blank" rel="noopener">官方 X (@ggene_eternal) ↗</a>
           </div>
           <textarea id="le-manual-text" class="manual-textarea" rows="6" placeholder="直接把当前正在举办的活动公告、卡池时间、强敌袭来/世代之塔/大师联赛说明复制粘贴到这里即可..."></textarea>
         </div>
         <div class="action-footer" style="justify-content: space-between; align-items: center;">
-          <span id="le-status" class="muted small">准备同步当期活动与每日清单</span>
-          <button type="submit" class="btn btn-accent" id="btn-run-live-events">🌐 联网刷新当期活动</button>
+          <span id="le-status" class="muted small">点击右侧按钮即可全自动拉取今日最新活动</span>
+          <button type="submit" class="btn btn-accent" id="btn-run-live-events">⚡ 一键全自动刷新当期活动</button>
         </div>
       </form>
     </div>
@@ -2710,7 +2728,11 @@ window.PlannerUpdater = (function () {
   const GUIDE_MODEL_STORAGE = "sd_gundam_gemini_guide_model";
   const DETECTED_MODELS_STORAGE = "sd_gundam_gemini_detected_models";
   const DISABLE_SEARCH_STORAGE = "sd_gundam_disable_search_grounding";
+  const FETCH_MODE_STORAGE = "sd_gundam_live_fetch_mode";
   const UNDO_STORAGE = "sd_gundam_eternal_undo_backup";
+  const GAME8_INDEX_URL = "https://game8.jp/ggene-eternal";
+  const APPMEDIA_INDEX_URL = "https://appmedia.jp/ggene_eternal";
+  let _game8IndexCache = { fetchedAt: 0, markdown: "" };
 
   // 仅保留当前免费层确认有可用额度的稳定 Flash / Hydrogen 系列模型（移除已废弃或免费层配额为 0 的模型）
   const DEFAULT_OCR_MODEL = "gemini-3.5-flash-lite";
@@ -2793,6 +2815,280 @@ window.PlannerUpdater = (function () {
   }
   function setDisableSearchDefault(flag) {
     try { localStorage.setItem(DISABLE_SEARCH_STORAGE, flag ? "1" : "0"); } catch (e) {}
+  }
+
+  function getLiveFetchMode() {
+    const saved = localStorage.getItem(FETCH_MODE_STORAGE);
+    if (["auto_wiki", "manual_paste", "google_search"].includes(saved)) return saved;
+    return "auto_wiki";
+  }
+  function setLiveFetchMode(mode) {
+    if (["auto_wiki", "manual_paste", "google_search"].includes(mode)) {
+      try { localStorage.setItem(FETCH_MODE_STORAGE, mode); } catch (e) {}
+    }
+  }
+
+  // 通过支持 CORS 的公开只读网页正文接口（r.jina.ai）直接拉取日服攻略站 Markdown
+  async function fetchWikiMarkdown(targetUrl, forceRefresh = false) {
+    const cleanUrl = String(targetUrl || "").trim();
+    if (!/^https?:\/\//i.test(cleanUrl)) throw new Error("攻略链接必须以 http:// 或 https:// 开头");
+
+    if (cleanUrl === GAME8_INDEX_URL && !forceRefresh && _game8IndexCache.markdown && (Date.now() - _game8IndexCache.fetchedAt < 10 * 60 * 1000)) {
+      return _game8IndexCache.markdown;
+    }
+
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
+    try {
+      const res = await fetch(`https://r.jina.ai/${cleanUrl}`, {
+        method: "GET",
+        headers: { "Accept": "text/plain, text/markdown;q=0.9, */*;q=0.8" },
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) {
+        throw new Error(`抓取攻略站失败 (HTTP ${res.status}): ${cleanUrl}`);
+      }
+      const text = await res.text();
+      if (!text || text.length < 120) {
+        throw new Error(`攻略站返回内容过短，可能正在维护: ${cleanUrl}`);
+      }
+      if (cleanUrl === GAME8_INDEX_URL) {
+        _game8IndexCache = { fetchedAt: Date.now(), markdown: text };
+      }
+      return text;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error(`抓取日服攻略站超时（20秒）：${cleanUrl}`);
+      }
+      throw err;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function cleanMarkdownForAi(md, maxLen = 14000) {
+    return String(md || "")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  function sliceHeadingSection(md, startMarker, stopMarkers) {
+    const startIdx = md.indexOf(startMarker);
+    if (startIdx === -1) return "";
+    let endIdx = md.length;
+    for (const stop of stopMarkers) {
+      const idx = md.indexOf(stop, startIdx + startMarker.length);
+      if (idx !== -1 && idx < endIdx) endIdx = idx;
+    }
+    return md.slice(startIdx, endIdx);
+  }
+
+  function parseGame8TableRows(sectionMd) {
+    const rows = [];
+    const lines = String(sectionMd || "").split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("|") || /^\|[\s:-]+\|/.test(trimmed)) continue;
+      const cells = trimmed.replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+      if (cells.length < 2) continue;
+      if (/^(イベント|ガチャ|開催期間)$/.test(cells[0])) continue;
+
+      const strippedCell = cells[0].replace(/!\[[^\]]*\]\([^)]*\)/g, "").trim();
+      const linkM = strippedCell.match(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/);
+      const cleanName = (linkM ? linkM[1] : strippedCell).replace(/\*\*/g, "").trim();
+      const url = linkM ? linkM[2].trim() : "";
+      const rawPeriod = cells[1].replace(/【?\*\*開催期間\*\*】?/g, "").replace(/【開催期間】/g, "").replace(/\*\*/g, "").trim();
+      if (!cleanName || cleanName.length < 2) continue;
+      rows.push({ name: cleanName, url, period: rawPeriod });
+    }
+    return rows;
+  }
+
+  // 直接从 Game8 首页 Markdown 提取实时当期活动与卡池（0 API Key 也可独立工作！）
+  function extractGame8LiveEventsDirect(md) {
+    const updatedMatch = md.match(/最終更新日[：:]\s*([^\r\n]+)/);
+    const wikiUpdatedAt = updatedMatch ? updatedMatch[1].trim() : "";
+
+    const newsSec = sliceHeadingSection(md, "## Gジェネエターナルの最新情報", ["## Gジェネエターナルの最強", "### 新規お役立ち記事一覧"]);
+    const eventsSec = sliceHeadingSection(md, "### 開催中のイベント", ["## Gジェネエターナルのガチャ", "### 開催中のガチャ", "## "]);
+    const gachaSec = sliceHeadingSection(md, "### 開催中のガチャ", ["### 常設", "## Gジェネエターナルのマスターリーグ", "## "]);
+
+    const eventRows = parseGame8TableRows(eventsSec);
+    const gachaRows = parseGame8TableRows(gachaSec);
+
+    const activeEvents = [];
+    const sources = [{ title: `Game8 攻略Wiki (${wikiUpdatedAt || "实时"})`, url: GAME8_INDEX_URL }];
+    let isFierceEnemyActive = false;
+
+    const today = new Date();
+    const parseEndTs = (periodStr) => {
+      const m = String(periodStr || "").match(/[〜~～]\s*(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})/);
+      if (!m) return null;
+      const y = m[1] ? Number(m[1]) : today.getFullYear();
+      const mo = Number(m[2]) - 1;
+      const d = Number(m[3]);
+      const dt = new Date(y, mo, d, 23, 59, 59);
+      return isNaN(dt.getTime()) ? null : dt.getTime();
+    };
+
+    for (const r of eventRows) {
+      const isFierce = /強敵襲来/.test(r.name);
+      if (isFierce) isFierceEnemyActive = true;
+      const isTower = /タワー|ジェネレーションタワー/.test(r.name);
+      const isLeague = /マスターリーグ/.test(r.name);
+      const isRaid = /大規模攻略戦|マップイベント|スコアアタック/.test(r.name);
+      const type = isFierce
+        ? "強敵襲来"
+        : (isTower ? "ジェネレーションタワー" : (isLeague ? "マスターリーグ" : (isRaid ? "大規模攻略戦" : "ストーリーイベント")));
+
+      const endTs = parseEndTs(r.period);
+      const daysLeft = endTs ? Math.ceil((endTs - today.getTime()) / (24 * 3600 * 1000)) : 99;
+      const soonTag = daysLeft >= 0 && daysLeft <= 4 ? `（仅剩约${daysLeft}天！优先清完）` : "";
+
+      let whatToDo = isFierce
+        ? "每日 6 次免费 Skip 优先打满，挑战特務モード / EXPERT 拿限定机体突破与素材。"
+        : (isRaid
+          ? "推进大规模攻略战进度，优先换完限定奖励、UR/SSR 强化素材与钻石。"
+          : "优先刷满限时活动积分/商店限定奖励与初回通关钻石，临近截止先清搬空。");
+      if (soonTag) whatToDo = soonTag + whatToDo;
+
+      activeEvents.push({
+        name: r.name,
+        type,
+        endDate: r.period || "開催中",
+        priority: (daysLeft <= 4 || isFierce || isRaid) ? "S 必刷" : "A 推荐",
+        whatToDo,
+        url: r.url || GAME8_INDEX_URL
+      });
+      if (r.url) sources.push({ title: r.name, url: r.url });
+    }
+
+    for (const g of gachaRows) {
+      activeEvents.push({
+        name: g.name,
+        type: "ガシャ",
+        endDate: g.period || "開催中",
+        priority: "B 卡池情报",
+        whatToDo: "当期开放卡池，请结合自身 Box 缺口与钻石储备评估是否抽取。",
+        url: g.url || GAME8_INDEX_URL
+      });
+      if (g.url) sources.push({ title: g.name, url: g.url });
+    }
+
+    const soonEvent = activeEvents.find(e => e.type !== "ガシャ" && e.whatToDo.includes("仅剩"));
+    const mainEvent = soonEvent || activeEvents.find(e => e.type !== "ガシャ");
+    const summary = mainEvent
+      ? `【Game8 实时同步${wikiUpdatedAt ? " · " + wikiUpdatedAt : ""}】当前共有 ${eventRows.length} 个限时活动 + ${gachaRows.length} 个卡池开放中！今日最高优先级：${mainEvent.name}（${mainEvent.endDate}）。`
+      : `【Game8 实时同步${wikiUpdatedAt ? " · " + wikiUpdatedAt : ""}】已同步最新页面，当前未检测到新的限时活动条目。`;
+
+    const suggestedDailyTasks = [];
+    if (soonEvent) {
+      suggestedDailyTasks.push(`【临近截止】优先清完「${soonEvent.name}」限定任务与商店奖励（${soonEvent.endDate}）`);
+    }
+    if (isFierceEnemyActive) {
+      const fe = eventRows.find(r => /強敵襲来/.test(r.name));
+      suggestedDailyTasks.push(`用完每日 6 次「${fe ? fe.name : "強敵襲来"}」免费跳过，推进特務モード / 突破补星`);
+    }
+    const otherEv = eventRows.find(r => (!soonEvent || r.name !== soonEvent.name) && !/強敵襲来/.test(r.name));
+    if (otherEv) {
+      suggestedDailyTasks.push(`推进当期活动「${otherEv.name}」每日次数与活动商店兑换（${otherEv.period || "開催中"}）`);
+    }
+    suggestedDailyTasks.push("清理每日强化素材本 / 任务，优先喂满当前未满级核心 UR 主力");
+    suggestedDailyTasks.push("推进 1 关エターナルロード（先清剩余 HARD，再打推荐度最高的未首通 EXPERT）");
+
+    const digestForAi = [
+      wikiUpdatedAt ? `Game8 页面最终更新时间：${wikiUpdatedAt}` : "",
+      "【最新情報】\n" + cleanMarkdownForAi(newsSec, 2600),
+      "【開催中のイベント】\n" + cleanMarkdownForAi(eventsSec, 1500),
+      "【開催中のガチャ】\n" + cleanMarkdownForAi(gachaSec, 1000)
+    ].filter(Boolean).join("\n\n");
+
+    return {
+      wikiUpdatedAt,
+      isFierceEnemyActive,
+      summary,
+      activeEvents,
+      suggestedDailyTasks: suggestedDailyTasks.slice(0, 5),
+      sources: sources.slice(0, 6),
+      digestForAi
+    };
+  }
+
+  // 在 Game8 首页索引中自动匹配目标关卡 / 活动的攻略文章链接
+  function findGame8StageUrl(indexMd, { stageCode = "", stageName = "", diff = "" }) {
+    const links = [];
+    const extractLinksFrom = (sec, bonus) => {
+      const re = /\[([^\]]*(?:!\[[^\]]*\]\([^)]*\))*[^\]]*)\]\((https:\/\/game8\.jp\/ggene-eternal\/\d+)\)/g;
+      let m;
+      while ((m = re.exec(sec)) !== null) {
+        const text = m[1].replace(/!\[[^\]]*\]\([^)]*\)/g, "").trim();
+        const altM = m[1].match(/!\[Image \d+:\s*([^\]]+)\]/);
+        const fullText = (text + " " + (altM ? altM[1] : "")).trim();
+        if (fullText) links.push({ text: text || fullText, fullText, url: m[2], bonus });
+      }
+    };
+
+    const upDiff = String(diff || "").toUpperCase();
+    if (upDiff === "HARD") {
+      extractLinksFrom(sliceHeadingSection(indexMd, "### ハード", ["### エキスパート", "## "]), 20);
+    } else if (upDiff === "EXPERT") {
+      extractLinksFrom(sliceHeadingSection(indexMd, "### エキスパート", ["## Gジェネエターナルのイベント", "## "]), 20);
+    } else if (upDiff === "EVENT") {
+      extractLinksFrom(sliceHeadingSection(indexMd, "### 開催中のイベント", ["## Gジェネエターナルのガチャ", "## "]), 25);
+      extractLinksFrom(sliceHeadingSection(indexMd, "## Gジェネエターナルの最新情報", ["## Gジェネエターナルの最強"]), 15);
+    } else if (upDiff === "TOWER") {
+      extractLinksFrom(sliceHeadingSection(indexMd, "## Gジェネエターナルのマスターリーグ", ["## Gジェネエターナルのユニット"]), 15);
+    }
+    // 同时也扫全页作为保底
+    extractLinksFrom(indexMd, 0);
+
+    const queryRaw = `${stageCode} ${stageName}`.toLowerCase();
+    const aliasPairs = [
+      ["seed destiny", "seed destiny"], ["seed_d", "seed destiny"], ["命运", "seed destiny"],
+      ["seed", "seed"], ["逆袭", "逆襲のシャア"], ["cca", "逆襲のシャア"], ["夏亚", "逆襲のシャア"],
+      ["00", "ガンダム00"], ["ダブルオー", "ガンダム00"],
+      ["zz", "ガンダムzz"], ["z高达", "zガンダム"], ["uc", "ユニコーン"], ["独角兽", "ユニコーン"],
+      ["w", "ガンダムw"], ["g高达", "gガンダム"], ["x", "ガンダムx"], ["铁血", "オルフェンズ"], ["水星", "水星の魔女"],
+      ["主人公", "主人公"], ["ライバル", "ライバル"], ["一撃必殺", "一撃必殺"], ["堅牢", "堅牢"], ["突破力", "突破力"],
+      ["宇宙世紀", "宇宙世紀"], ["オルタナティブ", "オルタナティブ"],
+      ["強敵襲来", "強敵襲来"], ["特務", "特務モード"], ["大規模", "大規模攻略戦"], ["ミッシングリンク", "ミッシングリンク"]
+    ];
+
+    const keywords = new Set(
+      queryRaw
+        .replace(/^(expert|hard|normal|ex|h)\s*(no\.?\s*\d+)?/i, "")
+        .split(/[\s/・\-_()（）【】\[\]：:,，]+/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 2)
+    );
+    for (const [k, v] of aliasPairs) {
+      if (queryRaw.includes(k)) keywords.add(v.toLowerCase());
+    }
+
+    let best = null;
+    let bestScore = 0;
+    const seen = new Set();
+    for (const item of links) {
+      if (seen.has(item.url + "|" + item.bonus)) continue;
+      seen.add(item.url + "|" + item.bonus);
+      const hay = item.fullText.toLowerCase();
+      let score = item.bonus;
+      let matched = 0;
+      for (const kw of keywords) {
+        if (hay.includes(kw)) {
+          score += kw.length >= 4 ? 15 : 8;
+          matched++;
+        }
+      }
+      if (matched > 0 && score > bestScore) {
+        bestScore = score;
+        best = item;
+      }
+    }
+    return best;
   }
 
   // 通过 Gemini REST API 动态拉取当前 Key 实际可用的对话/多模态模型列表
@@ -4170,7 +4466,7 @@ window.PlannerUpdater = (function () {
     return applied;
   }
 
-  // ==================== 5. 🌐 AI 查最新攻略（支持 Search Grounding & 免联网手动粘贴兜底） ====================
+  // ==================== 5. 🌐 AI 查最新攻略（默认 0 元自动抓 Game8，亦支持手动粘贴 & 付费 Search） ====================
   async function generateLiveStageGuide(state, params, onProgress) {
     const {
       stageCode,
@@ -4179,22 +4475,54 @@ window.PlannerUpdater = (function () {
       restrictionHint,
       extraNotes,
       screenshots = [],
-      useSearchGrounding = true,
-      manualGuideText = ""
+      mode: rawMode,
+      useSearchGrounding: legacyUseSearch,
+      manualGuideText = "",
+      wikiUrl = ""
     } = params;
+    const mode = rawMode || (legacyUseSearch === false ? "manual_paste" : getLiveFetchMode());
+    const useSearchGrounding = mode === "google_search";
+
     const apiKey = getApiKey();
     if (!apiKey) throw new Error("请先在「🎬 截图/录屏同步」中填入并保存你的 Gemini API Key！");
     const model = getGuideModel();
-    const cleanManual = String(manualGuideText || "").trim();
+    let referenceText = String(manualGuideText || "").trim();
+    const autoSources = [];
 
-    if (!useSearchGrounding && !cleanManual && screenshots.length === 0 && !extraNotes) {
-      throw new Error("已关闭自动联网搜索：请至少粘贴一段攻略/公告原文、填写卡点说明，或附带 1 张战场截图再生成。");
+    if (mode === "manual_paste" && !referenceText && screenshots.length === 0 && !extraNotes) {
+      throw new Error("手动粘贴模式：请至少粘贴一段攻略/公告原文、填写卡点说明，或附带 1 张战场截图再生成。");
+    }
+
+    if (mode === "auto_wiki") {
+      let targetArticleUrl = String(wikiUrl || "").trim();
+      let matchedTitle = "";
+      try {
+        if (!targetArticleUrl) {
+          if (onProgress) onProgress("⚡ 正在直连日服 Game8 索引自动匹配该关卡攻略页（免 Search Grounding）...");
+          const indexMd = await fetchWikiMarkdown(GAME8_INDEX_URL);
+          const hit = findGame8StageUrl(indexMd, { stageCode, stageName, diff });
+          if (hit) {
+            targetArticleUrl = hit.url;
+            matchedTitle = hit.text;
+          }
+        }
+        if (targetArticleUrl) {
+          if (onProgress) onProgress(`⚡ 已定位攻略页「${matchedTitle || targetArticleUrl}」，正在自动抓取敌方数据原文...`);
+          const articleMd = await fetchWikiMarkdown(targetArticleUrl);
+          referenceText = cleanMarkdownForAi(articleMd, 15000);
+          autoSources.push({ title: matchedTitle ? `Game8: ${matchedTitle}` : targetArticleUrl, url: targetArticleUrl });
+        } else {
+          if (onProgress) onProgress("⚠️ Game8 索引未精确命中对应单页，将结合你的 Box、截图与已知机制直接定制...");
+        }
+      } catch (wikiErr) {
+        if (onProgress) onProgress(`⚠️ 自动抓取攻略页失败（${wikiErr.message}），将结合你的 Box 与截图继续生成...`);
+      }
     }
 
     if (onProgress) {
       onProgress(useSearchGrounding
         ? `🌐 正在用 ${model} + Google 实时检索日服攻略站并核对你的最新 Box...`
-        : `🧠 正在用 ${model}（免联网模式）解析你提供的攻略/截图并结合你的 Box 演算...`);
+        : `🧠 正在用 ${model}（0 元免 Search Grounding）分析攻略数据并结合你的 Box 演算逐手剧本...`);
     }
 
     // 整理用户当前真实 Box 摘要（含星数与武装等级）给 AI
@@ -4216,7 +4544,7 @@ window.PlannerUpdater = (function () {
 
     const sourceDirective = useSearchGrounding
       ? `请先使用 Google Search 实时检索日文攻略站（Game8、Altema、AppMedia、Wikiwiki）及中文社区（巴哈姆特、B站）关于以下关卡的真实敌方数据（BOSS/精英HP、支援攻击/支援防御次数、MAP兵器范围、增援或第三军规律、回合限制、出击限制）：`
-      : `当前处于【免自动联网搜索 · 文本/截图解析模式】，严禁尝试联网搜索！请严格基于下方玩家粘贴的公告/攻略原文、附带实机战场截图以及你已知的游戏机制，结合玩家真实 Box 定制攻略（若文本未给具体敌人数值，请明确标出「待实机核实」而不是胡编）：`;
+      : `当前处于【免 Google Search Grounding · 攻略原文/截图解析模式】，严禁尝试联网搜索！请严格基于下方已自动抓取/粘贴的日服攻略站原文、附带实机战场截图以及你已知的游戏机制，结合玩家真实 Box 定制攻略（若原文未给具体敌人数值，请明确标出「待实机核实」而不是胡编）：`;
 
     const promptText = [
       `你是《SDガンダム ジージェネレーション エターナル（SD高达G世代永恒）》顶级战术演算专家。`,
@@ -4225,7 +4553,7 @@ window.PlannerUpdater = (function () {
       `- 难度/类型：${diff || "EXPERT"}`,
       restrictionHint ? `- 已知出击限制提示：${restrictionHint}` : "",
       extraNotes ? `- 玩家补充现状/卡点：${extraNotes}` : "",
-      cleanManual ? `\n【玩家手动粘贴的公告 / 攻略站原文】\n${cleanManual.slice(0, 18000)}\n` : "",
+      referenceText ? `\n【日服攻略站 / 玩家提供的参考原文】\n${referenceText.slice(0, 18000)}\n` : "",
       screenshots.length ? `- 玩家同时附上了 ${screenshots.length} 张游戏实机战场/敌军截图，请严格以截图中的敌方站位、HP 与限制为准进行精确演算！` : "",
       "",
       `【玩家当前真实 Box（严禁推荐玩家没有的UR抽卡机！若需开发SSR请明确标注「开发补位」；注意区分初代SEED与SEED_D、外传与ZZ本篇等作品限制）】`,
@@ -4300,7 +4628,7 @@ window.PlannerUpdater = (function () {
     });
 
     let rawText = "";
-    const sources = [];
+    const sources = [...autoSources];
     if (Array.isArray(data.steps)) {
       for (const step of data.steps) {
         if (step.type === "model_output" && Array.isArray(step.content)) {
@@ -4395,7 +4723,7 @@ window.PlannerUpdater = (function () {
     };
   }
 
-  // ==================== 6. 🌐 同步「当期正在开放的最新活动 & 每日清单」（支持联网搜索 & 免联网粘贴公告兜底） ====================
+  // ==================== 6. ⚡ 0 元全自动同步「当期最新活动 & 每日清单」（直连 Game8/AppMedia + 免 Search Grounding） ====================
   async function fetchLiveActiveEvents(state, optionsOrProgress, maybeProgress) {
     let options = {};
     let onProgress = null;
@@ -4406,16 +4734,176 @@ window.PlannerUpdater = (function () {
       onProgress = typeof maybeProgress === "function" ? maybeProgress : options.onProgress;
     }
 
-    const useSearchGrounding = options.useSearchGrounding !== false;
+    const mode = options.mode || (options.useSearchGrounding === false ? "manual_paste" : (options.useSearchGrounding === true ? "google_search" : getLiveFetchMode()));
+    const skipAi = Boolean(options.skipAi);
     const manualText = String(options.manualText || "").trim();
+    const today = new Date().toISOString().slice(0, 10);
+    const nowStamp = `${today} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
 
+    // -------- 模式 1（默认）：⚡ 0 元全自动直连日服 Game8 / AppMedia --------
+    if (mode === "auto_wiki") {
+      let wikiMd = "";
+      let usedSite = "Game8";
+      let direct = null;
+
+      try {
+        if (onProgress) onProgress("⚡ 正在直连日服 Game8 实时抓取今日当期活动与卡池（免 Google Search）...");
+        wikiMd = await fetchWikiMarkdown(GAME8_INDEX_URL, true);
+        direct = extractGame8LiveEventsDirect(wikiMd);
+      } catch (e1) {
+        if (onProgress) onProgress("⚠️ Game8 暂时不可达，自动切到 AppMedia 抓取...");
+        usedSite = "AppMedia";
+        wikiMd = await fetchWikiMarkdown(APPMEDIA_INDEX_URL, true);
+        const appDigest = cleanMarkdownForAi(wikiMd, 6000);
+        direct = {
+          wikiUpdatedAt: today,
+          isFierceEnemyActive: /強敵襲来/.test(appDigest),
+          summary: `【AppMedia 实时同步】已拉取今日日服活动页面。`,
+          activeEvents: [],
+          suggestedDailyTasks: [],
+          sources: [{ title: "AppMedia 攻略Wiki", url: APPMEDIA_INDEX_URL }],
+          digestForAi: appDigest
+        };
+      }
+
+      const apiKey = getApiKey();
+      const canUseDirectOnly = direct && direct.activeEvents && direct.activeEvents.length > 0;
+
+      // 如果用户勾选“纯 0 消耗直读”，或本地没填 API Key，直接返回 Game8 实时结构化结果！
+      if ((skipAi || !apiKey) && canUseDirectOnly) {
+        return {
+          lastFetchedAt: `${nowStamp} · ${usedSite}直读`,
+          isFierceEnemyActive: direct.isFierceEnemyActive,
+          summary: direct.summary,
+          activeEvents: direct.activeEvents,
+          suggestedDailyTasks: direct.suggestedDailyTasks,
+          sources: direct.sources,
+          syncNote: !apiKey ? "未填 API Key，已 0 消耗直读 Game8 实时活动表！" : "已 0 消耗直读 Game8 实时活动表！"
+        };
+      }
+
+      if (!apiKey) {
+        throw new Error("未能在直读表格中解析出活动，且尚未填入 Gemini API Key 进行文本总结。");
+      }
+
+      // 有 API Key 且未跳过 AI：用免费层 Flash 模型（不带 google_search！）对抓回的实时原文做深度中文总结；若 AI 报 429 自动无感降级到 direct 结果！
+      const model = getGuideModel();
+      if (onProgress) onProgress(`🧠 已抓回 ${usedSite} 实时排期，正在用 ${model}（免 Search）生成中文重点与每日清单...`);
+
+      const aiPrompt = [
+        `今天日期是 ${today}。以下是刚刚从日服攻略站 ${usedSite} 实时抓回的《SDガンダム ジージェネレーション エターナル》最新活动与卡池原文（请完全基于原文，严禁调用联网搜索、严禁编造不存在的活动）：`,
+        "",
+        direct.digestForAi || cleanMarkdownForAi(wikiMd, 6000),
+        "",
+        `要求：解说用简体中文，活动/卡池/机体名称保留日文原名；若原文中「強敵襲来」正在開催中则 isFierceEnemyActive 为 true，否则为 false。`,
+        `请严格输出一个 JSON 代码块：`,
+        "```json",
+        `{`,
+        `  "summary": "一句话总结今天最该优先把体力砸在哪个当期活动（标出即将截止的活动）",`,
+        `  "isFierceEnemyActive": false,`,
+        `  "activeEvents": [`,
+        `    {`,
+        `      "name": "活动日文原名（含简短中文说明）",`,
+        `      "type": "ストーリーイベント / 強敵襲来 / 大規模攻略戦 / ジェネレーションタワー / マスターリーグ / ガシャ",`,
+        `      "endDate": "原文中的结束时间",`,
+        `      "priority": "S 必刷 / A 推荐 / B 卡池情报",`,
+        `      "whatToDo": "具体刷图、搬商店或打高难的一句话建议"`,
+        `    }`,
+        `  ],`,
+        `  "suggestedDailyTasks": [`,
+        `    "按今天正在举办的最新活动定制的每日必做第1条",`,
+        `    "每日必做第2条",`,
+        `    "每日必做第3条",`,
+        `    "每日必做第4条"`,
+        `  ]`,
+        `}`,
+        "```"
+      ].join("\n");
+
+      try {
+        const data = await callInteractionsWithFallback(apiKey, model, {
+          store: false,
+          input: [{ type: "text", text: aiPrompt }]
+        }, onProgress, null, { scene: "live_events", allowRpmWait: false });
+
+        let rawText = "";
+        if (Array.isArray(data.steps)) {
+          for (const step of data.steps) {
+            if (step.type === "model_output" && Array.isArray(step.content)) {
+              for (const part of step.content) { if (part.type === "text" && part.text) rawText += part.text; }
+            }
+          }
+        }
+        if (!rawText && Array.isArray(data.outputs)) {
+          for (const out of data.outputs) { if (out.text) rawText += out.text; }
+        }
+
+        let parsed = null;
+        const fenceMatch = rawText.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        const candidate = fenceMatch ? fenceMatch[1].trim() : rawText.trim();
+        const fb = candidate.indexOf("{");
+        const lb = candidate.lastIndexOf("}");
+        if (fb !== -1 && lb > fb) {
+          try { parsed = JSON.parse(candidate.slice(fb, lb + 1)); } catch (e) {}
+        }
+
+        if (parsed && Array.isArray(parsed.activeEvents) && parsed.activeEvents.length) {
+          // 把直抓到的精确 Game8 文章 URL 回填给匹配的活动项，方便点「生成攻略 →」自动拉取！
+          const mergedEvents = parsed.activeEvents.map(ev => {
+            const matchDirect = (direct.activeEvents || []).find(de =>
+              normalizeText(ev.name).includes(normalizeText(de.name).slice(0, 5)) ||
+              normalizeText(de.name).includes(normalizeText(ev.name).slice(0, 5))
+            );
+            return { ...ev, url: ev.url || (matchDirect && matchDirect.url) || GAME8_INDEX_URL };
+          });
+          return {
+            lastFetchedAt: `${nowStamp} · ${usedSite}+AI`,
+            isFierceEnemyActive: Boolean(parsed.isFierceEnemyActive || direct.isFierceEnemyActive),
+            summary: parsed.summary || direct.summary,
+            activeEvents: mergedEvents,
+            suggestedDailyTasks: Array.isArray(parsed.suggestedDailyTasks) && parsed.suggestedDailyTasks.length
+              ? parsed.suggestedDailyTasks
+              : direct.suggestedDailyTasks,
+            sources: direct.sources
+          };
+        }
+      } catch (aiErr) {
+        // AI 偶尔限流/失败时，绝不报错阻断！自动降级为 Game8 实时直读结构化结果！
+        if (canUseDirectOnly) {
+          return {
+            lastFetchedAt: `${nowStamp} · ${usedSite}直读(AI跳过)`,
+            isFierceEnemyActive: direct.isFierceEnemyActive,
+            summary: direct.summary,
+            activeEvents: direct.activeEvents,
+            suggestedDailyTasks: direct.suggestedDailyTasks,
+            sources: direct.sources,
+            syncNote: `⚡ AI 总结临时受限，已自动降级为 ${usedSite} 实时直读（活动与时间 100% 为最新数据）！`
+          };
+        }
+        throw aiErr;
+      }
+
+      if (canUseDirectOnly) {
+        return {
+          lastFetchedAt: `${nowStamp} · ${usedSite}直读`,
+          isFierceEnemyActive: direct.isFierceEnemyActive,
+          summary: direct.summary,
+          activeEvents: direct.activeEvents,
+          suggestedDailyTasks: direct.suggestedDailyTasks,
+          sources: direct.sources
+        };
+      }
+      throw new Error("未能解析到有效活动数据，请稍后再试或切到手动粘贴模式。");
+    }
+
+    // -------- 模式 2 / 3：手动粘贴解析 或 Gemini 原生 Google Search --------
+    const useSearchGrounding = mode === "google_search";
     const apiKey = getApiKey();
     if (!apiKey) throw new Error("请先在「🎬 截图/录屏同步」中填入并保存你的 Gemini API Key！");
     const model = getGuideModel();
-    const today = new Date().toISOString().slice(0, 10);
 
     if (!useSearchGrounding && !manualText) {
-      throw new Error("已关闭自动联网搜索：请先粘贴游戏公告、官方 X 或攻略站的当期活动文本后再点击解析。");
+      throw new Error("手动粘贴模式：请先粘贴游戏公告、官方 X 或攻略站的当期活动文本后再点击解析。");
     }
 
     if (onProgress) {
@@ -4475,7 +4963,7 @@ window.PlannerUpdater = (function () {
     });
 
     let rawText = "";
-    const sources = [];
+    const sources = [...autoSources];
     if (Array.isArray(data.steps)) {
       for (const step of data.steps) {
         if (step.type === "model_output" && Array.isArray(step.content)) {
@@ -4550,6 +5038,11 @@ window.PlannerUpdater = (function () {
     fetchAvailableModels,
     getDisableSearchDefault,
     setDisableSearchDefault,
+    getLiveFetchMode,
+    setLiveFetchMode,
+    fetchWikiMarkdown,
+    extractGame8LiveEventsDirect,
+    findGame8StageUrl,
     hasUndoBackup, popUndoBackup,
     parseAndApplyQuickCommand,
     compressImageToBase64,
@@ -6293,6 +6786,8 @@ window.CloudSync = (function () {
         openLiveGuideModal(null, ev.type && ev.type.includes("タワー") ? "TOWER" : "EVENT");
         document.getElementById("lg-code").value = ev.type || "当期イベント";
         document.getElementById("lg-name").value = ev.name || "";
+        const urlInput = document.getElementById("lg-wiki-url");
+        if (urlInput && ev.url) urlInput.value = ev.url;
       }
       return;
     }
@@ -6639,8 +7134,11 @@ window.CloudSync = (function () {
 
       // 快捷修复按钮
       const actionBtns = [];
+      if ((d.canSwitchManualMode || errOrMsg.usedSearchGrounding) && typeof opts.onSwitchAutoWiki === "function") {
+        actionBtns.push(`<button type="button" class="btn btn-sm btn-accent" id="btn-err-switch-autowiki">⚡ 切到 0 元全自动直连攻略站（免 Search 429）</button>`);
+      }
       if ((d.canSwitchManualMode || errOrMsg.usedSearchGrounding) && typeof opts.onSwitchManualMode === "function") {
-        actionBtns.push(`<button type="button" class="btn btn-sm btn-accent" id="btn-err-switch-manual">📋 关闭联网搜索，切到手动粘贴模式</button>`);
+        actionBtns.push(`<button type="button" class="btn btn-sm btn-ghost" id="btn-err-switch-manual">📋 切到手动粘贴文本模式</button>`);
       }
       if (errOrMsg.scene !== "detect_models") {
         actionBtns.push(`<button type="button" class="btn btn-sm btn-ghost" id="btn-err-open-config">⚙️ 去切换模型 / 检测可用模型</button>`);
@@ -6648,6 +7146,13 @@ window.CloudSync = (function () {
       if (actionBtns.length) {
         actionsEl.innerHTML = actionBtns.join("");
         actionsEl.classList.remove("hidden");
+        const autoBtn = document.getElementById("btn-err-switch-autowiki");
+        if (autoBtn) {
+          autoBtn.addEventListener("click", () => {
+            modal.classList.add("hidden");
+            opts.onSwitchAutoWiki();
+          });
+        }
         const swBtn = document.getElementById("btn-err-switch-manual");
         if (swBtn) {
           swBtn.addEventListener("click", () => {
@@ -7137,23 +7642,35 @@ window.CloudSync = (function () {
     }
   });
 
-  // ==================== 🌐 联网生成 / 免联网粘贴解析关卡攻略弹窗 ====================
+  // ==================== 🌐 0 元全自动 / 手动粘贴 / 付费搜索 生成关卡攻略弹窗 ====================
   let lgImages = [];
 
   function updateLiveGuideModeUI() {
-    const cb = document.getElementById("lg-disable-search");
+    const sel = document.getElementById("lg-mode-select");
     const box = document.getElementById("lg-mode-box");
-    const wrap = document.getElementById("lg-manual-wrap");
+    const desc = document.getElementById("lg-mode-desc");
+    const urlWrap = document.getElementById("lg-url-wrap");
+    const manualWrap = document.getElementById("lg-manual-wrap");
     const btn = document.getElementById("btn-run-live-guide");
     const status = document.getElementById("lg-status");
-    const isManual = Boolean(cb && cb.checked);
-    if (box) box.classList.toggle("is-manual", isManual);
-    if (wrap) wrap.classList.toggle("hidden", !isManual);
-    if (btn) btn.textContent = isManual ? "🧠 AI 解析文本/截图并保存攻略" : "🌐 联网生成并保存攻略";
-    if (status && !btn.disabled) {
-      status.textContent = isManual
-        ? "免 Search Grounding 模式：将解析粘贴的攻略文本/截图并结合你的 Box 生成"
-        : "联网模式：将调用 Google Search 检索攻略站并结合你的 Box 生成";
+    const mode = sel ? sel.value : "auto_wiki";
+
+    if (box) box.classList.toggle("is-manual", mode !== "google_search");
+    if (urlWrap) urlWrap.classList.toggle("hidden", mode !== "auto_wiki");
+    if (manualWrap) manualWrap.classList.toggle("hidden", mode !== "manual_paste");
+
+    if (mode === "auto_wiki") {
+      if (desc) desc.textContent = "自动从 Game8 拉取对应关卡实查敌人数据，再交给免费层 Flash 模型（不带 google_search）按你的 Box 生成逐手指令书！";
+      if (btn) btn.textContent = "⚡ 自动抓攻略并定制生成";
+      if (status && !btn.disabled) status.textContent = "0 元全自动模式：自动抓取 Game8 攻略页并结合你的 Box 演算";
+    } else if (mode === "manual_paste") {
+      if (desc) desc.textContent = "完全不联网抓取，直接由 AI 解析你在下方粘贴的攻略原文或实机战场截图。";
+      if (btn) btn.textContent = "🧠 AI 解析文本/截图并保存攻略";
+      if (status && !btn.disabled) status.textContent = "手动粘贴模式：解析你粘贴的文本/截图并结合你的 Box 生成";
+    } else {
+      if (desc) desc.textContent = "调用 Gemini 原生 Google Search 工具检索全网（仅已绑卡的 Paid Tier Key 可用；免费 Key 报 429 请切回第一项）。";
+      if (btn) btn.textContent = "🌐 Google Search 联网生成攻略";
+      if (status && !btn.disabled) status.textContent = "原生 Search Grounding 模式（需要付费层 Key 配额）";
     }
   }
 
@@ -7175,10 +7692,12 @@ window.CloudSync = (function () {
         : (existingStage.restrictionType === "tag" ? "标签：" + existingStage.restrictionValue : (existingStage.restrictionValue || "")))
       : "";
     document.getElementById("lg-notes").value = "";
+    const urlEl = document.getElementById("lg-wiki-url");
+    if (urlEl) urlEl.value = "";
     const manualEl = document.getElementById("lg-manual-text");
     if (manualEl) manualEl.value = "";
-    const disableCb = document.getElementById("lg-disable-search");
-    if (disableCb) disableCb.checked = window.PlannerUpdater.getDisableSearchDefault();
+    const modeSel = document.getElementById("lg-mode-select");
+    if (modeSel) modeSel.value = window.PlannerUpdater.getLiveFetchMode();
     updateLiveGuideModeUI();
     modal.classList.remove("hidden");
   }
@@ -7235,10 +7754,10 @@ window.CloudSync = (function () {
       if (files.length) addLgFiles(files);
     });
 
-    const disableSearchCb = document.getElementById("lg-disable-search");
-    if (disableSearchCb) {
-      disableSearchCb.addEventListener("change", () => {
-        window.PlannerUpdater.setDisableSearchDefault(disableSearchCb.checked);
+    const modeSel = document.getElementById("lg-mode-select");
+    if (modeSel) {
+      modeSel.addEventListener("change", () => {
+        window.PlannerUpdater.setLiveFetchMode(modeSel.value);
         updateLiveGuideModeUI();
       });
     }
@@ -7251,22 +7770,26 @@ window.CloudSync = (function () {
       const stageName = document.getElementById("lg-name").value.trim();
       const restrictionHint = document.getElementById("lg-restriction").value.trim();
       const extraNotes = document.getElementById("lg-notes").value.trim();
-      const useSearchGrounding = !(disableSearchCb && disableSearchCb.checked);
+      const mode = modeSel ? modeSel.value : "auto_wiki";
+      const wikiUrl = ((document.getElementById("lg-wiki-url") || {}).value || "").trim();
       const manualGuideText = (document.getElementById("lg-manual-text") || {}).value || "";
       if (!stageCode || !stageName) return;
 
       const btn = document.getElementById("btn-run-live-guide");
       const status = document.getElementById("lg-status");
       btn.disabled = true;
-      status.textContent = useSearchGrounding
-        ? "⏳ 正在联网检索最新敌人数据与攻略，请稍候（约 10~20 秒）..."
-        : "⏳ 正在免联网解析你提供的攻略/截图并结合你的 Box 生成...";
+      status.textContent = mode === "auto_wiki"
+        ? "⏳ 正在自动抓取 Game8 关卡数据并用免费模型定制剧本..."
+        : (mode === "manual_paste"
+          ? "⏳ 正在免联网解析你提供的攻略/截图并结合你的 Box 生成..."
+          : "⏳ 正在通过 Google Search 联网检索攻略，请稍候...");
 
       try {
         const result = await window.PlannerUpdater.generateLiveStageGuide(state, {
           stageCode, stageName, diff, restrictionHint, extraNotes,
           screenshots: lgImages,
-          useSearchGrounding,
+          mode,
+          wikiUrl,
           manualGuideText
         }, (msg) => { status.textContent = "⏳ " + msg; });
 
@@ -7355,14 +7878,22 @@ window.CloudSync = (function () {
         status.textContent = "❌ " + err.message;
         showErrorModal(err, {
           title: "⚠️ 生成关卡攻略失败",
+          onSwitchAutoWiki: () => {
+            if (modeSel) {
+              modeSel.value = "auto_wiki";
+              window.PlannerUpdater.setLiveFetchMode("auto_wiki");
+              updateLiveGuideModeUI();
+              showToast("已切换为 0 元全自动直连 Game8 模式！直接点生成即可");
+            }
+          },
           onSwitchManualMode: () => {
-            if (disableSearchCb) {
-              disableSearchCb.checked = true;
-              window.PlannerUpdater.setDisableSearchDefault(true);
+            if (modeSel) {
+              modeSel.value = "manual_paste";
+              window.PlannerUpdater.setLiveFetchMode("manual_paste");
               updateLiveGuideModeUI();
               const ta = document.getElementById("lg-manual-text");
               if (ta) ta.focus();
-              showToast("已切换为免联网粘贴文本解析模式！粘贴攻略文本或截图后即可生成");
+              showToast("已切换为手动粘贴文本解析模式！");
             }
           }
         });
@@ -7372,47 +7903,60 @@ window.CloudSync = (function () {
     });
   }
 
-  // ==================== 🌐 刷新当期活动 & 每日清单弹窗（支持联网 & 免联网粘贴公告兜底） ====================
+  // ==================== ⚡ 0 元全自动刷新当期活动 & 每日清单弹窗 ====================
   function updateLiveEventsModeUI() {
-    const cb = document.getElementById("le-disable-search");
+    const sel = document.getElementById("le-mode-select");
     const box = document.getElementById("le-mode-box");
-    const autoHint = document.getElementById("le-auto-hint");
+    const desc = document.getElementById("le-mode-desc");
+    const autoWikiOpts = document.getElementById("le-auto-wiki-opts");
+    const searchHint = document.getElementById("le-search-hint");
     const manualWrap = document.getElementById("le-manual-wrap");
     const btn = document.getElementById("btn-run-live-events");
     const status = document.getElementById("le-status");
-    const isManual = Boolean(cb && cb.checked);
-    if (box) box.classList.toggle("is-manual", isManual);
-    if (autoHint) autoHint.classList.toggle("hidden", isManual);
-    if (manualWrap) manualWrap.classList.toggle("hidden", !isManual);
-    if (btn) btn.textContent = isManual ? "🧠 AI 解析公告文本并更新活动" : "🌐 联网刷新当期活动";
-    if (status && !btn.disabled) {
-      status.textContent = isManual
-        ? "免 Search Grounding 模式：粘贴公告/攻略站文字即可解析并更新每日清单"
-        : "联网模式：将使用 Google Search 检索今日开放活动（免费 Key 若 429 可勾上方开关）";
+    const mode = sel ? sel.value : "auto_wiki";
+
+    if (box) box.classList.toggle("is-manual", mode !== "google_search");
+    if (autoWikiOpts) autoWikiOpts.classList.toggle("hidden", mode !== "auto_wiki");
+    if (searchHint) searchHint.classList.toggle("hidden", mode !== "google_search");
+    if (manualWrap) manualWrap.classList.toggle("hidden", mode !== "manual_paste");
+
+    if (mode === "auto_wiki") {
+      if (desc) desc.textContent = "点击下方按钮直接自动拉取日服 Game8 当期「開催中のイベント」和「開催中のガチャ」实时排期，并用免费模型总结每日必做；即使没填 API Key 或免费额度用完也能秒速直读更新！";
+      if (btn) btn.textContent = "⚡ 一键全自动刷新当期活动";
+      if (status && !btn.disabled) status.textContent = "0 元全自动模式：点击右侧按钮直接同步今日最新日服活动";
+    } else if (mode === "manual_paste") {
+      if (desc) desc.textContent = "适合你想手动粘贴游戏内公告、官方 X 或巴哈姆特帖文时由免费 AI 解析更新。";
+      if (btn) btn.textContent = "🧠 AI 解析公告文本并更新活动";
+      if (status && !btn.disabled) status.textContent = "手动粘贴模式：粘贴公告/攻略站文字后点击解析";
+    } else {
+      if (desc) desc.textContent = "调用 Gemini 原生 Google Search 工具检索全网（仅已绑卡的 Paid Tier Key 可用；免费 Key 会报 429）。";
+      if (btn) btn.textContent = "🌐 Google Search 联网刷新";
+      if (status && !btn.disabled) status.textContent = "原生 Search Grounding 模式（需要付费层 Key 配额）";
     }
   }
 
   function openLiveEventsModal() {
     syncModelBadgeLabels();
     const modal = document.getElementById("modal-live-events");
-    const cb = document.getElementById("le-disable-search");
-    if (cb) cb.checked = window.PlannerUpdater.getDisableSearchDefault();
+    const sel = document.getElementById("le-mode-select");
+    if (sel) sel.value = window.PlannerUpdater.getLiveFetchMode();
     updateLiveEventsModeUI();
     modal.classList.remove("hidden");
   }
 
   function initLiveEventsModal() {
     const modal = document.getElementById("modal-live-events");
-    const cb = document.getElementById("le-disable-search");
+    const sel = document.getElementById("le-mode-select");
+    const skipAiCb = document.getElementById("le-skip-ai");
     const form = document.getElementById("form-live-events");
     if (!modal || !form) return;
 
     document.getElementById("btn-close-live-events").addEventListener("click", () => modal.classList.add("hidden"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
 
-    if (cb) {
-      cb.addEventListener("change", () => {
-        window.PlannerUpdater.setDisableSearchDefault(cb.checked);
+    if (sel) {
+      sel.addEventListener("change", () => {
+        window.PlannerUpdater.setLiveFetchMode(sel.value);
         updateLiveEventsModeUI();
       });
     }
@@ -7420,27 +7964,29 @@ window.CloudSync = (function () {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!window.PlannerUpdater || !window.PlannerUpdater.fetchLiveActiveEvents) return;
-      const useSearchGrounding = !(cb && cb.checked);
+      const mode = sel ? sel.value : "auto_wiki";
+      const skipAi = Boolean(skipAiCb && skipAiCb.checked);
       const manualText = (document.getElementById("le-manual-text") || {}).value || "";
       const btn = document.getElementById("btn-run-live-events");
       const status = document.getElementById("le-status");
 
       btn.disabled = true;
-      btn.textContent = useSearchGrounding ? "⏳ 联网检索今日活动中..." : "⏳ 正在解析公告文本...";
-      status.textContent = useSearchGrounding
-        ? "⏳ 正在通过 Gemini + Google Search 检索当期活动..."
-        : "⏳ 正在免联网解析公告文本并更新每日清单...";
+      btn.textContent = mode === "auto_wiki" ? "⏳ 正在自动抓取日服活动..." : (mode === "manual_paste" ? "⏳ 正在解析公告文本..." : "⏳ 联网检索今日活动中...");
+      status.textContent = mode === "auto_wiki"
+        ? "⏳ 正在自动拉取 Game8 当期活动与卡池排期..."
+        : (mode === "manual_paste" ? "⏳ 正在解析公告文本并更新每日清单..." : "⏳ 正在通过 Gemini + Google Search 检索当期活动...");
 
       try {
         const res = await window.PlannerUpdater.fetchLiveActiveEvents(state, {
-          useSearchGrounding,
+          mode,
+          skipAi,
           manualText
         }, (msg) => {
           status.textContent = "⏳ " + msg;
           showToast(msg);
         });
         state.liveEventsMeta = {
-          lastFetchedAt: res.lastFetchedAt + (useSearchGrounding ? "" : " · 文本解析"),
+          lastFetchedAt: res.lastFetchedAt,
           isFierceEnemyActive: res.isFierceEnemyActive,
           summary: res.summary,
           activeEvents: res.activeEvents,
@@ -7456,19 +8002,27 @@ window.CloudSync = (function () {
         saveState();
         modal.classList.add("hidden");
         renderAll();
-        showToast(`✅ 已同步当期活动（共 ${res.activeEvents.length} 项）并更新每日清单！`);
+        showToast(res.syncNote || `✅ 已全自动同步当期活动（共 ${res.activeEvents.length} 项）并更新每日清单！`);
       } catch (err) {
         status.textContent = "❌ " + err.message;
         showErrorModal(err, {
           title: "⚠️ 刷新当期活动失败",
+          onSwitchAutoWiki: () => {
+            if (sel) {
+              sel.value = "auto_wiki";
+              window.PlannerUpdater.setLiveFetchMode("auto_wiki");
+              updateLiveEventsModeUI();
+              showToast("已切换为 0 元全自动直连攻略站模式！直接点按钮即可刷新");
+            }
+          },
           onSwitchManualMode: () => {
-            if (cb) {
-              cb.checked = true;
-              window.PlannerUpdater.setDisableSearchDefault(true);
+            if (sel) {
+              sel.value = "manual_paste";
+              window.PlannerUpdater.setLiveFetchMode("manual_paste");
               updateLiveEventsModeUI();
               const ta = document.getElementById("le-manual-text");
               if (ta) ta.focus();
-              showToast("已关闭联网搜索！粘贴活动公告文字即可由 AI 解析更新");
+              showToast("已切换为手动粘贴公告解析模式！");
             }
           }
         });
