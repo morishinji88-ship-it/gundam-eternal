@@ -2922,6 +2922,7 @@ window.PlannerUpdater = (function () {
     const activeEvents = [];
     const sources = [{ title: `Game8 攻略Wiki (${wikiUpdatedAt || "实时"})`, url: GAME8_INDEX_URL }];
     let isFierceEnemyActive = false;
+    let hasFierceSpecial = false;
 
     const today = new Date();
     const parseEndTs = (periodStr) => {
@@ -2935,31 +2936,37 @@ window.PlannerUpdater = (function () {
     };
 
     for (const r of eventRows) {
-      const isFierce = /強敵襲来/.test(r.name);
-      if (isFierce) isFierceEnemyActive = true;
+      const isFierceSpecial = /特務モード/.test(r.name);
+      const isFierceRerun = /強敵襲来/.test(r.name) && !isFierceSpecial;
+      if (isFierceSpecial) hasFierceSpecial = true;
+      if (isFierceRerun) isFierceEnemyActive = true;
       const isTower = /タワー|ジェネレーションタワー/.test(r.name);
       const isLeague = /マスターリーグ/.test(r.name);
       const isRaid = /大規模攻略戦|マップイベント|スコアアタック/.test(r.name);
-      const type = isFierce
-        ? "強敵襲来"
-        : (isTower ? "ジェネレーションタワー" : (isLeague ? "マスターリーグ" : (isRaid ? "大規模攻略戦" : "ストーリーイベント")));
+      const type = isFierceSpecial
+        ? "強敵襲来・特務モード"
+        : (isFierceRerun
+          ? "強敵襲来"
+          : (isTower ? "ジェネレーションタワー" : (isLeague ? "マスターリーグ" : (isRaid ? "大規模攻略戦" : "ストーリーイベント"))));
 
       const endTs = parseEndTs(r.period);
       const daysLeft = endTs ? Math.ceil((endTs - today.getTime()) / (24 * 3600 * 1000)) : 99;
       const soonTag = daysLeft >= 0 && daysLeft <= 4 ? `（仅剩约${daysLeft}天！优先清完）` : "";
 
-      let whatToDo = isFierce
-        ? "每日 6 次免费 Skip 优先打满，挑战特務モード / EXPERT 拿限定机体突破与素材。"
-        : (isRaid
-          ? "推进大规模攻略战进度，优先换完限定奖励、UR/SSR 强化素材与钻石。"
-          : "优先刷满限时活动积分/商店限定奖励与初回通关钻石，临近截止先清搬空。");
+      let whatToDo = isFierceSpecial
+        ? "限定条件（縛り）高难挑战模式，按条件通关领限定奖励（并非可刷过去强敌的每日 6 次 Skip 复刻）。"
+        : (isFierceRerun
+          ? "常规強敵襲来开放中：优先打当期指定强敌并按游戏内实际开放池合理分配每日 6 次免费 Skip。"
+          : (isRaid
+            ? "推进大规模攻略战进度，优先换完限定奖励、UR/SSR 强化素材与钻石。"
+            : "优先刷满限时活动积分/商店限定奖励与初回通关钻石，临近截止先清搬空。"));
       if (soonTag) whatToDo = soonTag + whatToDo;
 
       activeEvents.push({
         name: r.name,
         type,
         endDate: r.period || "開催中",
-        priority: (daysLeft <= 4 || isFierce || isRaid) ? "S 必刷" : "A 推荐",
+        priority: (daysLeft <= 4 || isFierceRerun || isRaid) ? "S 必刷" : "A 推荐",
         whatToDo,
         url: r.url || GAME8_INDEX_URL
       });
@@ -2989,8 +2996,11 @@ window.PlannerUpdater = (function () {
       suggestedDailyTasks.push(`【临近截止】优先清完「${soonEvent.name}」限定任务与商店奖励（${soonEvent.endDate}）`);
     }
     if (isFierceEnemyActive) {
-      const fe = eventRows.find(r => /強敵襲来/.test(r.name));
-      suggestedDailyTasks.push(`用完每日 6 次「${fe ? fe.name : "強敵襲来"}」免费跳过，推进特務モード / 突破补星`);
+      const fe = eventRows.find(r => /強敵襲来/.test(r.name) && !/特務モード/.test(r.name));
+      suggestedDailyTasks.push(`打满当期「${fe ? fe.name : "強敵襲来"}」进度与每日 6 次免费跳过（仅限当期实际开放池）`);
+    } else if (hasFierceSpecial) {
+      const sp = eventRows.find(r => /特務モード/.test(r.name));
+      suggestedDailyTasks.push(`挑战「${sp ? sp.name : "強敵襲来 特務モード"}」限定条件（縛り）任务领通关报酬`);
     }
     const otherEv = eventRows.find(r => (!soonEvent || r.name !== soonEvent.name) && !/強敵襲来/.test(r.name));
     if (otherEv) {
@@ -4757,7 +4767,7 @@ window.PlannerUpdater = (function () {
         const appDigest = cleanMarkdownForAi(wikiMd, 6000);
         direct = {
           wikiUpdatedAt: today,
-          isFierceEnemyActive: /強敵襲来/.test(appDigest),
+          isFierceEnemyActive: /強敵襲来/.test(appDigest) && !/強敵襲来\s*特務モード/.test(appDigest),
           summary: `【AppMedia 实时同步】已拉取今日日服活动页面。`,
           activeEvents: [],
           suggestedDailyTasks: [],
@@ -4795,7 +4805,7 @@ window.PlannerUpdater = (function () {
         "",
         direct.digestForAi || cleanMarkdownForAi(wikiMd, 6000),
         "",
-        `要求：解说用简体中文，活动/卡池/机体名称保留日文原名；若原文中「強敵襲来」正在開催中则 isFierceEnemyActive 为 true，否则为 false。`,
+        `要求：解说用简体中文，活动/卡池/机体名称保留日文原名。注意严格区分「強敵襲来 特務モード」（限定条件挑战模式，不能每日6次Skip刷过去强敌复刻！）与「常规強敵襲来（含过去强敌复刻可每日6次Skip）」：只有明确开放常规強敵襲来复刻刷图时 isFierceEnemyActive 才设为 true；若当前只有「強敵襲来 特務モード」或未开放常规强敌复刻，isFierceEnemyActive 必须设为 false！`,
         `请严格输出一个 JSON 代码块：`,
         "```json",
         `{`,
@@ -4856,9 +4866,12 @@ window.PlannerUpdater = (function () {
             );
             return { ...ev, url: ev.url || (matchDirect && matchDirect.url) || GAME8_INDEX_URL };
           });
+          const hasRegularFierceInMerged = mergedEvents.some(e =>
+            /強敵襲来/.test((e.name || "") + (e.type || "")) && !/特務モード/.test((e.name || "") + (e.type || ""))
+          );
           return {
             lastFetchedAt: `${nowStamp} · ${usedSite}+AI`,
-            isFierceEnemyActive: Boolean(parsed.isFierceEnemyActive || direct.isFierceEnemyActive),
+            isFierceEnemyActive: Boolean(hasRegularFierceInMerged && (parsed.isFierceEnemyActive || direct.isFierceEnemyActive)),
             summary: parsed.summary || direct.summary,
             activeEvents: mergedEvents,
             suggestedDailyTasks: Array.isArray(parsed.suggestedDailyTasks) && parsed.suggestedDailyTasks.length
@@ -4915,13 +4928,13 @@ window.PlannerUpdater = (function () {
     const promptText = (useSearchGrounding ? [
       `今天日期是 ${today}。请你使用 Google Search 实时检索《SDガンダム ジージェネレーション エターナル（ジージェネエターナル）》目前（${today} 前后）正在举办（開催中）的最新活动、卡池、大师联赛/世代之塔/强敌袭来状态。`,
       `优先查询 Game8、AppMedia、Altema、GameWith、官方 X 的最新活动排期，严格剔除已经结束的旧活动！`,
-      `如果「強敵襲来」目前没有在举办，isFierceEnemyActive 必须设为 false！`,
+      `注意：如果当前未开放可每日 6 次 Skip 刷过去强敌复刻的常规「強敵襲来」（例如只开了「強敵襲来 特務モード」限制挑战），isFierceEnemyActive 必须设为 false！`,
       `解说用简体中文，活动/卡池/机体名称保留日文原名。`,
       `请严格输出一个 JSON 代码块：`
     ] : [
       `今天日期是 ${today}。当前处于【免自动联网搜索 · 公告文本解析模式】，严禁尝试联网搜索！`,
       `请严格根据下方玩家粘贴的《SDガンダム ジージェネレーション エターナル》公告/攻略文本，提取目前正在举办的活动、卡池、大师联赛/世代之塔/强敌袭来状态，并定制今日每日清单。`,
-      `如果粘贴文本里没有正在举办「強敵襲来」，isFierceEnemyActive 必须设为 false！`,
+      `注意：如果粘贴文本里没有可每日 6 次 Skip 刷过去强敌复刻的常规「強敵襲来」（例如只有「強敵襲来 特務モード」限制挑战），isFierceEnemyActive 必须设为 false！`,
       `解说用简体中文，活动/卡池/机体名称保留日文原名。`,
       `\n【玩家粘贴的活动公告 / 攻略站文本】\n${manualText.slice(0, 18000)}\n`,
       `请严格输出一个 JSON 代码块：`
@@ -5890,12 +5903,18 @@ window.CloudSync = (function () {
       </div>
     `).join("") : `<div class="callout">${meta.summary}</div>`;
 
-    const fierceHint = meta.isFierceEnemyActive && nextFierce ? `
+    const hasFierceSpecialMode = evs.some(e => /特務モード/.test((e.name || "") + (e.type || "")));
+    const hasRegularFierceRerun = evs.some(e =>
+      /強敵襲来/.test((e.name || "") + (e.type || "")) && !/特務モード/.test((e.name || "") + (e.type || ""))
+    );
+    const fierceHint = meta.isFierceEnemyActive && hasRegularFierceRerun && nextFierce ? `
       <div class="fierce-callout" style="margin-top:10px;">
-        <div class="row-title">🔥 強敵襲来開催中 · 今日 6 次 Skip 建议：${nextFierce.name}</div>
-        <div class="muted small">当前 <span class="star-gold">${starsText(nextFierce.ownedStars)}</span>/3★ — ${nextFierce.reason}</div>
+        <div class="row-title">🔥 常规強敵襲来開催中 · 过去强敌补星参考：${nextFierce.name}</div>
+        <div class="muted small">当前 <span class="star-gold">${starsText(nextFierce.ownedStars)}</span>/3★ — ${nextFierce.reason}（请以游戏内当期实际开放复刻池为准）</div>
       </div>
-    ` : (meta.lastFetchedAt ? `<p class="muted small" style="margin-top:8px;">当前未处于「強敵襲来」开放期，已自动隐藏过期强敌提醒。</p>` : "");
+    ` : (hasFierceSpecialMode && !hasRegularFierceRerun
+      ? `<p class="muted small" style="margin-top:8px;">当前开放的是「強敵襲来 特務モード」（限定条件挑战，并非可刷过去强敌机体的每日 6 次 Skip 复刻），已自动隐藏过去强敌 Skip 推荐。</p>`
+      : (meta.lastFetchedAt ? `<p class="muted small" style="margin-top:8px;">当前未处于可刷过去强敌的常规「強敵襲来」复刻期，已自动隐藏过期强敌 Skip 提醒。</p>` : ""));
 
     const srcHtml = meta.sources && meta.sources.length ? `
       <div class="muted small" style="margin-top:8px;">
