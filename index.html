@@ -5867,7 +5867,7 @@ window.CloudSync = (function () {
 
         <div class="panel">
           <div class="panel-head">
-            <h2>🌐 当期最新活动实时看板${state.liveEventsMeta && state.liveEventsMeta.lastFetchedAt ? ` <span class="muted small">(${state.liveEventsMeta.lastFetchedAt})</span>` : ""}</h2>
+            <h2>🌐 当期最新活动实时看板${state.liveEventsMeta && state.liveEventsMeta.lastFetchedAt ? ` <span class="muted small">(${state.liveEventsMeta.lastFetchedAt} · 每日 JST 12:00 自动刷新)</span>` : ` <span class="muted small">(每日 JST 12:00 自动刷新)</span>`}</h2>
             <div class="btn-group">
               <button class="btn btn-sm btn-accent" data-refresh-live-events="1">🌐 联网刷新当期活动</button>
               <button class="btn btn-sm btn-ghost" data-goto-tab="events">进活动区 →</button>
@@ -7995,6 +7995,7 @@ window.CloudSync = (function () {
         });
         state.liveEventsMeta = {
           lastFetchedAt: res.lastFetchedAt,
+          lastSyncedAtMs: Date.now(),
           isFierceEnemyActive: res.isFierceEnemyActive,
           summary: res.summary,
           activeEvents: res.activeEvents,
@@ -8205,6 +8206,62 @@ window.CloudSync = (function () {
     }
   }
 
+  // ==================== ⏰ 按游戏更新节奏（每日日本时间 12:00 / 北京时间 11:00）打开即静默自动刷新 ====================
+  function getLatestJstNoonWindowTs(nowMs = Date.now()) {
+    const JST_OFFSET_MS = 9 * 3600 * 1000;
+    const jstNow = new Date(nowMs + JST_OFFSET_MS);
+    const jstNoonUtcMs = Date.UTC(
+      jstNow.getUTCFullYear(),
+      jstNow.getUTCMonth(),
+      jstNow.getUTCDate(),
+      12, 0, 0, 0
+    ) - JST_OFFSET_MS;
+    return nowMs >= jstNoonUtcMs ? jstNoonUtcMs : (jstNoonUtcMs - 24 * 3600 * 1000);
+  }
+
+  let autoEventsSyncing = false;
+  async function maybeAutoSyncLiveEvents(reason = "boot") {
+    if (autoEventsSyncing) return;
+    if (!window.PlannerUpdater || !window.PlannerUpdater.fetchLiveActiveEvents) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+
+    const meta = state.liveEventsMeta || {};
+    const latestWindowTs = getLatestJstNoonWindowTs(Date.now());
+    const lastSyncedMs = Number(meta.lastSyncedAtMs || 0);
+    const hasEvents = Array.isArray(meta.activeEvents) && meta.activeEvents.length > 0;
+
+    // 如果从未同步过，或已跨过最新的「日本时间 12:00（北京时间 11:00）」游戏更新节点，则自动静默刷新！
+    if (hasEvents && lastSyncedMs >= latestWindowTs) return;
+
+    autoEventsSyncing = true;
+    try {
+      const res = await window.PlannerUpdater.fetchLiveActiveEvents(state, { mode: "auto_wiki" });
+      state.liveEventsMeta = {
+        lastFetchedAt: res.lastFetchedAt,
+        lastSyncedAtMs: Date.now(),
+        isFierceEnemyActive: res.isFierceEnemyActive,
+        summary: res.summary,
+        activeEvents: res.activeEvents,
+        sources: res.sources
+      };
+      if (res.suggestedDailyTasks && res.suggestedDailyTasks.length) {
+        state.dailyTasks = res.suggestedDailyTasks.map((text, i) => ({
+          id: "d_live_" + i + "_" + Date.now(),
+          text,
+          done: false
+        }));
+      }
+      saveState();
+      renderAll();
+      showToast(`⚡ 已按日本时间 12:00 游戏更新节点自动同步最新当期活动（共 ${res.activeEvents.length} 项）`);
+    } catch (e) {
+      // 后台自动刷新静默失败，不影响正常浏览
+      console.warn("Auto live events sync skipped:", e && e.message ? e.message : e);
+    } finally {
+      autoEventsSyncing = false;
+    }
+  }
+
   initPresetDropdowns();
   initErrorModal();
   initOcrModal();
@@ -8212,6 +8269,12 @@ window.CloudSync = (function () {
   initLiveEventsModal();
   initCloudSyncModal();
   renderAll();
+  // 打开网页时自动检查是否已过最新日本时间 12:00 更新点，过了就自动刷新
+  maybeAutoSyncLiveEvents("boot");
+  // 手机 PWA 后台切回前台时也自动检查是否跨过新的日本时间 12:00 更新点
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") maybeAutoSyncLiveEvents("resume");
+  });
 })();
 
 </script>
