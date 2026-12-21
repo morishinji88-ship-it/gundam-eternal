@@ -1801,34 +1801,50 @@ window.ZONE_BANNERS = {
 window.INITIAL_GAME_DATA = {
   meta: {
     playerName: "指挥官",
-    lastUpdated: "2026-12-15",
-    unitBoxUsed: 1582,
+    lastUpdated: "2026-12-21",
+    snapshotVersion: "2026-12-21-mumu",
+    unitBoxUsed: 1533,
     unitBoxMax: 1650,
-    supporterBoxUsed: 39,
+    supporterBoxUsed: 42,
     supporterBoxMax: 120,
     eternalRoadCleared: 69,
     eternalRoadTotal: 94,
-    urLimitBreakParts: 3, // 如已消耗可直接在界面修改
-    upgradeMaterialStatus: "紧缺", // 紧缺 / 一般 / 充足
-    notes: "已确认纠错：无支援型UR牛高达、无普通SP SSR强袭自由（持有流星强自）、无UR卡缪、无UR墨镜夏亚；安涅罗洁葵曼沙属外传不计入ZZ。"
+    urLimitBreakParts: 2,
+    urSupporterLbParts: 1,
+    ssrLimitBreakParts: 3,
+    weaponUrParts: 10,
+    ultUrMats: 290,
+    ultSsrMats: 785,
+    sspChips: 270,
+    spUnitChips: 220,
+    spPilotBadges: 560,
+    diamonds: 7640,
+    capital: 3905640,
+    devSeriesSummary: "28/29 全系列100%解锁（仅 AGE 33/35 第3路线未开放）",
+    upgradeMaterialStatus: "一般",
+    notes: "2026-12-21 PC MuMu 实机自动读取校准：托里斯/安涅罗洁已3★、卡碧尼ZZ/オーヴェロン/死神EW/双翅牛已1★、ケンプファー/ジ・O/4艘新UR舰已入库；52台未满星开发SSR中25台图纸已齐可直接合满3★！"
   },
 
-  // 1. 机体库（UR / ULT + 重点 SP/LV90 SSR）
+  // 1. 机体库（2026-12-21 MuMu 实机读取：全部 UR / ULT / SSP / 重点 SP SSR）
   units: [
     // --- UC 系列 UR / ULT ---
     { id: "u_rx78", name: "ガンダム(EX)", rarity: "UR", role: "耐久", lv: 100, stars: 0, series: "0079", tags: ["宇宙世紀", "主人公", "堅牢", "地球連邦"] },
     { id: "u_zeong", name: "ジオング(EX)", rarity: "UR", role: "支援", lv: 100, stars: 0, series: "0079", tags: ["宇宙世紀", "ライバル", "サイコミュ", "ネオ・ジオン"] },
     { id: "u_char_zaku", name: "シャア専用ザクII(EX) [ORIGIN]", rarity: "UR", role: "攻击", lv: 100, stars: 0, series: "0079", tags: ["宇宙世紀", "ライバル", "エース機", "突破力"] },
+    { id: "u_kampfer", name: "ケンプファー(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 0, series: "0080", tags: ["宇宙世紀", "ライバル", "突破力"], isNew: true, highlight: "2026-12-21 实机新入库，已拉满LV100（搭URミーシャ）" },
     { id: "u_bd1", name: "ブルーディスティニー1号機(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 1, series: "外伝", tags: ["宇宙世紀", "主人公", "突破力"] },
-    { id: "u_quin_mansa_ex", name: "クィン・マンサ(アンネローゼ機)(EX)", rarity: "UR", role: "耐久", lv: 100, stars: 1, series: "外伝", tags: ["宇宙世紀", "ライバル", "突破力", "サイコミュ", "ネオ・ジオン"], isNew: true, highlight: "光束射击50%减伤神坦，带ライバル+突破力双标签（不计入ZZ本篇）" },
+    { id: "u_todesritter_1", name: "トーリスリッター(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 3, series: "外伝", tags: ["宇宙世紀", "主人公", "サイコミュ", "ネオ・ジオン", "一撃必殺"], isNew: true, highlight: "已拉满 LV100 3★！顶级限定核爆王牌（搭LV100クロエ）" },
+    { id: "u_quin_mansa_ex", name: "クィン・マンサ(アンネローゼ機)(EX)", rarity: "UR", role: "耐久", lv: 100, stars: 3, series: "外伝", tags: ["宇宙世紀", "ライバル", "突破力", "サイコミュ", "ネオ・ジオン"], isNew: true, highlight: "已满破 3★！光束射击50%减伤神坦（不计入ZZ本篇）" },
     { id: "u_le_cygne", name: "ル・シーニュ", rarity: "UR", role: "支援", lv: 100, stars: 0, series: "外伝", tags: ["宇宙世紀", "サイコミュ"] },
     { id: "u_fazz", name: "フルアーマーZZガンダム(EX)", rarity: "UR", role: "耐久", lv: 100, stars: 0, series: "ZZ", tags: ["宇宙世紀", "主人公", "堅牢", "エース機"] },
-    { id: "u_sazabi", name: "サザビー(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 0, series: "CCA", tags: ["宇宙世紀", "ライバル", "サイコミュ", "一撃必殺", "ネオ・ジオン", "エース機"], highlight: "已升满LV100，逆夏/劲敌/一击必杀核心" },
+    { id: "u_qubeley_zz", name: "キュベレイ(ZZ版)(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 1, series: "ZZ", tags: ["宇宙世紀", "ライバル", "突破力", "サイコミュ", "ネオ・ジオン"], isNew: true, highlight: "已升满 LV100 1★！通杀ZZ/劲敌/突破力三关" },
+    { id: "u_overon", name: "オーヴェロン(EX)", rarity: "UR", role: "支援", lv: 100, stars: 1, series: "外伝", tags: ["宇宙世紀", "サイコミュ", "主人公"], isNew: true, highlight: "2026-12-21 实机新入库，已LV100 1★（搭LV100マシロ）" },
+    { id: "u_sazabi", name: "サザビー(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 0, series: "CCA", tags: ["宇宙世紀", "ライバル", "サイコミュ", "一撃必殺", "ネオ・ジオン", "エース機"] },
     { id: "u_hi_nu", name: "Hi-νガンダム(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 0, series: "CCA-BC", tags: ["宇宙世紀", "主人公", "サイコミュ", "エース機", "一撃必殺"] },
     { id: "u_nightingale", name: "ナイチンゲール(EX)", rarity: "UR", role: "支援", lv: 100, stars: 0, series: "CCA-BC", tags: ["宇宙世紀", "ライバル", "サイコミュ", "突破力", "ネオ・ジオン"] },
-    { id: "u_nu_dff", name: "νガンダム(ダブル・フィン・ファンネル装備型)", rarity: "UR", role: "耐久", lv: 100, stars: 0, series: "CCA", tags: ["宇宙世紀", "主人公", "サイコミュ", "堅牢"] },
+    { id: "u_nu_dff", name: "νガンダム(ダブル・フィン・ファンネル装備型)", rarity: "UR", role: "耐久", lv: 100, stars: 1, series: "CCA", tags: ["宇宙世紀", "主人公", "サイコミュ", "堅牢"], highlight: "已升 1★" },
     { id: "u_banshee", name: "バンシィ・ノルン(EX)", rarity: "UR", role: "耐久", lv: 100, stars: 0, series: "UC", tags: ["宇宙世紀", "ライバル", "サイコミュ", "堅牢"] },
-    { id: "u_narrative_c", name: "ナラティブガンダムC装備(覚醒)", rarity: "ULT", role: "支援", lv: 100, stars: 0, series: "NT", tags: ["宇宙世紀", "主人公", "サイコミュ"], isNew: true, highlight: "NT关绝对核心，已满级" },
+    { id: "u_narrative_c", name: "ナラティブガンダムC装備(覚醒)", rarity: "ULT", role: "支援", lv: 100, stars: 0, series: "NT", tags: ["宇宙世紀", "主人公", "サイコミュ"], highlight: "NT关绝对核心，已满级" },
     { id: "u_f91", name: "ガンダムF91(EX)", rarity: "UR", role: "耐久", lv: 100, stars: 0, series: "F91", tags: ["宇宙世紀", "主人公", "堅牢", "エース機"] },
     { id: "u_x1_kai", name: "クロスボーン・ガンダムX1改(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 1, series: "XBON", tags: ["宇宙世紀", "主人公", "突破力", "エース機"] },
     { id: "u_v2ab", name: "V2アサルトバスターガンダム(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 1, series: "V", tags: ["宇宙世紀", "主人公", "突破力", "一撃必殺", "エース機"] },
@@ -1836,14 +1852,17 @@ window.INITIAL_GAME_DATA = {
     { id: "u_second_v", name: "セカンドV", rarity: "ULT", role: "耐久", lv: 100, stars: 0, series: "V", tags: ["宇宙世紀", "主人公", "堅牢"] },
     { id: "u_z3_p2", name: "Zガンダム3号機P2型", rarity: "ULT", role: "支援", lv: 100, stars: 0, series: "Z", tags: ["宇宙世紀", "サイコミュ"] },
     { id: "u_casval", name: "キャスバル専用ガンダム", rarity: "ULT", role: "攻击", lv: 100, stars: 0, series: "0079", tags: ["宇宙世紀", "エース機", "突破力"] },
-    { id: "u_todesritter_1", name: "トーリスリッター(EX) #1", rarity: "UR", role: "攻击", lv: 36, stars: 0, series: "外伝", tags: ["宇宙世紀", "主人公", "サイコミュ", "ネオ・ジオン", "一撃必殺"], isNew: true, highlight: "新抽限定顶级打手，带一击必杀+无条件再动，第二顺位拉LV100" },
-    { id: "u_todesritter_2", name: "トーリスリッター(EX) #2", rarity: "UR", role: "攻击", lv: 1, stars: 0, series: "外伝", tags: ["宇宙世紀", "主人公", "サイコミュ", "ネオ・ジオン", "一撃必殺"], isNew: true, highlight: "二号机，可决定合1★或双出" },
-    { id: "u_fa_tb", name: "フルアーマー・ガンダム(サンダーボルト版)(EX)", rarity: "UR", role: "耐久", lv: 1, stars: 0, series: "TB", tags: ["宇宙世紀", "主人公", "堅牢", "地球連邦"], isNew: true, highlight: "顶级抗物理重坦，带堅牢标签，第三顺位拉LV100" },
-    { id: "u_qubeley_zz", name: "キュベレイ(ZZ版)(EX)", rarity: "UR", role: "攻击", lv: 1, stars: 0, series: "ZZ", tags: ["宇宙世紀", "ライバル", "突破力", "サイコミュ", "ネオ・ジオン"], isNew: true, highlight: "第一顺位喂满LV100！一台通杀ZZ/劲敌/突破力三关" },
+    { id: "u_fa_tb", name: "フルアーマー・ガンダム(サンダーボルト版)(EX)", rarity: "UR", role: "耐久", lv: 1, stars: 0, series: "TB", tags: ["宇宙世紀", "主人公", "堅牢", "地球連邦"], highlight: "抗物理重坦，待喂级" },
+    { id: "u_the_o_ex", name: "ジ・O(EX)", rarity: "UR", role: "支援", lv: 1, stars: 0, series: "Z", tags: ["宇宙世紀", "ライバル", "サイコミュ"], isNew: true, highlight: "2026-12-21 新入库（西罗克已LV100），Z/劲敌补强" },
+    { id: "u_psycho_mk3", name: "サイコ・ガンダムMk-III", rarity: "ULT", role: "耐久", lv: 1, stars: 0, series: "ZZ", tags: ["宇宙世紀", "サイコミュ", "堅牢"], isNew: true },
+    { id: "u_delta_kai", name: "ガンダムデルタカイ", rarity: "ULT", role: "攻击", lv: 1, stars: 0, series: "UC", tags: ["宇宙世紀", "サイコミュ"] },
+    { id: "u_beta_azieru", name: "β・アジール", rarity: "ULT", role: "支援", lv: 1, stars: 0, series: "CCA", tags: ["宇宙世紀", "サイコミュ"], isNew: true },
+    { id: "u_vigna_zera", name: "ビギナ・ゼラ", rarity: "ULT", role: "耐久", lv: 1, stars: 0, series: "F91", tags: ["宇宙世紀"] },
 
     // --- 非 UC 系列 UR / ULT ---
     { id: "u_god", name: "ゴッドガンダム(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 1, series: "G", tags: ["オルタナティブ", "主人公", "突破力", "一撃必殺"] },
-    { id: "u_dsh_ew", name: "ガンダムデスサイズヘル(EW)(EX)", rarity: "UR", role: "耐久", lv: 100, stars: 0, series: "W", tags: ["オルタナティブ", "堅牢", "突破力"] },
+    { id: "u_epyon_ew_ult", name: "ガンダムエピオン(EW)", rarity: "ULT", role: "攻击", lv: 100, stars: 0, series: "W", tags: ["オルタナティブ", "ライバル", "突破力"], isNew: true, highlight: "已拉满 LV100 ULT" },
+    { id: "u_dsh_ew", name: "ガンダムデスサイズヘル(EW)(EX)", rarity: "UR", role: "耐久", lv: 100, stars: 1, series: "W", tags: ["オルタナティブ", "堅牢", "突破力"], highlight: "已升 1★" },
     { id: "u_virsa", name: "ガンダムヴァサーゴチェストブレイク(EX)", rarity: "UR", role: "支援", lv: 100, stars: 0, series: "X", tags: ["オルタナティブ", "ライバル"] },
     { id: "u_freedom", name: "フリーダムガンダム(EX)", rarity: "UR", role: "支援", lv: 100, stars: 0, series: "SEED", tags: ["オルタナティブ", "主人公", "三隻同盟", "エース機"] },
     { id: "u_justice", name: "ジャスティスガンダム(EX)", rarity: "UR", role: "耐久", lv: 100, stars: 3, series: "SEED", tags: ["オルタナティブ", "堅牢", "三隻同盟"] },
@@ -1851,6 +1870,7 @@ window.INITIAL_GAME_DATA = {
     { id: "u_sf_2", name: "ストライクフリーダムガンダム(EX) #2", rarity: "UR", role: "攻击", lv: 100, stars: 1, series: "SEED_D", tags: ["オルタナティブ", "主人公", "オーブ", "一撃必殺", "エース機"] },
     { id: "u_impulse", name: "フォースインパルスガンダム(EX)", rarity: "UR", role: "支援", lv: 100, stars: 0, series: "SEED_D", tags: ["オルタナティブ", "主人公"] },
     { id: "u_ij", name: "インフィニットジャスティスガンダム(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 0, series: "SEED_D", tags: ["オルタナティブ", "オーブ", "エース機"] },
+    { id: "u_amaterasu_ult", name: "ガンダムアストレイ ゴールドフレームアマテラス", rarity: "ULT", role: "耐久", lv: 1, stars: 0, series: "SEED_D", tags: ["オルタナティブ", "オーブ", "堅牢"], isNew: true, highlight: "已开发入手！喂级即可上 EX18 奥布/开发成就" },
     { id: "u_exia", name: "ガンダムエクシア(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 2, series: "00", tags: ["オルタナティブ", "主人公", "突破力", "エース機"] },
     { id: "u_susanoo", name: "スサノオ(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 2, series: "00", tags: ["オルタナティブ", "ライバル", "突破力", "エース機"] },
     { id: "u_reborns", name: "リボーンズガンダム(EX)", rarity: "UR", role: "支援", lv: 100, stars: 0, series: "00", tags: ["オルタナティブ", "ライバル", "サイコミュ"] },
@@ -1858,33 +1878,37 @@ window.INITIAL_GAME_DATA = {
     { id: "u_age1", name: "ガンダムAGE-1", rarity: "UR", role: "攻击", lv: 100, stars: 0, series: "AGE", tags: ["オルタナティブ", "主人公"] },
     { id: "u_barbatos_6", name: "ガンダム・バルバトス(第6形態)(EX)", rarity: "UR", role: "耐久", lv: 100, stars: 3, series: "IBO", tags: ["オルタナティブ", "主人公", "堅牢"], highlight: "已满破3★！铁血/坚牢铁壁核心" },
     { id: "u_barbatos_rex", name: "ガンダム・バルバトスルプスレクス(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 1, series: "IBO", tags: ["オルタナティブ", "主人公", "突破力", "一撃必殺"] },
-    { id: "u_barbatos_ult", name: "ガンダム・バルバトスルプス【阿頼耶識】", rarity: "ULT", role: "支援", lv: 100, stars: 1, series: "IBO", tags: ["オルタナティブ", "主人公"] },
-    { id: "u_darilbalde", name: "ダリルバルデ", rarity: "ULT", role: "攻击", lv: 100, stars: 1, series: "WFM", tags: ["オルタナティブ", "ライバル"] },
-    { id: "u_phoenix", name: "フェニックスガンダム(能力解放)", rarity: "UR", role: "攻击", lv: 100, stars: 0, series: "GGEN", tags: ["G_GEN", "主人公"] },
-    { id: "u_zanspine", name: "ザンスパイン", rarity: "UR", role: "支援", lv: 100, stars: 1, series: "GGEN", tags: ["G_GEN", "サイコミュ"] },
-    { id: "u_aquarius", name: "ガンダムアクエリアス", rarity: "ULT", role: "支援", lv: 90, stars: 0, series: "GGEN", tags: ["G_GEN"] },
+    { id: "u_barbatos_ult", name: "ガンダム・バルバトスルプス【阿頼耶識】", rarity: "ULT", role: "支援", lv: 100, stars: 0, series: "IBO", tags: ["オルタナティブ", "主人公"] },
+    { id: "u_darilbalde", name: "ダリルバルデ(EX)", rarity: "UR", role: "攻击", lv: 100, stars: 1, series: "WFM", tags: ["オルタナティブ", "ライバル"] },
+    { id: "u_phoenix", name: "フェニックスガンダム(能力解放)", rarity: "UR", role: "支援", lv: 100, stars: 0, series: "GGEN", tags: ["G_GEN", "主人公"] },
+    { id: "u_zanspine", name: "ザンスパイン", rarity: "UR", role: "支援", lv: 100, stars: 0, series: "GGEN", tags: ["G_GEN", "サイコミュ"] },
+    { id: "u_aquarius", name: "ガンダムアクエリアス", rarity: "ULT", role: "支援", lv: 100, stars: 0, series: "GGEN", tags: ["G_GEN"], highlight: "已拉满 LV100" },
+    { id: "u_urube_ult", name: "ウルベ用ガンダム", rarity: "ULT", role: "支援", lv: 1, stars: 0, series: "G", tags: ["オルタナティブ"] },
+    { id: "u_belphegor_ult", name: "ガンダムベルフェゴール", rarity: "ULT", role: "攻击", lv: 1, stars: 0, series: "X", tags: ["オルタナティブ"] },
+    { id: "u_beguir_ult", name: "ベギルペンデ", rarity: "ULT", role: "支援", lv: 1, stars: 0, series: "WFM", tags: ["オルタナティブ"] },
 
-    // --- 重点 SP LV100 / LV90 SSR ---
+    // --- 重点 SSP / SP LV100 / LV90 SSR ---
+    { id: "s_gfalcon_dx", name: "GファルコンDX", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "X", tags: ["オルタナティブ", "主人公", "一撃必殺"], highlight: "已 SSP 化 3★ LV100！" },
+    { id: "s_netix", name: "ネティクス", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "GGEN", tags: ["G_GEN", "サイコミュ"], highlight: "已 SSP 化 3★ LV100！G Gen 远射核心" },
+    { id: "s_00r", name: "ダブルオーライザー(最終決戦)", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "00", tags: ["オルタナティブ", "主人公"], highlight: "已 SSP 化 3★ LV100！" },
+    { id: "s_sf_dev_ssp", name: "ストライクフリーダムガンダム(開発SSP)", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "SEED_D", tags: ["オルタナティブ", "オーブ", "主人公"], highlight: "已 SSP 化 改LV1 3★！EX18全开发/奥布神卡" },
     { id: "s_sf_meteor", name: "ストライクフリーダム(ミーティア)", rarity: "SSR_SP", role: "支援", lv: 100, stars: 3, series: "SEED_D", tags: ["オルタナティブ", "オーブ", "主人公"], highlight: "SP满破，EX18核心MAP+降光束防御" },
     { id: "s_akatsuki", name: "アカツキ(シラヌイ)", rarity: "SSR", role: "耐久", lv: 90, stars: 3, series: "SEED_D", tags: ["オルタナティブ", "オーブ", "堅牢"], highlight: "EX18光束神坦" },
-    { id: "s_legend", name: "レジェンドガンダム", rarity: "SSR", role: "攻击", lv: 55, stars: 0, series: "SEED_D", tags: ["オルタナティブ", "ライバル"] },
+    { id: "s_legend", name: "レジェンドガンダム", rarity: "SSR", role: "攻击", lv: 56, stars: 3, series: "SEED_D", tags: ["オルタナティブ", "ライバル"], highlight: "实机已确认 3★ 满破（LV56）" },
+    { id: "s_destiny_dev", name: "デスティニーガンダム(開発)", rarity: "SSR", role: "耐久", lv: 51, stars: 3, series: "SEED_D", tags: ["オルタナティブ", "主人公", "堅牢"], highlight: "实机已确认 3★ 满破（LV51）" },
     { id: "s_red_gundam", name: "赤いガンダム", rarity: "SSR_SP", role: "支援", lv: 100, stars: 3, series: "GQX", tags: ["宇宙世紀", "ライバル", "サイコミュ"], highlight: "已满破SP！射程5减防30%神机" },
-    { id: "s_netix", name: "ネティクス", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "GGEN", tags: ["G_GEN", "サイコミュ"], highlight: "已满破SP！G Gen关核心远射" },
     { id: "s_quin_zz", name: "クィン・マンサ(ZZ開発)", rarity: "SSR_SP", role: "耐久", lv: 100, stars: 3, series: "ZZ", tags: ["宇宙世紀", "ライバル", "サイコミュ", "堅牢"] },
-    { id: "s_fazz_ssr", name: "フルアーマーZZガンダム(SSR)", rarity: "SSR_SP", role: "攻击", lv: 90, stars: 3, series: "ZZ", tags: ["宇宙世紀", "主人公"] },
+    { id: "s_fazz_ssr", name: "フルアーマーZZガンダム(SSR)", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "ZZ", tags: ["宇宙世紀", "主人公"] },
     { id: "s_nu_ssr", name: "νガンダム(開発)", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "CCA", tags: ["宇宙世紀", "主人公", "サイコミュ"] },
     { id: "s_f91_ssr", name: "ガンダムF91(開発)", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "F91", tags: ["宇宙世紀", "主人公", "エース機"] },
-    { id: "s_gfalcon_dx", name: "GファルコンDX", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "X", tags: ["オルタナティブ", "主人公", "一撃必殺"] },
-    { id: "s_dx", name: "ガンダムDX", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "X", tags: ["オルタナティブ", "主人公", "一撃必殺"] },
-    { id: "s_zeta", name: "Zガンダム(開発)", rarity: "SSR", role: "攻击", lv: 90, stars: 3, series: "Z", tags: ["宇宙世紀", "主人公"] },
+    { id: "s_zeta", name: "Zガンダム(開発)", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "Z", tags: ["宇宙世紀", "主人公"] },
     { id: "s_psycho", name: "サイコ・ガンダム", rarity: "SSR_SP", role: "耐久", lv: 100, stars: 3, series: "Z", tags: ["宇宙世紀", "ライバル", "堅牢", "サイコミュ"] },
     { id: "s_barbatos_rex_ssr", name: "バルバトスルプスレクス(開発)", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "IBO", tags: ["オルタナティブ", "主人公", "突破力"] },
     { id: "s_barbatos_6_ssr", name: "バルバトス第6形態(開発)", rarity: "SSR_SP", role: "耐久", lv: 100, stars: 3, series: "IBO", tags: ["オルタナティブ", "主人公", "堅牢"] },
     { id: "s_aerial_r", name: "ガンダム・エアリアル(改修型)", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "WFM", tags: ["オルタナティブ", "主人公"] },
-    { id: "s_00r", name: "ダブルオーライザー(最終決戦)", rarity: "SSR_SP", role: "支援", lv: 100, stars: 3, series: "00", tags: ["オルタナティブ", "主人公"] },
     { id: "s_wing0", name: "ウイングガンダムゼロ", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "W", tags: ["オルタナティブ", "主人公", "一撃必殺"] },
-    { id: "s_epyon", name: "ガンダムエピオン", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "W", tags: ["オルタナティブ", "ライバル", "突破力"] },
-    { id: "s_unicorn", name: "ユニコーンガンダム(DM)", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "UC", tags: ["宇宙世紀", "主人公", "サイコミュ"] },
+    { id: "s_epyon", name: "ガンダムエピオン", rarity: "SSR", role: "攻击", lv: 90, stars: 3, series: "W", tags: ["オルタナティブ", "ライバル", "突破力"] },
+    { id: "s_fa_unicorn", name: "フルアーマー・ユニコーンガンダム(DM)", rarity: "SSR", role: "耐久", lv: 90, stars: 3, series: "UC", tags: ["宇宙世紀", "主人公", "サイコミュ"] },
     { id: "s_char_zaku_ssr", name: "シャア専用ザクII(開発)", rarity: "SSR_SP", role: "攻击", lv: 100, stars: 3, series: "0079", tags: ["宇宙世紀", "ライバル"] },
     { id: "s_zeong_ssr", name: "ジオング(開発)", rarity: "SSR", role: "支援", lv: 90, stars: 3, series: "0079", tags: ["宇宙世紀", "ライバル", "サイコミュ"] },
     { id: "s_big_zam", name: "ビグ・ザム", rarity: "SSR", role: "耐久", lv: 90, stars: 3, series: "0079", tags: ["宇宙世紀", "ライバル", "堅牢"] }
@@ -1909,9 +1933,13 @@ window.INITIAL_GAME_DATA = {
     { id: "p_char_sup", name: "シャア・アズナブル (支援/0079)", rarity: "UR", role: "支援", lv: 100, series: "0079", skills: "吉翁号支援核心" },
     { id: "p_char_def", name: "シャア・アズナブル (耐久)", rarity: "UR", role: "耐久", lv: 100, series: "0079", skills: "前排抗线" },
     { id: "p_judau", name: "ジュドー・アーシタ (支援)", rarity: "UR", role: "支援", lv: 100, series: "ZZ", skills: "ZZ核心支援" },
-    { id: "p_haman", name: "ハマーン・カーン (ZZ卡碧尼附带)", rarity: "UR", role: "攻击", lv: 1, series: "ZZ", skills: "随卡碧尼(ZZ)入手，优先拉满！" },
+    { id: "p_haman", name: "ハマーン・カーン (ZZ卡碧尼)", rarity: "UR", role: "攻击", lv: 100, series: "ZZ", skills: "已拉满 LV100！ZZ/劲敌绝对核心" },
     { id: "p_annerose", name: "アンネローゼ (葵曼沙EX附带)", rarity: "UR", role: "耐久", lv: 100, series: "外伝", skills: "高光束抗性护卫" },
-    { id: "p_chloe", name: "クロエ・クローチェ (托里斯里特附带)", rarity: "UR", role: "攻击", lv: 36, series: "外伝", skills: "无条件自动再动，必拉满！" },
+    { id: "p_chloe", name: "クロエ・クローチェ (托里斯里特)", rarity: "UR", role: "攻击", lv: 100, series: "外伝", skills: "已拉满 LV100！无条件自动再动神技" },
+    { id: "p_misha", name: "ミハイル・カミンスキー(ミーシャ)", rarity: "UR", role: "攻击", lv: 100, series: "0080", skills: "ケンプファーEX附带，已拉满 LV100！" },
+    { id: "p_scirocco", name: "パプテマス・シロッコ", rarity: "UR", role: "支援", lv: 100, series: "Z", skills: "ジ・O(EX)附带，已拉满 LV100！Z/劲敌神援" },
+    { id: "p_mashiro", name: "マシロ・オークス", rarity: "UR", role: "支援", lv: 100, series: "外伝", skills: "オーヴェロンEX附带，已拉满 LV100！" },
+    { id: "p_asuna", name: "アスナ・エルマリート", rarity: "UR", role: "支援", lv: 100, series: "外伝", skills: "ル・シーニュ附带，已拉满 LV100！" },
     { id: "p_io_ur", name: "イオ・フレミング (全装TB附带)", rarity: "UR", role: "耐久", lv: 1, series: "TB", skills: "坚牢抗物理核心" },
     { id: "p_seabook", name: "シーブック・アノー (耐久)", rarity: "UR", role: "耐久", lv: 100, series: "F91", skills: "F91硬扛核心" },
     { id: "p_kincade", name: "キンケドゥ・ナウ (攻击)", rarity: "UR", role: "攻击", lv: 100, series: "XBON", skills: "X1改爆发" },
@@ -1947,9 +1975,13 @@ window.INITIAL_GAME_DATA = {
     { id: "sup_claudia", name: "クローディア・ペール", rarity: "UR", lv: 100, stars: 0, tag: "宇宙世紀", note: "UC泛用舰" },
     { id: "sup_synapse", name: "エイパー・シナプス", rarity: "UR", lv: 100, stars: 0, tag: "地球連邦", note: "联邦系支援舰" },
     { id: "sup_cherilyn", name: "シェリリン・ハイド", rarity: "UR", lv: 100, stars: 0, tag: "突破力 / 外伝", note: "高攻突破力舰" },
-    { id: "sup_waltfeld_ur", name: "アンドリュー・バルトフェルド", rarity: "UR", lv: 25, stars: 2, tag: "SEED系", note: "已2★！有闲置素材可拉级" },
+    { id: "sup_waltfeld_ur", name: "アンドリュー・バルトフェルド", rarity: "UR", lv: 26, stars: 2, tag: "SEED系", note: "已2★ LV26！" },
     { id: "sup_orga", name: "オルガ・イツカ", rarity: "UR", lv: 60, stars: 0, tag: "IBO", note: "铁血副舰" },
     { id: "sup_miorine", name: "ミオリネ・レンブラン", rarity: "UR", lv: 4, stars: 0, tag: "WFM", note: "水星关支援舰" },
+    { id: "sup_beecha", name: "ビーチャ・オーレグ", rarity: "UR", lv: 100, stars: 0, tag: "ZZ / 宇宙世紀", note: "2026-12-21 新入库，已拉满 LV100！" },
+    { id: "sup_vincent", name: "ビンセント・グライスナー", rarity: "UR", lv: 9, stars: 0, tag: "外伝 / ジオン", note: "2026-12-21 新入库 UR 支援舰" },
+    { id: "sup_murrue", name: "マリュー・ラミアス", rarity: "UR", lv: 1, stars: 0, tag: "SEED / 三隻同盟", note: "2026-12-21 新入库 UR 支援舰" },
+    { id: "sup_kati", name: "カティ・マネキン", rarity: "UR", lv: 1, stars: 0, tag: "00 / 地球連邦", note: "2026-12-21 新入库 UR 支援舰" },
     { id: "sup_protag_ssr", name: "主人公标签支援舰", rarity: "SSR", lv: 80, stars: 3, tag: "主人公", note: "3★满破，泛用补位神器" }
   ],
 
@@ -2626,13 +2658,589 @@ window.INITIAL_GAME_DATA = {
 
   // 9. 主线剧情 / SECRET 隐藏关 & 开发 SSR 优先级路线
   storyDevTargets: [
-    { id: "dev_amaterasu", series: "SEED_D", name: "ガンダムアストレイ ゴールドフレームアマテラス (ULT)", priority: "S 必做", done: false, reason: "射程内攻击力 -35% 神级 Debuff + SEED DESTINY 特攻，EX18 全开发/奥布成就核心坦！" },
+    { id: "dev_amaterasu", series: "SEED_D", name: "ガンダムアストレイ ゴールドフレームアマテラス (ULT)", priority: "S 必做", done: true, reason: "射程内攻击力 -35% 神级 Debuff + SEED DESTINY 特攻，EX18 全开发/奥布成就核心坦！" },
     { id: "dev_destiny_imp", series: "SEED_D", name: "デスティニーインパルス (開発/強敵SSR)", priority: "S 必做", done: false, reason: "补齐 EX18 开发成就与 SEED DESTINY 副C 空缺" },
     { id: "dev_ij_meteor", series: "SEED_D", name: "インフィニットジャスティスガンダム(ミーティア)", priority: "A 推荐", done: false, reason: "带光束减防与奥布标签，EX18 奥布成就主力" },
     { id: "dev_nt_ssr", series: "NT", name: "シナンジュ・スタイン / ナラティブ系開発SSR", priority: "A 推荐", done: false, reason: "配合已满级 ULT『ナラティブガンダムC装備(覚醒)』速通 HARD No.31 解锁 EX25" },
     { id: "dev_g_ssr", series: "G", name: "マスターガンダム / シャッフル同盟開発SSR", priority: "A 推荐", done: false, reason: "配合 1★『ゴッドガンダム(EX)』速通 HARD No.17 解锁 EX12" },
     { id: "dev_wfm_ssr", series: "WFM", name: "ガンダム・キャリバーン / シュバルゼッテ (開発SSR)", priority: "B 补齐", done: false, reason: "配合 1★『ダリルバルデ』与 SP『エアリアル(改修型)』清掉 HARD No.24 解锁 EX17" }
-  ]
+  ],
+
+  // 10. 2026-12-21 MuMu 实机全量核查：未满 3★ 开发 SSR 刷碎片规划表（共 52 台，含背包图纸库存）
+  devSsrProgress: [
+    {
+        "id": "ds_gushion",
+        "series": "IBO",
+        "name": "ガンダム・グシオンリベイクフルシティ",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 0,
+        "extraCopies": 2,
+        "blueprints": 26,
+        "note": "仓库已有3台本体(合完即2★) + 图纸×26溢出，现在就能直接合满3★！"
+    },
+    {
+        "id": "ds_daril_s2",
+        "series": "WFM",
+        "name": "ダリルバルデ(Season2)",
+        "role": "耐久",
+        "lv": 60,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 5,
+        "note": "图纸×5 已够直接合满3★！"
+    },
+    {
+        "id": "ds_schwarzette",
+        "series": "WFM",
+        "name": "ガンダム・シュバルゼッテ",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 8,
+        "note": "图纸×8 已够直接合满3★！"
+    },
+    {
+        "id": "ds_lfrith_ur",
+        "series": "WFM",
+        "name": "ガンダム・ルブリスウル",
+        "role": "耐久",
+        "lv": 60,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 7,
+        "note": "图纸×7 已够直接合满3★！"
+    },
+    {
+        "id": "ds_heavyarms_ew",
+        "series": "W",
+        "name": "ガンダムヘビーアームズ改(EW)",
+        "role": "支援",
+        "lv": 60,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 4,
+        "note": "图纸×4 已够直接合满3★！"
+    },
+    {
+        "id": "ds_cherudim",
+        "series": "00",
+        "name": "ケルディムガンダム",
+        "role": "耐久",
+        "lv": 65,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 21,
+        "note": "图纸×21 已够直接合满3★！"
+    },
+    {
+        "id": "ds_neo_zeong2",
+        "series": "NT",
+        "name": "IIネオ・ジオング",
+        "role": "耐久",
+        "lv": 66,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 3,
+        "note": "图纸×3 刚好够直接合满3★！"
+    },
+    {
+        "id": "ds_x_divider",
+        "series": "X",
+        "name": "ガンダムXディバイダー",
+        "role": "耐久",
+        "lv": 90,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 13,
+        "note": "图纸×13 已够直接合满3★！"
+    },
+    {
+        "id": "ds_geymalk",
+        "series": "ZZ",
+        "name": "ゲーマルク",
+        "role": "耐久",
+        "lv": 56,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 2,
+        "note": "仅差 1 张研究技术书即可毕业"
+    },
+    {
+        "id": "ds_michaelis_s2",
+        "series": "WFM",
+        "name": "ミカエリス(Season2)",
+        "role": "支援",
+        "lv": 60,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 2,
+        "note": "仅差 1 张研究技术书即可毕业"
+    },
+    {
+        "id": "ds_calibarn",
+        "series": "WFM",
+        "name": "ガンダム・キャリバーン",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 2,
+        "note": "仅差 1 张研究技术书即可毕业（WFM主C）"
+    },
+    {
+        "id": "ds_fa_tb_ssr",
+        "series": "TB",
+        "name": "フルアーマー・ガンダム(TB版)",
+        "role": "耐久",
+        "lv": 60,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 0,
+        "note": "差 3 张研究技术书"
+    },
+    {
+        "id": "ds_f90",
+        "series": "F91",
+        "name": "ガンダムF90",
+        "role": "攻击",
+        "lv": 62,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": null,
+        "note": "差 1 张复制体（3 张图纸）"
+    },
+    {
+        "id": "ds_grandmaster",
+        "series": "G",
+        "name": "グランドマスターガンダム",
+        "role": "支援",
+        "lv": 90,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": null,
+        "note": "差 1 张复制体（3 张图纸）"
+    },
+    {
+        "id": "ds_banshee_norn",
+        "series": "UC",
+        "name": "バンシィ・ノルン",
+        "role": "耐久",
+        "lv": 90,
+        "stars": 2,
+        "extraCopies": 0,
+        "blueprints": 0,
+        "note": "UC主力扫荡目标，差 3 张图纸"
+    },
+    {
+        "id": "ds_dsh_ew",
+        "series": "W",
+        "name": "ガンダムデスサイズヘル(EW)",
+        "role": "攻击",
+        "lv": 55,
+        "stars": 1,
+        "extraCopies": 0,
+        "blueprints": 7,
+        "note": "图纸×7 已够2张，直接合满3★！"
+    },
+    {
+        "id": "ds_pharact",
+        "series": "WFM",
+        "name": "ガンダム・ファラクト",
+        "role": "支援",
+        "lv": 60,
+        "stars": 1,
+        "extraCopies": 0,
+        "blueprints": 9,
+        "note": "图纸×9 已够2张，直接合满3★！"
+    },
+    {
+        "id": "ds_alvatore",
+        "series": "00",
+        "name": "アルヴァトーレ",
+        "role": "攻击",
+        "lv": 61,
+        "stars": 1,
+        "extraCopies": 0,
+        "blueprints": 8,
+        "note": "图纸×8 已够2张，直接合满3★！"
+    },
+    {
+        "id": "ds_flauros",
+        "series": "IBO",
+        "name": "ガンダム・フラウロス(流星号)",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 0,
+        "extraCopies": 1,
+        "blueprints": 14,
+        "note": "仓库已有2台本体(合完即1★) + 图纸×14，直接合满3★！"
+    },
+    {
+        "id": "ds_berga_giros",
+        "series": "F91",
+        "name": "ベルガ・ギロス",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 0,
+        "extraCopies": 1,
+        "blueprints": 6,
+        "note": "仓库已有2台本体(合完即1★) + 图纸×6，直接合满3★！"
+    },
+    {
+        "id": "ds_ashtaron",
+        "series": "X",
+        "name": "ガンダムアシュタロン",
+        "role": "耐久",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 1,
+        "blueprints": 16,
+        "note": "仓库已有2台本体(合完即1★) + 图纸×16，直接合满3★！"
+    },
+    {
+        "id": "ds_alpha_azieru",
+        "series": "CCA",
+        "name": "α・アジール",
+        "role": "耐久",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 1,
+        "blueprints": 2,
+        "note": "仓库已有2台本体(LV50+LV65)，缺2张(差4张图纸)"
+    },
+    {
+        "id": "ds_age2",
+        "series": "AGE",
+        "name": "ガンダムAGE-2",
+        "role": "攻击",
+        "lv": 68,
+        "stars": 1,
+        "extraCopies": 0,
+        "blueprints": 1,
+        "note": "AGE主力扫荡目标，差 5 张图纸"
+    },
+    {
+        "id": "ds_zeydra",
+        "series": "AGE",
+        "name": "ゼイドラ",
+        "role": "攻击",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 1,
+        "blueprints": null,
+        "note": "仓库已有2台本体，缺2张（6 张图纸）"
+    },
+    {
+        "id": "ds_narrative_c",
+        "series": "NT",
+        "name": "ナラティブガンダムC装備",
+        "role": "支援",
+        "lv": 79,
+        "stars": 1,
+        "extraCopies": 0,
+        "blueprints": null,
+        "note": "NT主力扫荡目标，缺2张"
+    },
+    {
+        "id": "ds_sinanju_stein",
+        "series": "NT",
+        "name": "シナンジュ・スタイン",
+        "role": "攻击",
+        "lv": 90,
+        "stars": 1,
+        "extraCopies": 0,
+        "blueprints": null,
+        "note": "NT主力扫荡目标，缺2张"
+    },
+    {
+        "id": "ds_dsh_tv",
+        "series": "W",
+        "name": "ガンダムデスサイズヘル(TV)",
+        "role": "攻击",
+        "lv": 90,
+        "stars": 1,
+        "extraCopies": 0,
+        "blueprints": null,
+        "note": "缺2张"
+    },
+    {
+        "id": "ds_gn_armor_d",
+        "series": "00",
+        "name": "GNアーマー TYPE-D",
+        "role": "支援",
+        "lv": 55,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 21,
+        "note": "图纸×21 远超9张，可直接合满3★！"
+    },
+    {
+        "id": "ds_reborns_ssr",
+        "series": "00",
+        "name": "リボーンズガンダム",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 11,
+        "note": "图纸×11 已够9张，可直接合满3★！"
+    },
+    {
+        "id": "ds_arche",
+        "series": "00",
+        "name": "アルケーガンダム",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 19,
+        "note": "图纸×19 已够9张，可直接合满3★！"
+    },
+    {
+        "id": "ds_susanoo_ssr",
+        "series": "00",
+        "name": "スサノオ",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 35,
+        "note": "图纸×35 溢出，可直接合满3★！"
+    },
+    {
+        "id": "ds_regnant",
+        "series": "00",
+        "name": "レグナント",
+        "role": "支援",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 18,
+        "note": "图纸×18 已够9张，可直接合满3★！"
+    },
+    {
+        "id": "ds_patulia",
+        "series": "X",
+        "name": "パトゥーリア",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 23,
+        "note": "图纸×23 已够9张，可直接合满3★！"
+    },
+    {
+        "id": "ds_bertigo",
+        "series": "X",
+        "name": "ベルティゴ",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 19,
+        "note": "图纸×19 已够9张，可直接合满3★！"
+    },
+    {
+        "id": "ds_lfrith_thorn",
+        "series": "WFM",
+        "name": "ガンダム・ルブリス・ソーン",
+        "role": "攻击",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 19,
+        "note": "图纸×19 已够9张，可直接合满3★！"
+    },
+    {
+        "id": "ds_julia",
+        "series": "IBO",
+        "name": "レギンレイズ・ジュリア",
+        "role": "耐久",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 13,
+        "note": "图纸×13 已够9张，可直接合满3★！"
+    },
+    {
+        "id": "ds_bael",
+        "series": "IBO",
+        "name": "ガンダム・バエル",
+        "role": "攻击",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 24,
+        "note": "图纸×24 已够9张，可直接合满3★！"
+    },
+    {
+        "id": "ds_kimaris_vidar",
+        "series": "IBO",
+        "name": "ガンダム・キマリスヴィダール",
+        "role": "支援",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 9,
+        "note": "图纸×9 刚好够3张，可直接合满3★！"
+    },
+    {
+        "id": "ds_arios",
+        "series": "00",
+        "name": "アリオスガンダム",
+        "role": "支援",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 8,
+        "note": "已有×8，仅差 1 张图纸即可让 00 全系列满星！"
+    },
+    {
+        "id": "ds_destroy",
+        "series": "SEED_D",
+        "name": "デストロイガンダム",
+        "role": "耐久",
+        "lv": 50,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 7,
+        "note": "已有×7，仅差 2 张图纸即可让 SEED_D 全系列满星！"
+    },
+    {
+        "id": "ds_dx_ssr",
+        "series": "X",
+        "name": "ガンダムDX",
+        "role": "耐久",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 6,
+        "note": "已有×6(够2张)，仅差 3 张图纸即可让 X 全系列满星！"
+    },
+    {
+        "id": "ds_v2_assault",
+        "series": "V",
+        "name": "V2アサルトガンダム",
+        "role": "耐久",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 5,
+        "note": "已有×5，差 4 张图纸"
+    },
+    {
+        "id": "ds_gengaozo",
+        "series": "V",
+        "name": "ゲンガオゾ",
+        "role": "攻击",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 5,
+        "note": "已有×5，差 4 张图纸"
+    },
+    {
+        "id": "ds_v2_buster",
+        "series": "V",
+        "name": "V2バスターガンダム",
+        "role": "支援",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 1,
+        "note": "V主力扫荡目标，差 8 张图纸"
+    },
+    {
+        "id": "ds_kshatriya",
+        "series": "UC",
+        "name": "クシャトリヤ",
+        "role": "耐久",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 1,
+        "note": "UC主力扫荡目标，差 8 张图纸"
+    },
+    {
+        "id": "ds_shamblo",
+        "series": "UC",
+        "name": "シャンブロ",
+        "role": "攻击",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 1,
+        "note": "UC主力扫荡目标，差 8 张图纸"
+    },
+    {
+        "id": "ds_sinanju_ssr",
+        "series": "UC",
+        "name": "シナンジュ",
+        "role": "攻击",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 1,
+        "note": "UC主力扫荡目标，差 8 张图纸"
+    },
+    {
+        "id": "ds_banshee_dm",
+        "series": "UC",
+        "name": "バンシィ(デストロイモード)",
+        "role": "攻击",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 0,
+        "note": "UC主力扫荡目标，差 9 张图纸"
+    },
+    {
+        "id": "ds_unicorn_dm",
+        "series": "UC",
+        "name": "ユニコーンガンダム(デストロイモード)",
+        "role": "耐久",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 0,
+        "note": "UC主力扫荡目标（全装独角兽已3★，此为普通版DM），差 9 张图纸"
+    },
+    {
+        "id": "ds_neo_zeong",
+        "series": "UC",
+        "name": "ネオ・ジオング",
+        "role": "攻击",
+        "lv": 65,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": 0,
+        "note": "UC主力扫荡目标，差 9 张图纸"
+    },
+    {
+        "id": "ds_narrative_a",
+        "series": "NT",
+        "name": "ナラティブガンダムA装備",
+        "role": "耐久",
+        "lv": 60,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": null,
+        "note": "NT主力扫荡目标，缺 3 张"
+    },
+    {
+        "id": "ds_defurse",
+        "series": "AGE",
+        "name": "デファース",
+        "role": "攻击",
+        "lv": 60,
+        "stars": 0,
+        "extraCopies": 0,
+        "blueprints": null,
+        "note": "AGE主力扫荡目标，缺 3 张"
+    }
+]
 };
 
 // 常见热门 UR / 强力开发 SSR 预设图鉴（供下拉一键选填，免手打日文与标签）
@@ -5394,37 +6002,7 @@ window.CloudSync = (function () {
                 s.lowWeaponFallback = deepClone(tpl.lowWeaponFallback || []);
                 s.steps = deepClone(tpl.steps || []);
                 s.templateVersion = tpl.templateVersion;
-              } else if (diff === "EVENT" || diff === "TOWER") {
-          const entry = {
-            id: diff + "_" + Date.now(),
-            code: result.code,
-            name: result.name,
-            status: "todo",
-            coreMechanics: result.coreMechanics,
-            deployment: result.deployment || [],
-            damageCalc: result.damageCalc || [],
-            turnScripts: result.turnScripts || [],
-            steps: result.steps,
-            skipWeapons: result.skipWeapons || [],
-            lowWeaponFallback: result.lowWeaponFallback,
-            sources: result.sources,
-            updatedAt: result.updatedAt
-          };
-          if (diff === "EVENT") {
-            state.eventStages = state.eventStages || [];
-            state.eventStages.unshift(entry);
-            activeTab = "events";
-          } else {
-            state.towerStages = state.towerStages || [];
-            state.towerStages.unshift(entry);
-            activeTab = "tower";
-          }
-          saveState();
-          modal.classList.add("hidden");
-          renderAll();
-          showToast(`🌐 已联网生成并保存「${result.code}」专属攻略！`);
-          return;
-        } else {
+              } else {
                 if (!s.weaponChecks && tpl.weaponChecks) s.weaponChecks = deepClone(tpl.weaponChecks);
                 if (!s.skipWeapons && tpl.skipWeapons) s.skipWeapons = deepClone(tpl.skipWeapons);
                 if (!s.deployment && tpl.deployment) s.deployment = deepClone(tpl.deployment);
@@ -5438,6 +6016,67 @@ window.CloudSync = (function () {
           if (!parsed.towerStages) parsed.towerStages = deepClone(window.INITIAL_GAME_DATA.towerStages || []);
           if (!parsed.storyDevTargets) parsed.storyDevTargets = deepClone(window.INITIAL_GAME_DATA.storyDevTargets || []);
           if (!parsed.liveEventsMeta) parsed.liveEventsMeta = deepClone(window.INITIAL_GAME_DATA.liveEventsMeta);
+          if (!parsed.devSsrProgress) parsed.devSsrProgress = deepClone(window.INITIAL_GAME_DATA.devSsrProgress || []);
+          const latestSnap = window.INITIAL_GAME_DATA.meta.snapshotVersion;
+          if (latestSnap && parsed.meta && parsed.meta.snapshotVersion !== latestSnap) {
+            const initData = window.INITIAL_GAME_DATA;
+            Object.assign(parsed.meta, {
+              lastUpdated: initData.meta.lastUpdated,
+              snapshotVersion: latestSnap,
+              unitBoxUsed: initData.meta.unitBoxUsed,
+              unitBoxMax: initData.meta.unitBoxMax,
+              supporterBoxUsed: initData.meta.supporterBoxUsed,
+              supporterBoxMax: initData.meta.supporterBoxMax,
+              urLimitBreakParts: initData.meta.urLimitBreakParts,
+              urSupporterLbParts: initData.meta.urSupporterLbParts,
+              ssrLimitBreakParts: initData.meta.ssrLimitBreakParts,
+              weaponUrParts: initData.meta.weaponUrParts,
+              ultUrMats: initData.meta.ultUrMats,
+              ultSsrMats: initData.meta.ultSsrMats,
+              sspChips: initData.meta.sspChips,
+              spUnitChips: initData.meta.spUnitChips,
+              spPilotBadges: initData.meta.spPilotBadges,
+              diamonds: initData.meta.diamonds,
+              capital: initData.meta.capital,
+              devSeriesSummary: initData.meta.devSeriesSummary,
+              notes: initData.meta.notes
+            });
+            parsed.units = (parsed.units || []).filter(u => u.id !== "u_todesritter_2");
+            for (const iu of initData.units) {
+              const ex = parsed.units.find(x => x.id === iu.id || x.name === iu.name);
+              if (ex) {
+                ex.name = iu.name;
+                ex.rarity = iu.rarity;
+                ex.lv = Math.max(ex.lv || 1, iu.lv || 1);
+                ex.stars = Math.max(ex.stars || 0, iu.stars || 0);
+                if (iu.highlight) ex.highlight = iu.highlight;
+              } else {
+                parsed.units.push(deepClone(iu));
+              }
+            }
+            for (const ip of initData.pilots) {
+              const ex = (parsed.pilots || []).find(x => x.id === ip.id || x.name === ip.name);
+              if (ex) {
+                ex.lv = Math.max(ex.lv || 1, ip.lv || 1);
+                if (ip.skills) ex.skills = ip.skills;
+              } else {
+                parsed.pilots.push(deepClone(ip));
+              }
+            }
+            for (const isup of initData.supporters) {
+              const ex = (parsed.supporters || []).find(x => x.id === isup.id || x.name === isup.name);
+              if (ex) {
+                ex.lv = Math.max(ex.lv || 1, isup.lv || 1);
+                ex.stars = Math.max(ex.stars || 0, isup.stars || 0);
+              } else {
+                parsed.supporters.push(deepClone(isup));
+              }
+            }
+            parsed.devSsrProgress = deepClone(initData.devSsrProgress || []);
+            const ama = (parsed.storyDevTargets || []).find(x => x.id === "dev_amaterasu");
+            if (ama) ama.done = true;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch (_) {}
+          }
           return parsed;
         }
       }
@@ -5685,6 +6324,12 @@ window.CloudSync = (function () {
     const remHard = state.stages.filter(s => s.diff === "HARD" && s.status === "todo").length;
     const remEx = state.stages.filter(s => s.diff === "EXPERT" && (s.status === "todo" || s.status === "locked")).length;
     const remDev = (state.storyDevTargets || []).filter(d => !d.done).length;
+    const _devSsrs = (state.devSsrProgress || []).filter(x => (x.stars || 0) < 3);
+    const remDevSsr = _devSsrs.length;
+    const readyDevSsr = _devSsrs.filter(x => {
+      const needC = Math.max(0, 3 - (x.stars || 0) - (x.extraCopies || 0));
+      return needC === 0 || (typeof x.blueprints === "number" && x.blueprints >= needC * 3);
+    }).length;
 
     const modeHubHtml = `
       <section class="mode-hub-grid" aria-label="游戏攻略分区入口">
@@ -5727,7 +6372,7 @@ window.CloudSync = (function () {
             <div class="mode-card-title">メインステージ・開発</div>
           </div>
           <div class="mode-card-meta">
-            <span>待开发 ${remDev} 项</span>
+            <span>未满3★ SSR <strong>${remDevSsr}</strong> 台 · 可直合 <strong style="color:#34d399;">${readyDevSsr}</strong></span>
             <span>隐藏关速查 →</span>
           </div>
         </div>
@@ -6499,26 +7144,190 @@ window.CloudSync = (function () {
     `;
   }
 
+  let devSsrFilterMode = "all";
+  let devSsrSeriesFilter = "ALL";
+
+  function calcDevSsrNeed(item) {
+    const stars = Number(item.stars || 0);
+    const extra = Number(item.extraCopies || 0);
+    const needCopies = Math.max(0, 3 - stars - extra);
+    const needBp = needCopies * 3;
+    const hasBpNum = typeof item.blueprints === "number";
+    const bpHave = hasBpNum ? item.blueprints : null;
+    const isGraduated = stars >= 3;
+    const canCraftNow = !isGraduated && (needCopies === 0 || (hasBpNum && bpHave >= needBp));
+    const bpShort = isGraduated ? 0 : (hasBpNum ? Math.max(0, needBp - bpHave) : needBp);
+    return { stars, extra, needCopies, needBp, bpHave, hasBpNum, isGraduated, canCraftNow, bpShort };
+  }
+
   function renderStory() {
     const container = document.getElementById("view-story");
     const B = window.ZONE_BANNERS || {};
     const targets = state.storyDevTargets || [];
+    const list = state.devSsrProgress || [];
+    const m = state.meta || {};
+
+    let totalUnmaxed = 0, totalReady = 0, totalGrind = 0, totalNeedCopies = 0, totalGraduated = 0;
+    const seriesSummary = {};
+    for (const item of list) {
+      const c = calcDevSsrNeed(item);
+      if (c.isGraduated) { totalGraduated++; continue; }
+      totalUnmaxed++;
+      totalNeedCopies += c.needCopies;
+      if (c.canCraftNow) totalReady++;
+      else totalGrind++;
+      if (!seriesSummary[item.series]) seriesSummary[item.series] = { unmaxed: 0, ready: 0, grind: 0, copies: 0, bpShort: 0 };
+      seriesSummary[item.series].unmaxed++;
+      seriesSummary[item.series].copies += c.needCopies;
+      if (c.canCraftNow) seriesSummary[item.series].ready++;
+      else {
+        seriesSummary[item.series].grind++;
+        seriesSummary[item.series].bpShort += c.bpShort;
+      }
+    }
+
+    const grindSeriesRank = Object.entries(seriesSummary)
+      .filter(([, v]) => v.grind > 0)
+      .sort((a, b) => b[1].bpShort - a[1].bpShort || b[1].grind - a[1].grind);
+
+    const allSeriesKeys = Array.from(new Set(list.map(x => x.series))).sort();
+    const filtered = list.filter(item => {
+      const c = calcDevSsrNeed(item);
+      if (devSsrSeriesFilter !== "ALL" && item.series !== devSsrSeriesFilter) return false;
+      if (devSsrFilterMode === "ready") return c.canCraftNow;
+      if (devSsrFilterMode === "grind") return !c.isGraduated && !c.canCraftNow;
+      if (devSsrFilterMode === "done") return c.isGraduated;
+      return !c.isGraduated;
+    }).sort((a, b) => {
+      const ca = calcDevSsrNeed(a), cb = calcDevSsrNeed(b);
+      if (ca.canCraftNow !== cb.canCraftNow) return ca.canCraftNow ? -1 : 1;
+      if (ca.needCopies !== cb.needCopies) return ca.needCopies - cb.needCopies;
+      return a.series.localeCompare(b.series);
+    });
+
     container.innerHTML = `
       <div class="zone-hero" style="background-image:url('${B.story || ""}')">
         <div>
-          <div class="zone-hero-kicker">MAIN STAGE &amp; DEVELOPMENT // STORY ARCHIVE</div>
-          <div class="zone-hero-title">📖 メインステージ・開発（主线剧情 & 开发路线）</div>
-          <div class="zone-hero-desc">追踪为永恒之路「開発ユニットのみ」成就与作品关准备的高价值开发 SSR / ULT 清单，支持一键联网查任意主线 HARD / SECRET 触发条件。</div>
+          <div class="zone-hero-kicker">MAIN STAGE &amp; DEVELOPMENT // SSR 3★ PLANNER</div>
+          <div class="zone-hero-title">🧩 开发 SSR 全 3★ 刷碎片规划 &amp; 背包资源看板</div>
+          <div class="zone-hero-desc">已同步 2026-12-21 实机开发全图鉴（${m.devSeriesSummary || "28/29全满，仅AGE 33/35"}）与背包研究技术书库存：先合满图纸已齐的机体，再集中体力扫荡真缺口系列！</div>
         </div>
         <div class="zone-hero-right">
           <button class="btn btn-sm btn-accent" data-new-zone-guide="EVENT">🌐 联网查主线 SECRET / 刷图攻略</button>
         </div>
       </div>
 
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head">
+          <h2>📦 实机背包核心资源快照（${m.lastUpdated || "2026-12-21"}）</h2>
+          <span class="muted small">Box ${m.unitBoxUsed || 1533}/${m.unitBoxMax || 1650} · 支援舰 ${m.supporterBoxUsed || 42}/${m.supporterBoxMax || 120}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px;">
+          <div class="callout" style="margin:0; padding:10px 12px;"><div class="muted small">UR 机体突破齿轮</div><strong style="font-size:16px; color:#38bdf8;">× ${m.urLimitBreakParts ?? 2}</strong></div>
+          <div class="callout" style="margin:0; padding:10px 12px;"><div class="muted small">UR 支援舰突破素材</div><strong style="font-size:16px; color:#c084fc;">× ${m.urSupporterLbParts ?? 1}</strong></div>
+          <div class="callout" style="margin:0; padding:10px 12px;"><div class="muted small">SSR 机体突破齿轮</div><strong style="font-size:16px; color:#fbbf24;">× ${m.ssrLimitBreakParts ?? 3}</strong></div>
+          <div class="callout" style="margin:0; padding:10px 12px;"><div class="muted small">武装强化パーツUR</div><strong style="font-size:16px; color:#34d399;">× ${m.weaponUrParts ?? 10}</strong></div>
+          <div class="callout" style="margin:0; padding:10px 12px;"><div class="muted small">ULT 开发素材 UR / SSR</div><strong style="font-size:15px; color:#f472b6;">${m.ultUrMats ?? 290} / ${m.ultSsrMats ?? 785}</strong></div>
+          <div class="callout" style="margin:0; padding:10px 12px;"><div class="muted small">SSP / SP芯片 / 机师徽章</div><strong style="font-size:14px; color:#a7f3d0;">${m.sspChips ?? 270} / ${m.spUnitChips ?? 220} / ${m.spPilotBadges ?? 560}</strong></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head">
+          <h2>🎯 开发 SSR 全 3★ 总缺口与每日 HARD 扫荡优先级</h2>
+          <span class="pill pill-new">每多合 1 张 SSR = 3 张研究技术书</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-bottom:12px;">
+          <div class="callout prep" style="margin:0; padding:12px;"><div class="muted small">未满 3★ 开发 SSR</div><strong style="font-size:20px;">${totalUnmaxed} 台</strong><div class="muted small">共缺 ${totalNeedCopies} 张复制体</div></div>
+          <div class="callout ready" style="margin:0; padding:12px;"><div class="muted small">✅ 背包图纸已齐（0体力直合）</div><strong style="font-size:20px; color:#34d399;">${totalReady} 台</strong><div class="muted small">进游戏点一括开发立刻毕业！</div></div>
+          <div class="callout" style="margin:0; padding:12px; border-color:rgba(244,63,94,0.45); background:rgba(244,63,94,0.08);"><div class="muted small">🔥 真正还需刷碎片</div><strong style="font-size:20px; color:#fda4af;">${totalGrind} 台</strong><div class="muted small">优先集中刷 UC / V / NT / AGE</div></div>
+          <div class="callout" style="margin:0; padding:12px;"><div class="muted small">🎉 本表已打卡满 3★</div><strong style="font-size:20px; color:#7dd3fc;">${totalGraduated} 台</strong><div class="muted small">合满后点「满3★」自动归档</div></div>
+        </div>
+
+        <div class="callout" style="margin-bottom:12px;">
+          <strong>📌 今日体力 HARD 扫荡路线建议（按缺口从大到小，点击可筛选）：</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+            ${grindSeriesRank.map(([ser, v], idx) => `
+              <button type="button" class="btn btn-xs ${devSsrSeriesFilter === ser ? "btn-primary" : "btn-ghost"}" data-dev-ssr-series="${ser}">
+                ${idx + 1}. ${SERIES_LABELS[ser] || ser}（缺${v.grind}台 · 约${v.bpShort}图纸）
+              </button>
+            `).join("")}
+            ${devSsrSeriesFilter !== "ALL" ? `<button type="button" class="btn btn-xs btn-ghost" data-dev-ssr-series="ALL">显示全系列</button>` : ""}
+          </div>
+        </div>
+
+        <div class="toolbar" style="margin-bottom:12px;">
+          <div class="btn-group">
+            <button type="button" class="btn btn-xs ${devSsrFilterMode === "all" ? "btn-primary" : "btn-ghost"}" data-dev-ssr-filter="all">全部未满 (${totalUnmaxed})</button>
+            <button type="button" class="btn btn-xs ${devSsrFilterMode === "ready" ? "btn-accent" : "btn-ghost"}" data-dev-ssr-filter="ready">✅ 图纸已齐可直合 (${totalReady})</button>
+            <button type="button" class="btn btn-xs ${devSsrFilterMode === "grind" ? "btn-primary" : "btn-ghost"}" data-dev-ssr-filter="grind">🔥 真正待刷图 (${totalGrind})</button>
+            <button type="button" class="btn btn-xs ${devSsrFilterMode === "done" ? "btn-primary" : "btn-ghost"}" data-dev-ssr-filter="done">🎉 已满3★ (${totalGraduated})</button>
+          </div>
+          <div class="toolbar-right">
+            <select id="dev-ssr-series-select">
+              <option value="ALL">全部作品系列</option>
+              ${allSeriesKeys.map(k => `<option value="${k}" ${devSsrSeriesFilter === k ? "selected" : ""}>${SERIES_LABELS[k] || k}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>作品</th>
+                <th>开发 SSR 机体名</th>
+                <th>当前星数 / 在库多余本体</th>
+                <th>还缺张数</th>
+                <th>研究技术书库存 / 缺口</th>
+                <th>快捷打卡</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.length ? filtered.map(item => {
+                const c = calcDevSsrNeed(item);
+                const statusBadge = c.isGraduated
+                  ? `<span class="pill pill-done">3★ 毕业</span>`
+                  : (c.canCraftNow
+                    ? `<span class="pill pill-new">✅ 可直接合满3★</span>`
+                    : `<span class="pill pill-expert">缺 ${c.bpShort} 图纸</span>`);
+                return `
+                  <tr>
+                    <td><span class="badge">${SERIES_LABELS[item.series] || item.series}</span></td>
+                    <td>
+                      <div style="font-weight:700;">${item.name} ${roleBadge(item.role)}</div>
+                      <div class="muted small">LV${item.lv} · ${item.note || ""}</div>
+                    </td>
+                    <td>
+                      <span style="color:#fbbf24; font-weight:700;">${starsText(c.stars)}</span>
+                      ${c.extra > 0 ? `<div class="small" style="color:#34d399;">+ 仓库多余 ${c.extra} 台本体</div>` : ""}
+                    </td>
+                    <td><strong>${c.isGraduated ? "0" : c.needCopies + " 张"}</strong><div class="muted small">需 ${c.needBp} 图纸</div></td>
+                    <td>
+                      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span style="font-family:monospace; font-weight:700;">${c.hasBpNum ? "×" + c.bpHave : "未盘点"}</span>
+                        ${statusBadge}
+                      </div>
+                    </td>
+                    <td>
+                      <div class="btn-group">
+                        ${!c.isGraduated ? `<button type="button" class="btn btn-xs btn-ghost" data-dev-ssr-star-up="${item.id}">+1★</button>` : ""}
+                        ${!c.isGraduated ? `<button type="button" class="btn btn-xs btn-primary" data-dev-ssr-max="${item.id}">满3★</button>` : `<button type="button" class="btn btn-xs btn-ghost" data-dev-ssr-reset="${item.id}">撤销</button>`}
+                        <button type="button" class="btn btn-xs btn-ghost" data-dev-ssr-bp-delta="${item.id}:1">书+1</button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join("") : `<tr><td colspan="6" class="muted" style="text-align:center; padding:18px;">当前筛选下无待刷机体 🎉</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="panel-head">
-          <h2>🛠️ 核心开发 SSR / ULT 优先级清单（按你当前永恒之路缺口定制）</h2>
-          <span class="muted small">开发完成后打勾，专注把开发素材花在刀刃上</span>
+          <h2>🛠️ 永恒之路高价值开发 SSR / ULT 重点清单</h2>
+          <span class="muted small">开发完成后打勾，专注把素材花在刀刃上</span>
         </div>
         <div class="daily-list">
           ${targets.map(d => `
@@ -6832,9 +7641,74 @@ window.CloudSync = (function () {
       if (st) openLiveGuideModal(st);
       return;
     }
+
+    const devFilterBtn = e.target.closest("[data-dev-ssr-filter]");
+    if (devFilterBtn) {
+      devSsrFilterMode = devFilterBtn.dataset.devSsrFilter;
+      renderStory();
+      return;
+    }
+    const devSeriesBtn = e.target.closest("[data-dev-ssr-series]");
+    if (devSeriesBtn) {
+      devSsrSeriesFilter = devSeriesBtn.dataset.devSsrSeries;
+      if (devSsrSeriesFilter !== "ALL" && devSsrFilterMode === "done") devSsrFilterMode = "all";
+      renderStory();
+      return;
+    }
+    const starUpBtn = e.target.closest("[data-dev-ssr-star-up]");
+    if (starUpBtn) {
+      const item = (state.devSsrProgress || []).find(x => x.id === starUpBtn.dataset.devSsrStarUp);
+      if (item && item.stars < 3) {
+        item.stars = Math.min(3, (item.stars || 0) + 1);
+        if (item.extraCopies > 0) item.extraCopies--;
+        else if (typeof item.blueprints === "number") item.blueprints = Math.max(0, item.blueprints - 3);
+        saveState();
+        renderStory();
+        showToast(`⭐ ${item.name} 已更新为 ${item.stars}★！`);
+      }
+      return;
+    }
+    const maxBtn = e.target.closest("[data-dev-ssr-max]");
+    if (maxBtn) {
+      const item = (state.devSsrProgress || []).find(x => x.id === maxBtn.dataset.devSsrMax);
+      if (item) {
+        item.stars = 3;
+        item.extraCopies = 0;
+        saveState();
+        renderStory();
+        showToast(`🎉 ${item.name} 已标记 3★ 毕业！`);
+      }
+      return;
+    }
+    const resetBtn = e.target.closest("[data-dev-ssr-reset]");
+    if (resetBtn) {
+      const item = (state.devSsrProgress || []).find(x => x.id === resetBtn.dataset.devSsrReset);
+      if (item) {
+        item.stars = 2;
+        saveState();
+        renderStory();
+      }
+      return;
+    }
+    const bpBtn = e.target.closest("[data-dev-ssr-bp-delta]");
+    if (bpBtn) {
+      const [id, deltaStr] = bpBtn.dataset.devSsrBpDelta.split(":");
+      const item = (state.devSsrProgress || []).find(x => x.id === id);
+      if (item) {
+        item.blueprints = Math.max(0, (typeof item.blueprints === "number" ? item.blueprints : 0) + Number(deltaStr || 1));
+        saveState();
+        renderStory();
+      }
+      return;
+    }
   });
 
   document.addEventListener("change", (e) => {
+    if (e.target.id === "dev-ssr-series-select") {
+      devSsrSeriesFilter = e.target.value;
+      renderStory();
+      return;
+    }
     if (e.target.matches("[data-story-dev-id]")) {
       const d = (state.storyDevTargets || []).find(x => x.id === e.target.dataset.storyDevId);
       if (d) { d.done = e.target.checked; saveState(); renderStory(); }
