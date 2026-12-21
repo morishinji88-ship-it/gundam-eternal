@@ -1,0 +1,25 @@
+{
+  "name": "SD高达 G世代 永恒 · 个人攻略指挥中心",
+  "short_name": "G世代攻略",
+  "description": "SDガンダム ジージェネレーション エターナル 个人Box、永恒之路与最新活动实时攻略中心",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
