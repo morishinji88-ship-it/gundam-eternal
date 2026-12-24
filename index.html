@@ -3947,18 +3947,32 @@ window.PlannerUpdater = (function () {
       .replace(/[\s・\-_（）()【】\[\]]+/g, "");
   }
 
-  function findUnitByQuery(state, rawQuery) {
+  function findUnitByQuery(state, rawQuery, preferredRarity = "") {
     const q = normalizeText(rawQuery);
     if (!q) return null;
     const aliases = window.QUICK_ALIASES || {};
     for (const [alias, id] of Object.entries(aliases)) {
-      if (q === normalizeText(alias) || q.includes(normalizeText(alias))) {
+      if (q === normalizeText(alias) || (normalizeText(alias).length >= 3 && q.includes(normalizeText(alias)))) {
         const hit = state.units.find(u => u.id === id);
-        if (hit) return hit;
+        if (hit && (!preferredRarity || !/開発/.test(rawQuery) || hit.rarity === preferredRarity)) return hit;
       }
     }
-    return state.units.find(u => normalizeText(u.name) === q)
-      || state.units.find(u => normalizeText(u.name).includes(q) || (q.length >= 4 && q.includes(normalizeText(u.name).slice(0, 5))));
+    const exact = state.units.find(u => normalizeText(u.name) === q);
+    if (exact) return exact;
+    const pool = preferredRarity
+      ? state.units.filter(u => u.rarity === preferredRarity || (preferredRarity === "UR" && u.rarity === "ULT"))
+      : state.units;
+    const searchPools = preferredRarity ? [pool, state.units] : [state.units];
+    for (const list of searchPools) {
+      const inc = list.find(u => {
+        const nu = normalizeText(u.name);
+        if (q.length >= 4 && nu.includes(q)) return true;
+        if (nu.length >= 6 && q.length >= 6 && q.includes(nu.slice(0, 6))) return true;
+        return false;
+      });
+      if (inc) return inc;
+    }
+    return null;
   }
 
   function findPilotByQuery(state, rawQuery) {
@@ -4522,14 +4536,39 @@ window.PlannerUpdater = (function () {
       if (shouldStop && shouldStop()) throw new Error("__USER_STOPPED__");
       if (!attemptedModels.includes(modelId)) attemptedModels.push(modelId);
 
+      const REQUEST_TIMEOUT_MS = 40000;
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      let timedOut = false;
+      let userAborted = false;
+      const timeoutTimer = controller ? setTimeout(() => { timedOut = true; controller.abort(); }, REQUEST_TIMEOUT_MS) : null;
+      const stopPoller = (controller && shouldStop) ? setInterval(() => {
+        if (shouldStop()) { userAborted = true; controller.abort(); }
+      }, 300) : null;
+
       let res;
       try {
         res = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify({ ...bodyBase, model: modelId })
+          body: JSON.stringify({ ...bodyBase, model: modelId }),
+          signal: controller ? controller.signal : undefined
         });
       } catch (netErr) {
+        if (userAborted || (shouldStop && shouldStop())) {
+          throw new Error("__USER_STOPPED__");
+        }
+        if (timedOut) {
+          return {
+            ok: false,
+            status: 504,
+            rawBody: `Request timeout after ${REQUEST_TIMEOUT_MS / 1000}s`,
+            err: buildGeminiApiError(504, `请求超过 ${REQUEST_TIMEOUT_MS / 1000} 秒无响应（已自动掐断防止卡死）`, modelId, {
+              usedSearchGrounding,
+              scene,
+              attemptedModels: [...attemptedModels]
+            })
+          };
+        }
         throw new GeminiApiError("网络连接失败：无法访问 Gemini API（请检查代理/网络）。", {
           status: 0,
           model: modelId,
@@ -4552,6 +4591,9 @@ window.PlannerUpdater = (function () {
             stopImmediately: true
           }
         });
+      } finally {
+        if (timeoutTimer) clearTimeout(timeoutTimer);
+        if (stopPoller) clearInterval(stopPoller);
       }
 
       if (res.ok) return { ok: true, data: await res.json() };
@@ -4648,7 +4690,7 @@ window.PlannerUpdater = (function () {
             type: "object",
             properties: {
               name: { type: "string", description: "日文原名，保留(EX)后缀" },
-              rarity: { type: "string", enum: ["UR", "ULT", "SSR_SP", "SSR"] },
+              rarity: { type: "string", enum: ["UR", "ULT", "SSR_SP", "SSR", "SR", "R", "N"], description: "必须严格按卡片边框区分！彩虹框+带(EX)=UR；右上角ULT=ULT；金色SP=SSR_SP；金色=SSR；紫框=SR；蓝框=R；白框=N。绝不可把R/SR杂兵标成UR！" },
               role: { type: "string", enum: ["攻击", "支援", "耐久"] },
               lv: { type: "integer" },
               stars: { type: "integer", description: "0-3星" },
@@ -4665,7 +4707,7 @@ window.PlannerUpdater = (function () {
             type: "object",
             properties: {
               name: { type: "string" },
-              rarity: { type: "string", enum: ["UR", "SSR_SP", "SSR"] },
+              rarity: { type: "string", enum: ["UR", "SSR_SP", "SSR", "SR", "R", "N"] },
               role: { type: "string", enum: ["攻击", "支援", "耐久"] },
               lv: { type: "integer" },
               series: { type: "string" },
@@ -4680,7 +4722,7 @@ window.PlannerUpdater = (function () {
             type: "object",
             properties: {
               name: { type: "string" },
-              rarity: { type: "string", enum: ["UR", "SSR"] },
+              rarity: { type: "string", enum: ["UR", "SSR", "SR", "R", "N"] },
               lv: { type: "integer" },
               stars: { type: "integer" },
               tag: { type: "string" }
@@ -4730,10 +4772,13 @@ window.PlannerUpdater = (function () {
       "你是《SDガンダム ジージェネレーション エターナル》精准读图助手。",
       "严格提取截图中清晰可见的数据，看不清或模糊的条目跳过，严禁编造！",
       "规则：",
-      "1. 机体图标左上角颜色：红剑=攻击，蓝盾=耐久，黄准星=支援；右上角ULT=ULT，彩虹框=UR，金SP=SSR_SP。",
+      "1. 稀有度识别铁律（极其重要，严禁错把杂兵标成UR！）：",
+      "   - 只有【彩虹全息框】且名称带 (EX)（或明确为已知 UR 主角机）才是 UR；右上角印有 ULT 字样才是 ULT；金色+SP 标是 SSR_SP；纯金框是 SSR；",
+      "   - 紫框是 SR、蓝框是 R、白/灰框是 N！普通量产机/杂兵机（如 デナン・ゾン、ガンタンクR-44、ザク、ジム 等 LV45~60 的卡片）绝对不是 UR，必须跳过或如实标为 SR/R/N！",
+      "   - 机体图标左上角颜色：红剑=攻击，蓝盾=耐久，黄准星=支援。",
       "2. 突破星数(stars)：0~3（3颗蓝/彩星=3）。",
       "3. 武装等级(weaponLv)：仅当画面进入「机体详情/武装强化页」明确看到 EX 武装或主力武装 LV1~LV5 时填入 1~5；如果是仓库列表页看不到武装等级，必须填 0！",
-      "4. 忽略 1 级普通 R/SR 杂兵，只提取 UR、ULT 与值得保留的 SP/高练度 SSR（含驾驶员与战舰/支援人员）。",
+      "4. 尽量直接跳过 N/R/SR 杂兵机体、机师与支援；如不确定稀有度，宁可标 SSR/SR 也绝不可瞎猜成 UR！",
       `5. 永恒之路关卡界面识别铁律（严禁搞反！）：`,
       `   - 卡片顶部有绿色「COMPLETE」横条 → 填入 clearedStageCodes（如 "EXPERT No.15", "HARD No.33"）；`,
       `   - 卡片顶部没有「COMPLETE」且无锁 → 填入 incompleteStageCodes（如 "HARD No.31", "EXPERT No.18"）；`,
@@ -4833,10 +4878,21 @@ window.PlannerUpdater = (function () {
         nextBatchIndex = i;
         break;
       }
-      // 批次之间自动节流 3.2 秒，保护免费 API 不撞 RPM 限流
+      // 批次之间智能节流：普通间隔 4.5 秒；每跑满 8 批主动喘气 12 秒，彻底避开免费层 10 RPM 分钟上限撞墙！
       if (i > startBatchIndex) {
-        if (onProgress) onProgress(`防限流节流中，马上跑第 ${i + 1} / ${totalBatches} 批（已完成 ${completedBatches} 批）...`);
-        await sleep(3200);
+        const isRpmBreather = completedBatches > 0 && (completedBatches % 8 === 0);
+        const waitSec = isRpmBreather ? 12 : 4.5;
+        if (isRpmBreather) {
+          for (let s = 12; s > 0; s--) {
+            if (shouldStop && shouldStop()) { stoppedEarly = true; nextBatchIndex = i; break; }
+            if (onProgress) onProgress(`已完成 ${completedBatches} 批，主动冷却 ${s} 秒避开免费层 10 次/分上限，随后自动跑第 ${i + 1}/${totalBatches} 批...`);
+            await sleep(1000);
+          }
+          if (stoppedEarly) break;
+        } else {
+          if (onProgress) onProgress(`防限流节流中，马上跑第 ${i + 1} / ${totalBatches} 批（已完成 ${completedBatches} 批）...`);
+          await sleep(waitSec * 1000);
+        }
       }
 
       const batch = allImages.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
@@ -4944,9 +5000,14 @@ window.PlannerUpdater = (function () {
     const defaultUnseenWeaponLv1 = typeof optsOrBool === "boolean" ? optsOrBool : (optsOrBool.defaultUnseenWeaponLv1 !== false);
     const filterDropSsr = typeof optsOrBool === "boolean" ? true : (optsOrBool.filterDropSsr !== false);
     const items = [];
+    const KNOWN_NON_EX_UR_RE = /ル・シーニュ|フェニックス|ザンスパイン|アストレア|ダブル・フィン・ファンネル/;
 
     for (const u of (parsed.units || [])) {
-      const existing = findUnitByQuery(state, u.name);
+      const rarity = String(u.rarity || "SSR").toUpperCase();
+      // 硬过滤 N / R / SR 杂兵，绝不入库也不打扰用户
+      if (["N", "R", "SR"].includes(rarity)) continue;
+
+      const existing = findUnitByQuery(state, u.name, rarity);
       const validWpn = (u.weaponLv >= 1 && u.weaponLv <= 5) ? u.weaponLv : null;
       if (existing) {
         const nextLv = Math.max(existing.lv, u.lv || 1);
@@ -4969,27 +5030,35 @@ window.PlannerUpdater = (function () {
         }
       } else {
         const initWpn = validWpn || (defaultUnseenWeaponLv1 ? 1 : 0);
-        const rarity = String(u.rarity || "SSR").toUpperCase();
-        const isHighRarity = ["UR", "ULT", "SSR_SP", "SSP"].includes(rarity) || /SSP|SP化|開発SSP/i.test(u.name || "");
+        const uName = String(u.name || "");
+        const hasExSuffix = /\(EX\)|\bEX\b/i.test(uName);
+        const isSuspiciousFakeUr = rarity === "UR" && !hasExSuffix && !KNOWN_NON_EX_UR_RE.test(uName);
+        const isHighRarity = (["ULT", "SSR_SP", "SSP"].includes(rarity) || /SSP|SP化|開発SSP/i.test(uName) || (rarity === "UR" && !isSuspiciousFakeUr));
         const isTrainedSsr = rarity === "SSR" && ((u.lv || 1) >= 80 || (u.stars || 0) >= 3);
-        const isDropFodder = filterDropSsr && !isHighRarity && !isTrainedSsr;
+        const isDropFodder = isSuspiciousFakeUr || (filterDropSsr && !isHighRarity && !isTrainedSsr);
 
         items.push({
           kind: "unit_add",
           checked: !isDropFodder,
           isFilteredDrop: isDropFodder,
-          label: isDropFodder
-            ? `📦 疑似掉落/低练开发SSR：${u.name} (LV${u.lv || 1} · ${u.stars || 0}★)`
-            : `🆕 新增机体：${u.name} (${u.rarity} · ${u.role})`,
-          detail: isDropFodder
-            ? `已自动取消勾选以防污染主力库（如需入库请手动打勾）· 作品:${u.series}`
-            : `作品:${u.series} · 标签:${(u.tags || []).join("/") || "自动补充"}${!validWpn && initWpn === 1 ? " · 未拍武装默认LV1" : ""}`,
+          label: isSuspiciousFakeUr
+            ? `⚠️ 疑似AI误判UR（无EX尾缀，疑为R/SR/SSR）：${uName} (LV${u.lv || 1} · ${u.stars || 0}★)`
+            : (isDropFodder
+              ? `📦 疑似掉落/低练开发SSR：${uName} (LV${u.lv || 1} · ${u.stars || 0}★)`
+              : `🆕 新增机体：${uName} (${u.rarity} · ${u.role})`),
+          detail: isSuspiciousFakeUr
+            ? `真UR几乎均带(EX)，已自动取消勾选防止假UR污染库（确认是真UR再手动打勾）· 作品:${u.series}`
+            : (isDropFodder
+              ? `已自动取消勾选以防污染主力库（如需入库请手动打勾）· 作品:${u.series}`
+              : `作品:${u.series} · 标签:${(u.tags || []).join("/") || "自动补充"}${!validWpn && initWpn === 1 ? " · 未拍武装默认LV1" : ""}`),
           payload: { ...u, weaponLv: initWpn }
         });
       }
     }
 
     for (const p of (parsed.pilots || [])) {
+      const pRarity = String(p.rarity || "SSR").toUpperCase();
+      if (["N", "R", "SR"].includes(pRarity)) continue;
       const existing = findPilotByQuery(state, p.name);
       if (existing) {
         if ((p.lv || 1) > existing.lv) {
@@ -5003,17 +5072,21 @@ window.PlannerUpdater = (function () {
           });
         }
       } else {
+        const isLowPilot = filterDropSsr && pRarity === "SSR" && (p.lv || 1) < 80;
         items.push({
           kind: "pilot_add",
-          checked: true,
-          label: `🆕 新增机师：${p.name} (${p.rarity} · ${p.role})`,
-          detail: `作品:${p.series}`,
+          checked: !isLowPilot,
+          isFilteredDrop: isLowPilot,
+          label: isLowPilot ? `📦 低练度SSR机师：${p.name} (LV${p.lv || 1})` : `🆕 新增机师：${p.name} (${p.rarity} · ${p.role})`,
+          detail: isLowPilot ? `LV<80 已自动隔离（如需保留请勾选）· 作品:${p.series}` : `作品:${p.series}`,
           payload: p
         });
       }
     }
 
     for (const s of (parsed.supporters || [])) {
+      const sRarity = String(s.rarity || "SSR").toUpperCase();
+      if (["N", "R", "SR"].includes(sRarity)) continue;
       const existing = findSupporterByQuery(state, s.name);
       if (existing) {
         if ((s.lv || 1) > existing.lv || (s.stars || 0) > existing.stars) {
@@ -5027,11 +5100,13 @@ window.PlannerUpdater = (function () {
           });
         }
       } else {
+        const isLowSup = filterDropSsr && sRarity === "SSR" && (s.lv || 1) < 80 && (s.stars || 0) < 2;
         items.push({
           kind: "sup_add",
-          checked: true,
-          label: `🆕 新增支援舰：${s.name} (${s.rarity})`,
-          detail: `标签:${s.tag}`,
+          checked: !isLowSup,
+          isFilteredDrop: isLowSup,
+          label: isLowSup ? `📦 低练度SSR支援舰：${s.name} (LV${s.lv || 1})` : `🆕 新增支援舰：${s.name} (${s.rarity})`,
+          detail: isLowSup ? `已自动隔离（如需保留请勾选）· 标签:${s.tag}` : `标签:${s.tag}`,
           payload: s
         });
       }
@@ -7022,8 +7097,12 @@ window.CloudSync = (function () {
             <tbody>
               ${list.map(u => `
                 <tr>
-                  <td><strong>${u.name}</strong>${u.isNew ? ' <span class="pill pill-new">NEW</span>' : ""}${u.highlight ? `<div class="muted small">${u.highlight}</div>` : ""}</td>
-                  <td>${u.rarity}</td>
+                  <td><strong>${u.name}</strong>${u.isNew ? ' <span class="pill pill-new">NEW</span>' : ""}${String(u.id || "").startsWith("u_ai_") ? ' <span class="chip" style="color:#fde68a;border-color:rgba(251,191,36,0.5);">AI录入</span>' : ""}${u.highlight ? `<div class="muted small">${u.highlight}</div>` : ""}</td>
+                  <td>
+                    <select data-unit-rarity="${u.id}" style="padding:2px 4px; font-size:12px;">
+                      ${["UR", "ULT", "SSR_SP", "SSR"].map(r => `<option value="${r}" ${u.rarity === r ? "selected" : ""}>${r}</option>`).join("")}
+                    </select>
+                  </td>
                   <td>${roleBadge(u.role)}</td>
                   <td>${SERIES_LABELS[u.series] || u.series}</td>
                   <td class="small">${(u.tags || []).join(" / ")}</td>
@@ -7105,6 +7184,28 @@ window.CloudSync = (function () {
       `;
     }
 
+    const KNOWN_NON_EX_UR_RE_UI = /ル・シーニュ|フェニックス|ザンスパイン|アストレア|ダブル・フィン・ファンネル/;
+    const aiAddedUnits = state.units.filter(u => String(u.id || "").startsWith("u_ai_"));
+    const aiAddedPilots = state.pilots.filter(p => String(p.id || "").startsWith("p_ai_"));
+    const aiAddedSups = state.supporters.filter(s => String(s.id || "").startsWith("sup_ai_"));
+    const fakeAiUrs = aiAddedUnits.filter(u => u.rarity === "UR" && !/\(EX\)|\bEX\b/i.test(u.name || "") && !KNOWN_NON_EX_UR_RE_UI.test(u.name || ""));
+    const totalAiAdded = aiAddedUnits.length + aiAddedPilots.length + aiAddedSups.length;
+    const aiCleanupHtml = totalAiAdded > 0 ? `
+      <div class="callout" style="margin-bottom:14px; border-color:rgba(251,191,36,0.55); background:rgba(120,53,15,0.22);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>
+            <strong style="color:#fde68a;">🧹 检测到 ${totalAiAdded} 条由 AI 识图新增的记录</strong>
+            （机体 ${aiAddedUnits.length} 台${fakeAiUrs.length ? `，其中 <strong style="color:#fca5a5;">${fakeAiUrs.length} 台疑似误判非(EX)假UR</strong>` : ""} / 机师 ${aiAddedPilots.length} / 支援舰 ${aiAddedSups.length}）
+            ${fakeAiUrs.length ? `<div class="muted small" style="margin-top:3px;">示例：${fakeAiUrs.slice(0, 6).map(x => `${x.name}(LV${x.lv})`).join("、")}${fakeAiUrs.length > 6 ? " 等..." : ""}</div>` : ""}
+          </div>
+          <div class="btn-group">
+            ${fakeAiUrs.length ? `<button class="btn btn-sm btn-primary" id="btn-clean-fake-ur">🧹 一键清理 ${fakeAiUrs.length} 台假UR（保留真EX）</button>` : ""}
+            <button class="btn btn-sm btn-danger" id="btn-clean-all-ai">↩ 清除全部 ${totalAiAdded} 条 AI 误录</button>
+          </div>
+        </div>
+      </div>
+    ` : "";
+
     const B = window.ZONE_BANNERS || {};
     container.innerHTML = `
       <div class="zone-hero" style="background-image:url('${B.hangar || ""}')">
@@ -7118,6 +7219,7 @@ window.CloudSync = (function () {
           <button class="btn btn-sm btn-primary" id="btn-open-add-unit">+ 手动录入</button>
         </div>
       </div>
+      ${aiCleanupHtml}
 
       <div class="toolbar">
         <div class="btn-group">
@@ -7649,6 +7751,32 @@ window.CloudSync = (function () {
       if (u && u.stars > 0) { u.stars--; saveState(); renderAll(); }
       return;
     }
+    if (e.target.id === "btn-clean-fake-ur") {
+      const KNOWN_NON_EX_UR_RE_CLEAN = /ル・シーニュ|フェニックス|ザンスパイン|アストレア|ダブル・フィン・ファンネル/;
+      const before = state.units.length;
+      state.units = state.units.filter(u => !(String(u.id || "").startsWith("u_ai_") && u.rarity === "UR" && !/\(EX\)|\bEX\b/i.test(u.name || "") && !KNOWN_NON_EX_UR_RE_CLEAN.test(u.name || "")));
+      const removed = before - state.units.length;
+      saveState();
+      renderAll();
+      showToast(`🧹 已一键清理 ${removed} 台 AI 误判的非(EX)假 UR，你的 UR 数量已恢复正常！`);
+      return;
+    }
+
+    if (e.target.id === "btn-clean-all-ai") {
+      if (confirm("确定清除所有由 AI 识图自动新增的机体/机师/支援舰（保留你原校准好的 91 台主力与手改进度）？")) {
+        const uRemoved = state.units.filter(u => String(u.id || "").startsWith("u_ai_")).length;
+        const pRemoved = state.pilots.filter(p => String(p.id || "").startsWith("p_ai_")).length;
+        const sRemoved = state.supporters.filter(s => String(s.id || "").startsWith("sup_ai_")).length;
+        state.units = state.units.filter(u => !String(u.id || "").startsWith("u_ai_"));
+        state.pilots = state.pilots.filter(p => !String(p.id || "").startsWith("p_ai_"));
+        state.supporters = state.supporters.filter(s => !String(s.id || "").startsWith("sup_ai_"));
+        saveState();
+        renderAll();
+        showToast(`↩ 已清除 ${uRemoved} 机 / ${pRemoved} 人 / ${sRemoved} 舰 AI 录入条目，已恢复纯净校准库！`);
+      }
+      return;
+    }
+
     const delUnit = e.target.closest("[data-del-unit]");
     if (delUnit) {
       if (confirm("确定从本地 Box 中删除这台机体？")) {
@@ -7921,6 +8049,15 @@ window.CloudSync = (function () {
         u.lv = Math.max(1, Math.min(100, Number(e.target.value) || 1));
         saveState();
         renderHeader();
+      }
+    }
+    if (e.target.matches("[data-unit-rarity]")) {
+      const u = state.units.find(x => x.id === e.target.dataset.unitRarity);
+      if (u) {
+        u.rarity = e.target.value;
+        saveState();
+        renderHeader();
+        showToast(`${u.name} 稀有度已修改为 ${u.rarity}`);
       }
     }
     if (e.target.matches("[data-unit-wpn]")) {
