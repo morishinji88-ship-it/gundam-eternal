@@ -2467,9 +2467,13 @@ window.SquadSubstitutionEngine = (function () {
     return true;
   }
 
-  // 判断某台机体能否吃到某艘支援舰的攻防血加成
+  // 判断某台机体能否吃到某艘支援舰的攻防血加成（不传 unit 时直接返回该舰当前星级的基础加成%）
   function getShipBonusPct(supporter, unit) {
     if (!supporter) return 0;
+    const stars = Math.max(0, Math.min(3, Number(supporter.stars || 0)));
+    const fallback = supporter.rarity === "UR" ? [25, 30, 33, 36] : [18, 22, 24, 26];
+    const basePct = (Array.isArray(supporter.bonuses) && supporter.bonuses[stars]) ? supporter.bonuses[stars] : fallback[stars];
+    if (!unit) return basePct;
     const target = String(supporter.officialTag || supporter.tag || "").trim();
     if (!target) return 0;
     const tags = unit.tags || [];
@@ -2477,12 +2481,7 @@ window.SquadSubstitutionEngine = (function () {
     const hit = tags.some(t => t === target || t.includes(target) || target.includes(t))
       || sList.some(s => s === target || s.includes(target) || target.includes(s))
       || (SERIES_JP_TO_CODE[target] && unit.series === SERIES_JP_TO_CODE[target]);
-    if (!hit) return 0;
-    const stars = Math.max(0, Math.min(3, Number(supporter.stars || 0)));
-    if (Array.isArray(supporter.bonuses) && supporter.bonuses[stars]) return supporter.bonuses[stars];
-    // 默认 UR 25/30/33/36，SSR 18/22/24/26
-    const fallback = supporter.rarity === "UR" ? [25, 30, 33, 36] : [18, 22, 24, 26];
-    return fallback[stars];
+    return hit ? basePct : 0;
   }
 
   // 分析一台机体的武装功能画像（最大射程、最高威力、主攻属性、减防%、属性易伤%、MAP）
@@ -3138,7 +3137,7 @@ window.SquadSubstitutionEngine = (function () {
   function recommendUnownedForStage(state, stage, dual) {
     if (!_fullCatalog || !state || !stage) return null;
     const ownedLegal = (state.units || []).filter(u => isUnitLegal(u, stage));
-    const hasDefDown = ownedLegal.some(u => analyzeUnitWeapons(u).hasDefDown);
+    const hasDefDown = ownedLegal.some(u => analyzeUnitWeapons(u).defDownPct > 0);
     const hasSupRole = ownedLegal.some(u => u.role === "支援");
     const hasDefRole = ownedLegal.some(u => u.role === "耐久");
     const hasR5 = ownedLegal.some(u => analyzeUnitWeapons(u).maxRange >= 5 || (u.maxRange || 0) >= 5);
