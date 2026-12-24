@@ -2137,90 +2137,280 @@ window.SquadSubstitutionEngine = (function () {
   const SERIES_JP_TO_CODE = {
     "機動戦士ガンダム": "0079",
     "機動戦士ガンダム THE ORIGIN": "0079",
+    "機動戦士ガンダム0080 ポケットの中の戦争": "0080",
+    "機動戦士ガンダム 第08MS小隊": "08MS",
+    "機動戦士ガンダム0083 STARDUST MEMORY": "0083",
     "機動戦士Zガンダム": "Z",
+    "機動戦士Zガンダム A New Translation": "Z",
     "機動戦士ガンダムZZ": "ZZ",
     "機動戦士ガンダム 逆襲のシャア": "CCA",
     "機動戦士ガンダム 逆襲のシャア ベルトーチカ・チルドレン": "CCA-BC",
     "機動戦士ガンダムUC": "UC",
     "機動戦士ガンダムNT": "NT",
+    "機動戦士ガンダム 閃光のハサウェイ": "HATHAWAY",
+    "機動戦士ガンダムF90": "F91",
     "機動戦士ガンダムF91": "F91",
     "機動戦士クロスボーン・ガンダム": "XBON",
     "機動戦士Vガンダム": "V",
     "機動武闘伝Gガンダム": "G",
     "新機動戦記ガンダムW": "W",
+    "新機動戦記ガンダムW Endless Waltz": "W",
     "機動新世紀ガンダムX": "X",
+    "∀ガンダム": "TA",
     "機動戦士ガンダムSEED": "SEED",
+    "機動戦士ガンダムSEED ASTRAY": "SEED",
+    "機動戦士ガンダムSEED X ASTRAY": "SEED",
     "機動戦士ガンダムSEED DESTINY": "SEED_D",
+    "機動戦士ガンダムSEED FREEDOM": "SEED_F",
     "機動戦士ガンダム00": "00",
+    "機動戦士ガンダム00V": "00",
     "機動戦士ガンダムAGE": "AGE",
     "機動戦士ガンダム 鉄血のオルフェンズ": "IBO",
     "機動戦士ガンダム 水星の魔女": "WFM",
     "機動戦士ガンダム サンダーボルト": "TB",
-    "G GENERATION": "GGEN"
+    "機動戦士ガンダムサンダーボルト": "TB",
+    "機動戦士Gundam GQuuuuuuX": "GQX",
+    "G GENERATION": "GGEN",
+    "G GENERATIONシリーズ": "GGEN"
   };
+
+  let _fullCatalog = null;
+  let _catUnitIndex = null;
+  let _catPilotIndex = null;
+  let _catSupIndex = null;
 
   function norm(s) {
     return String(s || "").normalize("NFKC").toLowerCase().replace(/[\s　・\-（）\(\)「」【】\[\]/／]/g, "");
   }
 
+  function normBaseUnitName(s) {
+    return norm(String(s || "").replace(/[（(](?:UR|SSR|SR|R|N|ULT)[^)）]*[)）]/gi, ""));
+  }
+
+  function setFullCatalog(cat) {
+    if (!cat || !Array.isArray(cat.units)) return;
+    _fullCatalog = cat;
+    window.GAME8_FULL_CATALOG = cat;
+    _catUnitIndex = new Map();
+    _catPilotIndex = new Map();
+    _catSupIndex = new Map();
+    for (const u of (cat.units || [])) {
+      const k1 = norm(u.name);
+      const k2 = normBaseUnitName(u.name);
+      if (k1 && !_catUnitIndex.has(k1)) _catUnitIndex.set(k1, u);
+      if (k2 && !_catUnitIndex.has(k2)) _catUnitIndex.set(k2, u);
+    }
+    for (const p of (cat.pilots || [])) {
+      const k1 = norm(p.name);
+      const k2 = normBaseUnitName(p.name);
+      if (k1 && !_catPilotIndex.has(k1)) _catPilotIndex.set(k1, p);
+      if (k2 && !_catPilotIndex.has(k2)) _catPilotIndex.set(k2, p);
+    }
+    for (const s of (cat.supporters || [])) {
+      const k1 = norm(s.name);
+      const k2 = norm(String(s.name || "").split(/[＆&]/)[0]);
+      if (k1 && !_catSupIndex.has(k1)) _catSupIndex.set(k1, s);
+      if (k2 && !_catSupIndex.has(k2)) _catSupIndex.set(k2, s);
+    }
+  }
+
+  function getFullCatalog() { return _fullCatalog; }
+
+  function findCatalogUnit(name, rarity, role) {
+    if (!_fullCatalog || !name) return null;
+    const isEx = /[(（]EX[)）]/i.test(String(name));
+    const k1 = norm(name);
+    const k2 = normBaseUnitName(name);
+    const list = _fullCatalog.units || [];
+    // 1. 精确匹配（区分 EX 与 非EX）
+    const exact = list.find(c => {
+      const cEx = /[(（]EX[)）]/i.test(c.name);
+      if (isEx !== cEx) return false;
+      const ck1 = norm(c.name);
+      const ck2 = normBaseUnitName(c.name);
+      if (ck1 === k1 || ck2 === k2) {
+        if (rarity && c.rarity && c.rarity !== rarity && !(rarity === "ULT" && c.rarity === "UR")) return false;
+        return true;
+      }
+      return false;
+    });
+    if (exact) return exact;
+    // 2. 宽松包含匹配（仍区分 EX）
+    return list.find(c => {
+      const cEx = /[(（]EX[)）]/i.test(c.name);
+      if (isEx !== cEx) return false;
+      const ck2 = normBaseUnitName(c.name);
+      if (ck2.length < 4 || k2.length < 4) return false;
+      if (ck2 === k2 || (ck2.includes(k2) && (!role || !c.role || c.role === role))) return true;
+      return false;
+    }) || null;
+  }
+
+  function findCatalogPilot(name, rarity) {
+    if (!_fullCatalog || !name) return null;
+    const k1 = norm(name);
+    const k2 = normBaseUnitName(name);
+    const list = _fullCatalog.pilots || [];
+    return list.find(c => (norm(c.name) === k1 || normBaseUnitName(c.name) === k2) && (!rarity || !c.rarity || c.rarity === rarity))
+      || _catPilotIndex.get(k1)
+      || _catPilotIndex.get(k2)
+      || null;
+  }
+
+  function findCatalogSupporter(name) {
+    if (!_fullCatalog || !name) return null;
+    const k1 = norm(name);
+    const k2 = norm(String(name).split(/[＆&]/)[0]);
+    return _catSupIndex.get(k1)
+      || _catSupIndex.get(k2)
+      || (_fullCatalog.supporters || []).find(s => norm(s.name).includes(k2) && k2.length >= 3)
+      || null;
+  }
+
   function enrichStateWithOfficialDb(state) {
-    const db = window.OFFICIAL_GAME8_DB;
-    if (!db || !state) return;
+    const db = window.OFFICIAL_GAME8_DB || {};
+    if (!state) return;
+    const detailCache = (state.meta && state.meta.officialDetailsCache) || {};
 
-    // 1) 机体：注入官方缩略图、完整全 Tag、三围、移动力、全武装结构化数据
+    // 1) 机体：优先静态深抓库 -> 兜底全服603机目录 -> 叠加本地/云端缓存的逐页武装深抓数据
     for (const u of (state.units || [])) {
-      const rec = db.units && db.units[u.id];
-      if (!rec) continue;
-      if (rec.icon) u.icon = rec.icon;
-      if (rec.url) u.game8Url = rec.url;
-      if (Array.isArray(rec.tags) && rec.tags.length) {
-        const merged = new Set([...(u.tags || []), ...rec.tags]);
-        // 统一简称与官方全称兼容（例如 宇宙世紀 <-> 宇宙世紀シリーズ）
-        if (merged.has("宇宙世紀シリーズ")) merged.add("宇宙世紀");
-        if (merged.has("オルタナティブシリーズ")) merged.add("オルタナティブ");
-        u.tags = Array.from(merged);
-        u.officialTags = rec.tags;
+      const rec = (db.units && db.units[u.id]) || null;
+      const cat = findCatalogUnit(u.name, u.rarity, u.role);
+      const cached = (u.game8Url && detailCache[u.game8Url]) || (cat && cat.url && detailCache[cat.url]) || null;
+
+      if (rec) {
+        if (rec.icon) u.icon = rec.icon;
+        if (rec.url) u.game8Url = rec.url;
+        if (Array.isArray(rec.tags) && rec.tags.length) {
+          const merged = new Set([...(u.tags || []), ...rec.tags]);
+          if (merged.has("宇宙世紀シリーズ")) merged.add("宇宙世紀");
+          if (merged.has("オルタナティブシリーズ")) merged.add("オルタナティブ");
+          u.tags = Array.from(merged);
+          u.officialTags = rec.tags;
+        }
+        if (Array.isArray(rec.seriesList) && rec.seriesList.length) u.seriesList = rec.seriesList;
+        if (rec.hp) u.hp = rec.hp;
+        if (rec.atk) u.atk = rec.atk;
+        if (rec.def) u.def = rec.def;
+        if (rec.mov) u.mov = rec.mov;
+        if (rec.mob) u.mob = rec.mob;
+        if (rec.terrain) u.terrainSuit = rec.terrain;
+        if (Array.isArray(rec.weapons) && rec.weapons.length) u.weapons = rec.weapons;
       }
-      if (Array.isArray(rec.seriesList) && rec.seriesList.length) u.seriesList = rec.seriesList;
-      if (rec.hp) u.hp = rec.hp;
-      if (rec.atk) u.atk = rec.atk;
-      if (rec.def) u.def = rec.def;
-      if (rec.mov) u.mov = rec.mov;
-      if (rec.mob) u.mob = rec.mob;
-      if (rec.terrain) u.terrainSuit = rec.terrain;
-      if (Array.isArray(rec.weapons) && rec.weapons.length) u.weapons = rec.weapons;
+
+      // 全服 603 机目录兜底：任何新抽/新开发入库的机体，秒级拿全标签、作品、满级三围、射程、获取来源与头像！
+      if (cat) {
+        if (!u.icon && cat.icon) u.icon = cat.icon;
+        if (!u.game8Url && cat.url) u.game8Url = cat.url;
+        if (!u.obtain && cat.obtain) u.obtain = cat.obtain;
+        if (!u.tier && cat.tier) u.tier = cat.tier;
+        if (Array.isArray(cat.tags) && cat.tags.length) {
+          const merged = new Set([...(u.tags || []), ...cat.tags]);
+          if (merged.has("宇宙世紀シリーズ")) merged.add("宇宙世紀");
+          if (merged.has("オルタナティブシリーズ")) merged.add("オルタナティブ");
+          u.tags = Array.from(merged);
+          if (!u.officialTags || u.officialTags.length < cat.tags.length) u.officialTags = cat.tags;
+        }
+        if (Array.isArray(cat.series) && cat.series.length && (!u.seriesList || !u.seriesList.length)) {
+          u.seriesList = cat.series;
+          if (!u.series || u.series === "OTHER") {
+            const mapped = SERIES_JP_TO_CODE[cat.series[0]];
+            if (mapped) u.series = mapped;
+          }
+        }
+        if (cat.stats) {
+          if (!u.hp && cat.stats.hp) u.hp = cat.stats.hp;
+          if (!u.atk && cat.stats.atk) u.atk = cat.stats.atk;
+          if (!u.def && cat.stats.def) u.def = cat.stats.def;
+          if (!u.mob && cat.stats.mob) u.mob = cat.stats.mob;
+          if (!u.mov && cat.stats.mov) u.mov = cat.stats.mov;
+          if (!u.maxRange && cat.stats.maxRange) u.maxRange = cat.stats.maxRange;
+        }
+        if (cat.notes && cat.notes.length) u.catalogNotes = cat.notes;
+        if (cat.hints && cat.hints.length) u.catalogHints = cat.hints;
+      }
+
+      // 叠加 0 元直连 Game8 详情页缓存（新入库机体自动抓取的精准武装威力与デバフ！）
+      if (cached) {
+        if (cached.icon && !u.icon) u.icon = cached.icon;
+        if (Array.isArray(cached.tags) && cached.tags.length) {
+          const merged = new Set([...(u.tags || []), ...cached.tags]);
+          if (merged.has("宇宙世紀シリーズ")) merged.add("宇宙世紀");
+          if (merged.has("オルタナティブシリーズ")) merged.add("オルタナティブ");
+          u.tags = Array.from(merged);
+          u.officialTags = cached.tags;
+        }
+        if (Array.isArray(cached.weapons) && cached.weapons.length) u.weapons = cached.weapons;
+        if (cached.hp && !u.hp) u.hp = cached.hp;
+        if (cached.atk && !u.atk) u.atk = cached.atk;
+        if (cached.def && !u.def) u.def = cached.def;
+      }
+
+      u._needsDetailEnrich = Boolean(u.game8Url && (!u.weapons || !u.weapons.length));
     }
 
-    // 2) 机师：注入官方头像、完整全 Tag（含 ベテラン 等）、真实五维、结构化スキル、CS/支援次数
+    // 2) 机师：静态深抓库 -> 全服 593 机师目录 -> 详情缓存
     for (const p of (state.pilots || [])) {
-      const rec = db.pilots && db.pilots[p.id];
-      if (!rec) continue;
-      if (rec.icon) p.icon = rec.icon;
-      if (rec.url) p.game8Url = rec.url;
-      if (Array.isArray(rec.tags) && rec.tags.length) p.tags = rec.tags;
-      if (rec.shoot) p.shoot = rec.shoot;
-      if (rec.melee) p.melee = rec.melee;
-      if (rec.awake) p.awake = rec.awake;
-      if (rec.guard) p.guard = rec.guard;
-      if (rec.react) p.react = rec.react;
-      if (Array.isArray(rec.skills) && rec.skills.length) p.skillList = rec.skills;
-      p.csBonus = rec.csBonus || p.csBonus || 0;
-      p.supAtk = rec.supAtk || p.supAtk || (p.role === "支援" ? 1 : 0);
-      p.supDef = rec.supDef || p.supDef || (p.role === "耐久" ? 1 : 0);
+      const rec = (db.pilots && db.pilots[p.id]) || null;
+      const cat = findCatalogPilot(p.name, p.rarity);
+      const cached = (p.game8Url && detailCache[p.game8Url]) || (cat && cat.url && detailCache[cat.url]) || null;
+
+      if (rec) {
+        if (rec.icon) p.icon = rec.icon;
+        if (rec.url) p.game8Url = rec.url;
+        if (Array.isArray(rec.tags) && rec.tags.length) p.tags = rec.tags;
+        if (rec.shoot) p.shoot = rec.shoot;
+        if (rec.melee) p.melee = rec.melee;
+        if (rec.awake) p.awake = rec.awake;
+        if (rec.guard) p.guard = rec.guard;
+        if (rec.react) p.react = rec.react;
+        if (Array.isArray(rec.skills) && rec.skills.length) p.skillList = rec.skills;
+        p.csBonus = rec.csBonus || p.csBonus || 0;
+        p.supAtk = rec.supAtk || p.supAtk || (p.role === "支援" ? 1 : 0);
+        p.supDef = rec.supDef || p.supDef || (p.role === "耐久" ? 1 : 0);
+      }
+
+      if (cat) {
+        if (!p.icon && cat.icon) p.icon = cat.icon;
+        if (!p.game8Url && cat.url) p.game8Url = cat.url;
+        if (cat.spec && /CS2回/i.test(cat.spec) && !p.csBonus) p.csBonus = 1;
+        if (cat.notes && cat.notes.length) {
+          p.catalogNotes = cat.notes;
+          const ns = cat.notes.join(" ");
+          if (/2回支援攻撃/.test(ns) && (!p.supAtk || p.supAtk < 2)) p.supAtk = 2;
+          if (/2回支援防御/.test(ns) && (!p.supDef || p.supDef < 2)) p.supDef = 2;
+        }
+      }
+
+      if (cached) {
+        if (Array.isArray(cached.tags) && cached.tags.length) p.tags = cached.tags;
+        if (Array.isArray(cached.skills) && cached.skills.length) p.skillList = cached.skills;
+        if (cached.shoot) p.shoot = cached.shoot;
+        if (cached.melee) p.melee = cached.melee;
+        if (cached.awake) p.awake = cached.awake;
+        if (cached.csBonus) p.csBonus = cached.csBonus;
+        if (cached.supAtk) p.supAtk = cached.supAtk;
+        if (cached.supDef) p.supDef = cached.supDef;
+      }
+      p._needsDetailEnrich = Boolean(p.game8Url && (!p.tags || !p.tags.length || !p.skillList || !p.skillList.length));
     }
 
-    // 3) 支援舰：注入官方头像、精确官方対象タグ（彻底纠正此前手写错的舰长标签！）、真实0~3★倍率
+    // 3) 支援舰：静态深抓库 -> 全服 90 支援舰目录（含精准対象タグ）
     for (const s of (state.supporters || [])) {
-      const rec = db.supporters && db.supporters[s.id];
-      if (!rec) continue;
-      if (rec.icon) s.icon = rec.icon;
-      if (rec.url) s.game8Url = rec.url;
-      if (rec.targetTag) {
-        s.officialTag = rec.targetTag;
-        s.tag = rec.targetTag;
+      const rec = (db.supporters && db.supporters[s.id]) || null;
+      const cat = findCatalogSupporter(s.name);
+      if (rec) {
+        if (rec.icon) s.icon = rec.icon;
+        if (rec.url) s.game8Url = rec.url;
+        if (rec.targetTag) { s.officialTag = rec.targetTag; s.tag = rec.targetTag; }
+        if (rec.supportSkill) s.supportSkill = rec.supportSkill;
+        if (Array.isArray(rec.bonuses) && rec.bonuses.length) s.bonuses = rec.bonuses;
+      } else if (cat) {
+        if (!s.icon && cat.icon) s.icon = cat.icon;
+        if (!s.game8Url && cat.url) s.game8Url = cat.url;
+        if (cat.targetTag) { s.officialTag = cat.targetTag; s.tag = cat.targetTag; }
+        if (cat.notes && cat.notes.length && !s.supportSkill) s.supportSkill = cat.notes.join(" / ");
       }
-      if (rec.supportSkill) s.supportSkill = rec.supportSkill;
-      if (Array.isArray(rec.bonuses) && rec.bonuses.length) s.bonuses = rec.bonuses;
     }
 
     // 4) 永恒之路关卡：注入官方缩略图与 Game8 攻略页链接
@@ -2890,7 +3080,233 @@ window.SquadSubstitutionEngine = (function () {
     return lines.join("\n");
   }
 
+  // ==================== 🛠️ 未拥有免费开发/活动补位推荐 + 🆕 新实装破局雷达 ====================
+  const TIER_SCORE = { SS: 45, S: 36, A: 26, B: 18, C: 10, D: 4 };
+
+  function isCatalogUnitLegalForStage(cu, stage) {
+    if (!stage || stage.restrictionType === "none" || !stage.restrictionValue) return true;
+    const rv = stage.restrictionValue;
+    if (stage.restrictionType === "series") {
+      return (cu.series || []).some(sJp => SERIES_JP_TO_CODE[sJp] === rv || sJp.includes(rv));
+    }
+    if (stage.restrictionType === "tag") {
+      return (cu.tags || []).some(t => t === rv || t.includes(rv) || rv.includes(t));
+    }
+    return true;
+  }
+
+  function isFreeObtain(obtainStr, poolStr) {
+    const s = `${obtainStr || ""} ${poolStr || ""}`;
+    return /開発|配布|ストーリー|ショップ|強敵襲来|イベント|ミッション/.test(s) && !/ガチャ/.test(s);
+  }
+
+  function obtainEaseScore(obtainStr, poolStr) {
+    const s = `${obtainStr || ""} ${poolStr || ""}`;
+    if (/開発/.test(s)) return 42;
+    if (/配布|ストーリー|ショップ|ミッション/.test(s)) return 36;
+    if (/強敵襲来/.test(s)) return 26;
+    if (/イベント/.test(s)) return 20;
+    return 0;
+  }
+
+  function isOwnedUnit(state, cu) {
+    const cUrl = cu.url || "";
+    const cNorm = norm(cu.name);
+    const cBase = normBaseUnitName(cu.name);
+    const cEx = /[(（]EX[)）]/i.test(cu.name);
+    return (state.units || []).some(u => {
+      if (cUrl && u.game8Url && u.game8Url === cUrl) return true;
+      const uEx = /[(（]EX[)）]/i.test(u.name);
+      if (cEx !== uEx) return false;
+      const un = norm(u.name);
+      const ub = normBaseUnitName(u.name);
+      return un === cNorm || (ub.length >= 4 && ub === cBase);
+    });
+  }
+
+  function isOwnedSupporter(state, cs) {
+    const cUrl = cs.url || "";
+    const cBase = norm(String(cs.name || "").split(/[＆&]/)[0]);
+    return (state.supporters || []).some(s => {
+      if (cUrl && s.game8Url && s.game8Url === cUrl) return true;
+      const sBase = norm(String(s.name || "").split(/[＆&]/)[0]);
+      return cBase.length >= 3 && (sBase === cBase || sBase.includes(cBase) || cBase.includes(sBase));
+    });
+  }
+
+  // 针对指定关卡，从全服 603 机 + 90 舰中找出「未拥有但最值得刷取的开发/活动补位」与「高配抽卡关注」
+  function recommendUnownedForStage(state, stage, dual) {
+    if (!_fullCatalog || !state || !stage) return null;
+    const ownedLegal = (state.units || []).filter(u => isUnitLegal(u, stage));
+    const hasDefDown = ownedLegal.some(u => analyzeUnitWeapons(u).hasDefDown);
+    const hasSupRole = ownedLegal.some(u => u.role === "支援");
+    const hasDefRole = ownedLegal.some(u => u.role === "耐久");
+    const hasR5 = ownedLegal.some(u => analyzeUnitWeapons(u).maxRange >= 5 || (u.maxRange || 0) >= 5);
+
+    const ownedShips = (state.supporters || []).map(s => ({
+      sup: s,
+      tag: s.officialTag || s.tag || "",
+      pct: getShipBonusPct(s)
+    })).filter(x => x.tag && x.pct > 0);
+
+    const gaps = [];
+    if (ownedLegal.length < 5) gaps.push(`合法出场机仅 ${ownedLegal.length} 台（严重缺编）`);
+    else if (ownedLegal.length < 10) gaps.push(`合法机 ${ownedLegal.length}/10 台（未满双队）`);
+    if (!hasSupRole || !hasDefDown) gaps.push("缺支援破防/易伤位");
+    if (!hasDefRole) gaps.push("缺耐久援防盾");
+    if (!hasR5) gaps.push("缺射程5远程手");
+
+    const legalUnowned = (_fullCatalog.units || [])
+      .filter(cu => cu.rarity !== "N" && cu.rarity !== "R" && isCatalogUnitLegalForStage(cu, stage) && !isOwnedUnit(state, cu));
+
+    const scored = legalUnowned.map(cu => {
+      const free = isFreeObtain(cu.obtain, cu.pool);
+      const ease = obtainEaseScore(cu.obtain, cu.pool);
+      const tierSc = TIER_SCORE[cu.tier] || 8;
+      const hints = cu.hints || [];
+      const st = cu.stats || {};
+      const bestShip = ownedShips
+        .filter(sh => (cu.tags || []).some(t => t === sh.tag || t.includes(sh.tag) || sh.tag.includes(t))
+          || (cu.series || []).some(sr => sr === sh.tag || sr.includes(sh.tag)))
+        .sort((a, b) => b.pct - a.pct)[0] || null;
+
+      let sc = tierSc + (cu.rarity === "UR" ? 18 : cu.rarity === "SSR" ? 10 : 0) + ease;
+      const reasons = [];
+      if (/開発/.test(cu.obtain || "")) {
+        reasons.push((cu.tags || []).includes("アルティメット") ? "🔧 ULTIMATE开发" : "🔧 路线开发可刷");
+      } else if (/配布|ストーリー/.test(cu.obtain || "")) {
+        reasons.push("🎁 免费配布/剧情");
+      } else if (/強敵襲来/.test(cu.obtain || "")) {
+        reasons.push("⚔️ 强敌袭来复刻");
+      } else if (/イベント/.test(cu.obtain || "")) {
+        reasons.push(`🎪 ${cu.obtain}`);
+      } else {
+        reasons.push(`💎 ${cu.obtain || cu.pool || "卡池"}`);
+      }
+
+      if (ownedLegal.length < 10) {
+        sc += 18;
+      }
+      if ((!hasDefDown || !hasSupRole) && (cu.role === "支援" || hints.includes("DEF_DOWN") || hints.includes("DMG_TAKEN_UP"))) {
+        sc += 28;
+        reasons.push("补齐缺失支援/破防");
+      }
+      if (!hasDefRole && (cu.role === "耐久" || hints.includes("SHIELD"))) {
+        sc += 24;
+        reasons.push("补齐缺失援防盾");
+      }
+      if (!hasR5 && (st.maxRange || 0) >= 5) {
+        sc += 22;
+        reasons.push("补齐射程5白嫖");
+      }
+      if (bestShip) {
+        sc += Math.round(bestShip.pct * 0.6);
+        reasons.push(`吃你现有「${bestShip.sup.name.split("＆")[0]}(${bestShip.tag}+${bestShip.pct}%)」`);
+      }
+      if (st.atk >= 10000) sc += 8;
+      if (hints.includes("MAP")) { sc += 10; reasons.push("带MAP兵器"); }
+      if (cu.obtainable) sc += 10;
+
+      return { cu, free, sc, bestShip, reasons };
+    }).sort((a, b) => b.sc - a.sc);
+
+    const farmableUnits = scored.filter(x => x.free).slice(0, 6);
+    const gachaWatchUnits = scored.filter(x => !x.free && (x.cu.rarity === "UR" || x.cu.tier === "SS" || x.cu.tier === "S")).slice(0, 3);
+
+    // 同步检查是否有「可免费换取/适配本关标签或系列」的未拥有支援舰
+    const rv = stage.restrictionValue || "";
+    const recSupporters = (_fullCatalog.supporters || [])
+      .filter(cs => cs.targetTag && !isOwnedSupporter(state, cs))
+      .filter(cs => {
+        if (!rv) return false;
+        if (stage.restrictionType === "tag") return cs.targetTag.includes(rv) || rv.includes(cs.targetTag);
+        if (stage.restrictionType === "series") {
+          const code = SERIES_JP_TO_CODE[cs.targetTag];
+          return code === rv || cs.targetTag.includes(rv);
+        }
+        return false;
+      })
+      .sort((a, b) => (isFreeObtain(b.obtain, "") ? 1 : 0) - (isFreeObtain(a.obtain, "") ? 1 : 0) || (TIER_SCORE[b.tier] || 0) - (TIER_SCORE[a.tier] || 0))
+      .slice(0, 2);
+
+    return {
+      isUrgent: ownedLegal.length < 6 || gaps.length >= 2,
+      ownedLegalCount: ownedLegal.length,
+      gaps,
+      farmableUnits,
+      gachaWatchUnits,
+      recSupporters
+    };
+  }
+
+  // 🆕 新实装破局雷达：用全服最新实装的机体（GitHub Actions 每日同步自动打标 firstSeen，或最新 25 条高 ID）对比用户所有未通关的永恒之路！
+  function detectNewReleaseUnlocks(state) {
+    if (!_fullCatalog || !state) return { generatedAt: "", counts: null, hits: [] };
+    const meta = _fullCatalog.meta || {};
+    const recentSet = new Set(meta.recentUnitIds || []);
+    const nowMs = Date.now();
+    const THIRTY_DAYS = 30 * 24 * 3600 * 1000;
+
+    const todoStages = (state.stages || []).filter(s => s.status === "todo" && s.restrictionType !== "none" && s.restrictionValue);
+    const stageLegalCounts = new Map();
+    for (const st of todoStages) {
+      stageLegalCounts.set(st.id, (state.units || []).filter(u => isUnitLegal(u, st)).length);
+    }
+
+    const newestUnits = (_fullCatalog.units || []).filter(cu => {
+      if (cu.rarity === "N" || cu.rarity === "R") return false;
+      if (isOwnedUnit(state, cu)) return false;
+      if (cu.firstSeen) {
+        const t = Date.parse(cu.firstSeen);
+        if (!isNaN(t) && (nowMs - t) <= THIRTY_DAYS) return true;
+      }
+      return recentSet.has(cu.id);
+    });
+
+    const hits = [];
+    for (const cu of newestUnits) {
+      const matchedStages = todoStages
+        .filter(st => isCatalogUnitLegalForStage(cu, st))
+        .map(st => ({
+          id: st.id,
+          code: st.code,
+          name: st.name,
+          diff: st.diff,
+          ownedCount: stageLegalCounts.get(st.id) || 0
+        }))
+        .sort((a, b) => a.ownedCount - b.ownedCount);
+
+      if (!matchedStages.length) continue;
+      const free = isFreeObtain(cu.obtain, cu.pool);
+      const minOwned = matchedStages[0].ownedCount;
+      const priority = (minOwned < 5 ? 60 : minOwned < 10 ? 30 : 10)
+        + (free ? 35 : 10)
+        + (cu.rarity === "UR" ? 20 : 10)
+        + (TIER_SCORE[cu.tier] || 8);
+
+      hits.push({
+        unit: cu,
+        free,
+        priority,
+        solvesStuck: minOwned < 6,
+        matchedStages: matchedStages.slice(0, 3)
+      });
+    }
+
+    hits.sort((a, b) => b.priority - a.priority || b.unit.id - a.unit.id);
+    return {
+      generatedAt: meta.generatedAt || "",
+      counts: meta.counts || null,
+      hits: hits.slice(0, 8)
+    };
+  }
+
   return {
+    setFullCatalog,
+    getFullCatalog,
+    findCatalogUnit,
+    findCatalogPilot,
+    findCatalogSupporter,
     enrichStateWithOfficialDb,
     isUnitLegal,
     isPilotLegal,
@@ -2901,11 +3317,12 @@ window.SquadSubstitutionEngine = (function () {
     solveSquadPlans,
     solveDualSquad,
     compareHomeworkAgainstBox,
+    recommendUnownedForStage,
+    detectNewReleaseUnlocks,
     buildAiPromptFromPlan,
     buildDualAiPrompt
   };
 })();
-
 
 window.INITIAL_GAME_DATA = {
   meta: {
@@ -7162,6 +7579,113 @@ window.PlannerUpdater = (function () {
     };
   }
 
+  // ==================== ⚡ 0 元直连 Game8 详情页解析器（新机入库自动补全武装威力/デバフ/机师技能，完全不耗 Gemini API） ====================
+  function parseGame8DetailMarkdown(md, kind) {
+    const text = String(md || "").normalize("NFKC");
+    const out = {};
+    if (kind === "unit") {
+      const weapons = [];
+      const lines = text.split(/\r?\n/);
+      let cur = null;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        const hMatch = line.match(/^#{2,4}\s+(.{2,45})$/);
+        if (hMatch && !/評価|最強|アビリティ|ステータス|タグ|入手|おすすめ|パイロット|関連|コメント|基本情報|機構|武装一覧|地形/.test(hMatch[1])) {
+          const lookahead = lines.slice(i + 1, i + 12).join(" ");
+          if (/POWER|威力|射程|消費EN/.test(lookahead)) {
+            if (cur && cur.power) weapons.push(cur);
+            const nameClean = hMatch[1].replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+            cur = {
+              name: nameClean,
+              attr: /特殊/.test(lookahead) ? "特殊" : (/物理/.test(lookahead) ? "物理" : "ビーム"),
+              range: "",
+              maxRange: 0,
+              power: 0,
+              en: 0,
+              isMap: /MAP|マップ/.test(nameClean + " " + lookahead),
+              debuffs: [],
+              eff: ""
+            };
+          }
+          continue;
+        }
+        if (cur) {
+          const pM = line.match(/(?:最大)?(?:POWER|威力)[^\d]{0,12}(\d{4,5})/i) || line.match(/\|\s*(\d{4,5})\s*\|/);
+          if (pM && !cur.power) cur.power = Number(pM[1]);
+          const rM = line.match(/射程[^\d]{0,8}(\d+)\s*[~〜\-]\s*(\d+)/) || line.match(/\|\s*(\d+)\s*[~〜\-]\s*(\d+)\s*\|/);
+          if (rM && !cur.maxRange) {
+            cur.range = `${rM[1]}~${rM[2]}`;
+            cur.maxRange = Number(rM[2]);
+          }
+          const eM = line.match(/(?:消費)?EN[^\d]{0,8}(\d{1,3})/i);
+          if (eM && !cur.en) cur.en = Number(eM[1]);
+          if (/防御力減少|被ダメージ上昇|攻撃力減少|機動力減少|命中率減少|クリティカル/.test(line)) {
+            const cleanEff = line.replace(/\|/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+            if (!cur.eff) cur.eff = cleanEff;
+            const dMatches = line.match(/(?:防御力減少|ビーム武装被ダメージ上昇|物理武装被ダメージ上昇|特殊武装被ダメージ上昇|攻撃力減少|機動力減少)[^\s|。、]{0,10}/g);
+            if (dMatches) {
+              for (const dm of dMatches) if (!cur.debuffs.includes(dm)) cur.debuffs.push(dm);
+            }
+          }
+        }
+      }
+      if (cur && cur.power) weapons.push(cur);
+      if (weapons.length) out.weapons = weapons;
+    } else if (kind === "pilot") {
+      const skills = [];
+      const skillNames = ["スウェー", "レンジブースト", "アタックバースト", "ロックオン", "フォースガード", "ハイスピード", "ENチャージ", "HPリペア", "クリティカルブースト", "ダメージコントロール", "テンションアップ", "MPアップ"];
+      for (const sk of skillNames) {
+        if (text.includes(sk)) skills.push(sk);
+      }
+      if (skills.length) out.skills = skills;
+      const tagMatches = [];
+      const knownTags = ["ベテラン", "ニュータイプ", "コーディネイター", "イノベイター", "Xラウンダー", "阿頼耶識", "地球連邦軍", "ジオン公国軍", "エゥーゴ", "ネオ・ジオン", "ザフト", "オーブ", "ソレスタルビーイング", "鉄華団"];
+      for (const tg of knownTags) {
+        if (text.includes(tg)) tagMatches.push(tg);
+      }
+      if (tagMatches.length) out.tags = tagMatches;
+      if (/チャンスステップ\s*\+1|CS\s*2回|最大2回/.test(text)) out.csBonus = 1;
+      if (/支援攻撃.*2回|2回支援攻撃/.test(text)) out.supAtk = 2;
+      if (/支援防御.*2回|2回支援防御/.test(text)) out.supDef = 2;
+    }
+    return out;
+  }
+
+  // 自动 0 元直连 Game8 补全已入库但缺少详细武装/技能的条目，永久写入 state.meta.officialDetailsCache（自动随云端同步）
+  async function enrichMissingOwnedDetails(state, onProgress, maxItems = 6) {
+    if (!state) return { enriched: 0, remaining: 0 };
+    if (window.SquadSubstitutionEngine) window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
+    state.meta = state.meta || {};
+    state.meta.officialDetailsCache = state.meta.officialDetailsCache || {};
+    const cache = state.meta.officialDetailsCache;
+
+    const unitTargets = (state.units || []).filter(u => u._needsDetailEnrich && u.game8Url && !cache[u.game8Url]);
+    const pilotTargets = (state.pilots || []).filter(p => p._needsDetailEnrich && p.game8Url && !cache[p.game8Url]);
+    const queue = [
+      ...unitTargets.map(u => ({ kind: "unit", item: u })),
+      ...pilotTargets.map(p => ({ kind: "pilot", item: p }))
+    ];
+    const batch = queue.slice(0, maxItems);
+    let enriched = 0;
+    for (let i = 0; i < batch.length; i++) {
+      const { kind, item } = batch[i];
+      if (onProgress) onProgress(`0元直连 Game8 补全 (${i + 1}/${batch.length})：${item.name}`);
+      try {
+        const md = await fetchWikiMarkdown(item.game8Url, false);
+        const parsed = parseGame8DetailMarkdown(md, kind);
+        cache[item.game8Url] = Object.assign({ fetchedAt: new Date().toISOString().slice(0, 10) }, parsed);
+        enriched++;
+      } catch (e) {
+        console.warn("Detail enrich failed for", item.name, e && e.message ? e.message : e);
+      }
+    }
+    if (enriched > 0 && window.SquadSubstitutionEngine) {
+      window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
+    }
+    return { enriched, remaining: Math.max(0, queue.length - batch.length) };
+  }
+
   return {
     VALID_MODELS,
     DEFAULT_OCR_MODEL,
@@ -7189,7 +7713,8 @@ window.PlannerUpdater = (function () {
     applyDiffItems,
     generateLiveStageGuide,
     fetchLiveActiveEvents,
-    importHomeworkFromSource
+    importHomeworkFromSource,
+    enrichMissingOwnedDetails
   };
 })();
 
@@ -8136,7 +8661,48 @@ window.CloudSync = (function () {
         </div>
       </section>
     `;
-    container.innerHTML = modeHubHtml + container.innerHTML;
+    // 🆕 全服图鉴与新实装破局雷达
+    const radar = window.SquadSubstitutionEngine && window.SquadSubstitutionEngine.detectNewReleaseUnlocks
+      ? window.SquadSubstitutionEngine.detectNewReleaseUnlocks(state)
+      : { generatedAt: "", counts: null, hits: [] };
+    const missingDetailCnt = (state.units || []).filter(u => u._needsDetailEnrich).length
+      + (state.pilots || []).filter(p => p._needsDetailEnrich).length;
+    const radarDate = radar.generatedAt ? radar.generatedAt.slice(0, 10) : "加载中";
+    const radarCountsTxt = radar.counts ? `全服 ${radar.counts.units} 机 / ${radar.counts.pilots} 机师 / ${radar.counts.supporters} 舰` : "全服图鉴加载中…";
+    const radarHtml = `
+      <div class="panel" style="margin-bottom:14px; border-color:rgba(56,189,248,0.35);">
+        <div class="panel-head">
+          <div>
+            <h2>🆕 新实装破局雷达 <span class="muted small">(${radarCountsTxt} · 自动同步 ${radarDate})</span></h2>
+          </div>
+          ${missingDetailCnt > 0 ? `<button type="button" class="btn btn-xs btn-accent" data-enrich-missing="1">⚡ 0元补全 ${missingDetailCnt} 项新机武装</button>` : `<span class="pill pill-done">图鉴已全量同步</span>`}
+        </div>
+        ${radar.hits.length ? `
+          <div class="squad-cards-grid">
+            ${radar.hits.slice(0, 6).map(h => `
+              <div class="slot-card ${h.free ? "status-copy" : "status-replace"}">
+                <div class="slot-card-top">
+                  <span class="slot-status-pill ${h.free ? "copy" : "replace"}">${h.free ? "🔧 免费开发/活动" : "💎 新卡池"}</span>
+                  <span class="muted small">${h.unit.rarity} · ${h.unit.role}${h.unit.tier ? " · " + h.unit.tier + "级" : ""}</span>
+                </div>
+                <div class="slot-card-unit">
+                  ${h.unit.icon ? `<img class="g8-thumb" src="${h.unit.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-weight:700; font-size:13px;">${h.unit.name}</div>
+                    <div class="muted small">获取：${h.unit.obtain || h.unit.pool || "-"}</div>
+                  </div>
+                </div>
+                <div class="btn-group" style="flex-wrap:wrap; margin-top:4px;">
+                  ${h.matchedStages.map(ms => `<button type="button" class="btn btn-xs ${ms.ownedCount < 6 ? "btn-primary" : "btn-ghost"}" data-jump-stage="${ms.id}">${ms.ownedCount < 6 ? "🔓 破卡关：" : "适配："}${ms.code} →</button>`).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        ` : `<div class="muted small">当前最新实装机体与你剩余未通永恒之路的匹配会在全服图鉴同步后自动提示；每当游戏出新开发/新活动机可解你的卡关时，这里会自动亮起提醒。</div>`}
+      </div>
+    `;
+
+    container.innerHTML = modeHubHtml + radarHtml + container.innerHTML;
   }
 
   function renderLiveEventsSummaryHtml(nextFierce) {
@@ -8454,6 +9020,50 @@ window.CloudSync = (function () {
       </div>
     ` : "";
 
+    // 🛠️ 未拥有免费开发 / 活动 / 支援舰补位推荐（解决“我没有的机体怎么提醒我去刷”！）
+    const unownedRec = window.SquadSubstitutionEngine && window.SquadSubstitutionEngine.recommendUnownedForStage
+      ? window.SquadSubstitutionEngine.recommendUnownedForStage(state, st, dual)
+      : null;
+    const unownedRecHtml = unownedRec && (unownedRec.farmableUnits.length || unownedRec.gachaWatchUnits.length || unownedRec.recSupporters.length) ? `
+      <details class="hw-import-box" style="margin-top:10px; border-color:${unownedRec.isUrgent ? "rgba(251,191,36,0.55)" : "rgba(56,189,248,0.28)"};" ${unownedRec.isUrgent ? "open" : ""}>
+        <summary>🛠️ ${unownedRec.isUrgent ? "缺人/缺职能补位建议：" : "查漏补缺："}本关你尚未拥有的免费开发/活动机（${unownedRec.farmableUnits.length} 台可刷）</summary>
+        <div style="margin-top:9px; display:flex; flex-direction:column; gap:8px;">
+          ${unownedRec.gaps.length ? `<div class="muted small" style="color:#fcd34d;">📌 当前阵容缺口：${unownedRec.gaps.join(" · ")}</div>` : ""}
+          ${unownedRec.farmableUnits.length ? `
+            <div class="squad-cards-grid">
+              ${unownedRec.farmableUnits.map(item => `
+                <div class="slot-card status-copy">
+                  <div class="slot-card-top">
+                    <span class="slot-status-pill copy">${item.reasons[0] || "🔧 可免费刷取"}</span>
+                    <span class="muted small">${item.cu.rarity} ${roleBadge(item.cu.role)}${item.cu.tier ? ` · Game8 ${item.cu.tier}级` : ""}</span>
+                  </div>
+                  <div class="slot-card-unit">
+                    ${item.cu.icon ? `<img class="g8-thumb" src="${item.cu.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                    <div style="min-width:0; flex:1;">
+                      <div style="font-weight:700; font-size:13px;">${item.cu.name}</div>
+                      <div class="muted small">来源：${item.cu.obtain || "-"}${item.cu.stats && item.cu.stats.atk ? ` · ATK ${item.cu.stats.atk}` : ""}${item.cu.stats && item.cu.stats.maxRange ? ` · 射程${item.cu.stats.maxRange}` : ""}</div>
+                    </div>
+                  </div>
+                  <div class="muted small">${item.reasons.slice(1).join(" · ") || (item.cu.notes && item.cu.notes[0]) || "符合本关出击限制，可开发/刷取直接补位"}</div>
+                  ${item.cu.url ? `<a href="${item.cu.url}" target="_blank" rel="noopener" class="muted small" style="color:#60a5fa; text-decoration:underline;">查看 Game8 开发路线与武装详情 ↗</a>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div class="muted small">本关暂无未拥有的免费开发/活动补位机。</div>`}
+          ${unownedRec.recSupporters.length ? `
+            <div class="muted small" style="padding:7px 9px; border-radius:8px; background:rgba(15,23,42,0.55); border:1px solid var(--border);">
+              🚢 <strong>未拥有本关对口支援舰：</strong>${unownedRec.recSupporters.map(s => `<a href="${s.url}" target="_blank" rel="noopener" style="color:#7dd3fc;">${s.name}</a>（${s.rarity}·${s.targetTag}·${s.obtain || "商店/卡池"}）`).join(" / ")}
+            </div>
+          ` : ""}
+          ${unownedRec.gachaWatchUnits.length ? `
+            <div class="muted small" style="padding:7px 9px; border-radius:8px; background:rgba(15,23,42,0.45); border:1px solid var(--border);">
+              💎 <strong>高配抽卡/复刻关注（无开发替代时留意）：</strong>${unownedRec.gachaWatchUnits.map(x => `<a href="${x.cu.url}" target="_blank" rel="noopener" style="color:#c4b5fd;">${x.cu.name}</a>(${x.cu.rarity}/${x.cu.role}${x.cu.tier ? "/" + x.cu.tier : ""})`).join(" · ")}
+            </div>
+          ` : ""}
+        </div>
+      </details>
+    ` : "";
+
     const step1Html = `
       ${hwImporterHtml}
       ${hwCompare
@@ -8469,6 +9079,7 @@ window.CloudSync = (function () {
             </div>
           ` : devFallbackCards)
       }
+      ${unownedRecHtml}
       ${weaponCheckHtml}
       <div class="action-footer" style="margin-top:12px; justify-content:space-between; flex-wrap:wrap; gap:8px;">
         <button type="button" class="btn btn-sm btn-accent" data-lock-sub-plan="${st.id}">🚀 按这套 10 机生成 / 重写逐手跟打卡</button>
@@ -9640,6 +10251,28 @@ window.CloudSync = (function () {
       return;
     }
 
+    const enrichBtn = e.target.closest("[data-enrich-missing]");
+    if (enrichBtn && window.PlannerUpdater && window.PlannerUpdater.enrichMissingOwnedDetails) {
+      enrichBtn.disabled = true;
+      (async () => {
+        try {
+          const r = await window.PlannerUpdater.enrichMissingOwnedDetails(state, (msg) => showToast(msg), 8);
+          if (r.enriched > 0) {
+            saveState();
+            renderAll();
+            showToast(`✅ 已 0 元自动补全 ${r.enriched} 项新入库官方武装与技能详情${r.remaining > 0 ? `（剩余 ${r.remaining} 项可再点一次）` : "！"}`);
+          } else {
+            showToast("所有已入库条目均已拥有完整官方图鉴数据！");
+          }
+        } catch (err) {
+          showToast("自动补全异常：" + err.message);
+        } finally {
+          enrichBtn.disabled = false;
+        }
+      })();
+      return;
+    }
+
     const hwGame8Btn = e.target.closest("[data-hw-import-game8]");
     if (hwGame8Btn && window.PlannerUpdater && window.PlannerUpdater.importHomeworkFromSource) {
       const st = state.stages.find(s => s.id === hwGame8Btn.dataset.hwImportGame8);
@@ -10041,10 +10674,12 @@ window.CloudSync = (function () {
     if (!raw) return;
     const { logs, errors } = window.PlannerUpdater.parseAndApplyQuickCommand(state, raw);
     if (logs.length > 0) {
+      if (window.SquadSubstitutionEngine) window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
       saveState();
       renderAll();
       input.value = "";
       showToast(`✅ 已同步 ${logs.length} 项：${logs.slice(0, 2).join("；")}${logs.length > 2 ? "…" : ""}`);
+      autoEnrichNewlyAddedBg();
     }
     if (errors.length > 0) {
       showErrorModal(
@@ -10641,9 +11276,11 @@ window.CloudSync = (function () {
           };
           renderOcrWatermark();
         }
+        if (window.SquadSubstitutionEngine) window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
         saveState();
         renderAll();
         showToast(`🎉 已同步 ${count} 条数据！${addedAnchor ? " · 新水线：" + addedAnchor.payload.name : ""}（可点顶部「↩ 撤销同步」）`);
+        autoEnrichNewlyAddedBg();
       } else {
         showToast("未勾选任何变更项");
       }
@@ -11454,6 +12091,63 @@ window.CloudSync = (function () {
     }
   }
 
+  // ==================== 📚 加载全服 Game8 官方图鉴库（603 机 + 593 机师 + 90 舰 · 含所有未拥有开发机 & 每日自动更新） ====================
+  const FULL_CATALOG_CACHE_KEY = "sd_gundam_game8_full_catalog_v1";
+  let bgEnrichRunning = false;
+
+  async function autoEnrichNewlyAddedBg() {
+    if (bgEnrichRunning || !window.PlannerUpdater || !window.PlannerUpdater.enrichMissingOwnedDetails) return;
+    if (window.SquadSubstitutionEngine) window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
+    const missing = (state.units || []).filter(u => u._needsDetailEnrich).length + (state.pilots || []).filter(p => p._needsDetailEnrich).length;
+    if (!missing) return;
+    bgEnrichRunning = true;
+    try {
+      const r = await window.PlannerUpdater.enrichMissingOwnedDetails(state, null, 4);
+      if (r.enriched > 0) {
+        saveState();
+        renderAll();
+        showToast(`⚡ 已自动 0 元补全 ${r.enriched} 项新入库机体的精准武装与技能！`);
+      }
+    } catch (e) {
+      console.warn("Background detail enrich skipped:", e && e.message ? e.message : e);
+    } finally {
+      bgEnrichRunning = false;
+    }
+  }
+
+  async function loadGame8FullCatalog() {
+    if (!window.SquadSubstitutionEngine || !window.SquadSubstitutionEngine.setFullCatalog) return;
+    // 1. 先读本地缓存实现零延迟首屏
+    try {
+      const cached = localStorage.getItem(FULL_CATALOG_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && Array.isArray(parsed.units)) {
+          window.SquadSubstitutionEngine.setFullCatalog(parsed);
+          window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
+          renderAll();
+        }
+      }
+    } catch (e) {}
+
+    // 2. 在线拉取 GitHub Pages 上每日自动同步的最新 game8_catalog.json
+    if (!window.location || !/^https?:$/i.test(window.location.protocol)) return;
+    try {
+      const res = await fetch(`./game8_catalog.json?t=${Math.floor(Date.now() / 600000)}`, { cache: "no-cache" });
+      if (!res.ok) return;
+      const cat = await res.json();
+      if (cat && Array.isArray(cat.units) && cat.units.length) {
+        window.SquadSubstitutionEngine.setFullCatalog(cat);
+        window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
+        try { localStorage.setItem(FULL_CATALOG_CACHE_KEY, JSON.stringify(cat)); } catch (e) {}
+        renderAll();
+        autoEnrichNewlyAddedBg();
+      }
+    } catch (e) {
+      console.warn("Full catalog fetch skipped:", e && e.message ? e.message : e);
+    }
+  }
+
   initPresetDropdowns();
   initErrorModal();
   initOcrModal();
@@ -11461,6 +12155,7 @@ window.CloudSync = (function () {
   initLiveEventsModal();
   initCloudSyncModal();
   renderAll();
+  loadGame8FullCatalog();
   // 打开网页时自动检查是否已跨过最新北京时间 11:30 / 20:00 节点
   maybeAutoSyncLiveEvents("boot");
   // 手机 PWA 后台切回前台时也自动检查
