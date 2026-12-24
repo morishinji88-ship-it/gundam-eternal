@@ -869,6 +869,66 @@ tbody tr:last-child td { border-bottom: none; }
   border: 1px solid var(--border-strong);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
 }
+.thumb-item.is-done {
+  border-color: rgba(52, 211, 153, 0.9);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+.thumb-item.is-failed {
+  border-color: rgba(251, 191, 36, 0.95);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.55), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+.thumb-status {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  line-height: 1.3;
+}
+.thumb-status.done { background: rgba(6, 95, 70, 0.92); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.65); }
+.thumb-status.failed { background: rgba(120, 53, 15, 0.92); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.7); }
+.watermark-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: rgba(14, 116, 144, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.btn-resume {
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: #ecfdf5;
+  border: 1px solid rgba(110, 231, 183, 0.6);
+  font-weight: 600;
+}
+.btn-resume:hover:not(:disabled) { filter: brightness(1.08); }
+.diff-drop-group {
+  margin-top: 6px;
+  border: 1px dashed rgba(148, 163, 184, 0.38);
+  border-radius: 9px;
+  padding: 7px 10px;
+  background: rgba(15, 23, 42, 0.55);
+}
+.diff-drop-group summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  color: #94a3b8;
+  user-select: none;
+}
+.diff-drop-group .diff-drop-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
 .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
 .thumb-del {
   position: absolute;
@@ -1535,9 +1595,14 @@ tbody tr:last-child td { border-bottom: none; }
         </div>
       </div>
 
+      <div class="watermark-bar" id="ocr-watermark-bar">
+        <span id="ocr-watermark-text">📌 上次入手顺水线：载入中...</span>
+        <button type="button" class="btn btn-xs btn-ghost" id="btn-edit-watermark">✏️ 改水线机</button>
+      </div>
+
       <div id="ocr-dropzone" class="dropzone" tabindex="0">
         <div class="dropzone-title">拖入 <strong>完整大录屏（MP4 / WebM，支持最长 150 帧不截断）</strong> 或图片，或按 <strong>Ctrl + V</strong></div>
-        <div class="muted small">不上传大视频！本地自动过滤滑动糊帧、只抓清晰停留页，每批4帧带防限流冷却与断点保留（随时停止不丢进度）。</div>
+        <div class="muted small">💡 推荐「入手順」+ 筛选 UR/SSR，往下滑到上面水线机出现就立刻停录（5秒搞定）！支持断点续跑，中断不重来。</div>
         <input type="file" id="ocr-file-input" accept="image/*,video/*" multiple class="hidden" />
       </div>
 
@@ -1546,12 +1611,18 @@ tbody tr:last-child td { border-bottom: none; }
         <span>未点进武装详情页的机体，默认标记为<strong>「武装 LV1（未升级）」</strong>（只对你有升级武装的主力点进去停 1 秒即可！）</span>
       </label>
 
+      <label style="display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--muted); cursor:pointer;">
+        <input type="checkbox" id="ocr-filter-drop-ssr" checked />
+        <span><strong>自动隔离刷关掉落/低练开发 SSR</strong>（UR / ULT / SSP / SP 及 LV≥80 或 3★ 的 SSR 自动勾选；普通低练 SSR 归入折叠区默认不勾选）</span>
+      </label>
+
       <div id="ocr-thumbs" class="thumb-strip hidden"></div>
 
       <div class="action-footer" style="margin-top: 12px; justify-content: space-between; align-items: center;">
-        <span id="ocr-status" class="muted small">支持一次录完所有 UR + 常用 SSR + 武装页 + 机师 + 战舰，拖进来泡杯茶等它自动跑完</span>
+        <span id="ocr-status" class="muted small">支持一次录完所有 UR + 常用 SSR + 武装页 + 机师 + 战舰，中断后可一键断点续跑</span>
         <div class="btn-group">
           <button type="button" class="btn btn-sm btn-danger hidden" id="btn-stop-ocr">⏹ 停止并保留已识结果</button>
+          <button type="button" class="btn btn-sm btn-resume hidden" id="btn-resume-ocr">▶️ 从中断处继续续跑</button>
           <button type="button" class="btn btn-sm btn-ghost" id="btn-clear-ocr">清空帧</button>
           <button type="button" class="btn btn-sm btn-accent" id="btn-run-ocr" disabled>🚀 开始分批 AI 识别</button>
         </div>
@@ -4532,7 +4603,18 @@ window.PlannerUpdater = (function () {
       throw first.err;
     }
 
-    // 情况 B：仅在【未开启联网搜索】且遇到单模型 404 / 503 / 单模型配额为 0 / 单模型当日耗尽时，
+    // 情况 B：503/502/504 服务端临时过载（批量识图时先等 4 秒原地重试 1 次，减少中途被打断）
+    if (!usedSearchGrounding && d1.category === "server_busy" && allowRpmWait) {
+      for (let sec = 4; sec > 0; sec--) {
+        if (shouldStop && shouldStop()) throw new Error("__USER_STOPPED__");
+        if (onProgress) onProgress(`Google 服务端临时过载 (503)，等待 ${sec} 秒后自动原地重试...`);
+        await sleep(1000);
+      }
+      const retryBusy = await sendOnce(primaryModel);
+      if (retryBusy.ok) return retryBusy.data;
+    }
+
+    // 情况 C：仅在【未开启联网搜索】且遇到单模型 404 / 503 / 单模型配额为 0 / 单模型当日耗尽时，
     // 尝试【最多 1 次】切换到另一个免费层稳定 Flash 模型；若再次失败立即停止，绝不连环重试！
     if (
       !usedSearchGrounding &&
@@ -4543,9 +4625,9 @@ window.PlannerUpdater = (function () {
         const why = d1.category === "server_busy"
           ? "临时繁忙"
           : (d1.category === "model_not_found" ? "不可用" : "免费配额受限");
-        onProgress(`${primaryModel} ${why}，尝试切到免费稳定备选 ${secondaryFreeModel}（最多 1 次回退）...`);
+        onProgress(`${primaryModel} ${why}，等待 2 秒切到免费稳定备选 ${secondaryFreeModel} 重试...`);
       }
-      await sleep(800);
+      await sleep(2000);
       const second = await sendOnce(secondaryFreeModel);
       if (second.ok) return second.data;
       throw second.err;
@@ -4691,9 +4773,16 @@ window.PlannerUpdater = (function () {
     return JSON.parse(jsonText);
   }
 
-  // 支持逐批回调（onBatchUpdate）与随时暂停保留（shouldStop）+ 未点开武装默认LV1
+  // 支持逐批回调（onBatchUpdate）、随时暂停保留（shouldStop）、真正断点续跑（resumeSession）与掉落SSR自动隔离
   async function analyzeScreenshotsWithGemini(state, allImages, options = {}) {
-    const { onProgress, onBatchUpdate, shouldStop, defaultUnseenWeaponLv1 = true } = options;
+    const {
+      onProgress,
+      onBatchUpdate,
+      shouldStop,
+      defaultUnseenWeaponLv1 = true,
+      filterDropSsr = true,
+      resumeSession = null
+    } = options;
     const apiKey = getApiKey();
     if (!apiKey) throw new Error("请先填入你的 Gemini API Key（仅存在本机浏览器）");
     const model = getOcrModel();
@@ -4701,7 +4790,11 @@ window.PlannerUpdater = (function () {
     const BATCH_SIZE = 4;
     const totalBatches = Math.ceil(allImages.length / BATCH_SIZE);
 
-    const merged = {
+    const startBatchIndex = (resumeSession && typeof resumeSession.nextBatchIndex === "number" && resumeSession.nextBatchIndex >= 0 && resumeSession.nextBatchIndex < totalBatches)
+      ? resumeSession.nextBatchIndex
+      : 0;
+
+    const merged = (resumeSession && resumeSession.merged) ? resumeSession.merged : {
       summaries: [],
       eternalRoadCleared: -1,
       unitsMap: new Map(),
@@ -4713,27 +4806,48 @@ window.PlannerUpdater = (function () {
       missionMap: new Map()
     };
 
-    let completedBatches = 0;
+    let completedBatches = (resumeSession && typeof resumeSession.completedBatches === "number") ? resumeSession.completedBatches : 0;
+    let nextBatchIndex = startBatchIndex;
+    let failedBatchIndex = -1;
     let stoppedEarly = false;
     let warningMsg = "";
+    let lastErrorObj = null;
 
-    for (let i = 0; i < totalBatches; i++) {
+    const diffOpts = { defaultUnseenWeaponLv1, filterDropSsr };
+
+    function makeSessionSnapshot(isComplete) {
+      return {
+        nextBatchIndex,
+        completedBatches,
+        totalBatches,
+        isComplete,
+        failedBatchIndex,
+        merged,
+        lastError: lastErrorObj
+      };
+    }
+
+    for (let i = startBatchIndex; i < totalBatches; i++) {
       if (shouldStop && shouldStop()) {
         stoppedEarly = true;
+        nextBatchIndex = i;
         break;
       }
       // 批次之间自动节流 3.2 秒，保护免费 API 不撞 RPM 限流
-      if (i > 0) {
+      if (i > startBatchIndex) {
         if (onProgress) onProgress(`防限流节流中，马上跑第 ${i + 1} / ${totalBatches} 批（已完成 ${completedBatches} 批）...`);
         await sleep(3200);
       }
 
       const batch = allImages.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
+      batch.forEach(img => { img.ocrFailed = false; });
       if (onProgress) onProgress(`正在识别第 ${i + 1} / ${totalBatches} 批（已捕获 ${merged.unitsMap.size} 台机体 / ${merged.pilotsMap.size} 名机师 / ${merged.supportersMap.size} 艘战舰）...`);
 
       try {
         const part = await analyzeBatchWithGemini(apiKey, model, state, batch, onProgress, shouldStop);
         completedBatches++;
+        nextBatchIndex = i + 1;
+        batch.forEach(img => { img.ocrDone = true; img.ocrFailed = false; });
 
         if (part.summary) merged.summaries.push(part.summary);
         if (typeof part.eternalRoadCleared === "number" && part.eternalRoadCleared > merged.eternalRoadCleared) {
@@ -4773,7 +4887,7 @@ window.PlannerUpdater = (function () {
         }
 
         if (onBatchUpdate) {
-          onBatchUpdate(buildDiffProposal(state, {
+          const partialProp = buildDiffProposal(state, {
             summary: `进度 ${completedBatches}/${totalBatches} 批 · 扫到 ${merged.unitsMap.size}机 / COMPLETE ${merged.clearedSet.size}关 / 未通 ${merged.incompleteSet.size}关 / 成就 ${merged.missionMap.size}条`,
             eternalRoadCleared: merged.eternalRoadCleared,
             units: Array.from(merged.unitsMap.values()),
@@ -4783,25 +4897,34 @@ window.PlannerUpdater = (function () {
             incompleteStageCodes: Array.from(merged.incompleteSet),
             lockedStageCodes: Array.from(merged.lockedSet),
             missionRows: Array.from(merged.missionMap.values())
-          }, defaultUnseenWeaponLv1));
+          }, diffOpts);
+          partialProp.session = makeSessionSnapshot(nextBatchIndex >= totalBatches);
+          onBatchUpdate(partialProp);
         }
       } catch (err) {
         if (err.message === "__USER_STOPPED__") {
           stoppedEarly = true;
+          nextBatchIndex = i;
           break;
         }
-        // 如果前面已经成功识别了部分批次，绝不丢弃！保留结果并提示
+        failedBatchIndex = i;
+        nextBatchIndex = i;
+        lastErrorObj = err;
+        batch.forEach(img => { img.ocrFailed = true; });
+        // 如果前面已经成功识别了部分批次，绝不丢弃！保留结果与断点供一键续跑
         if (completedBatches > 0) {
-          warningMsg = `第 ${i + 1} 批中断（${err.message}），但前 ${completedBatches} 批识别结果已完整保住！`;
+          warningMsg = `第 ${i + 1}/${totalBatches} 批中断（${err.message}），但前 ${completedBatches} 批已完整保住！可点上方「▶️ 从第 ${i + 1} 批接着续跑」`;
           break;
         }
+        err.resumeSession = makeSessionSnapshot(false);
         throw err;
       }
     }
 
+    const isComplete = !stoppedEarly && failedBatchIndex === -1 && nextBatchIndex >= totalBatches;
     const finalProposal = buildDiffProposal(state, {
       summary: (stoppedEarly
-        ? `已手动停止（保留前 ${completedBatches}/${totalBatches} 批结果）`
+        ? `已手动暂停于第 ${nextBatchIndex + 1}/${totalBatches} 批前（已保住前 ${completedBatches} 批结果，可随时点「▶️ 接着续跑」）`
         : warningMsg || `全部 ${completedBatches}/${totalBatches} 批(${allImages.length}帧)识别完成 · 原始捕获：${merged.unitsMap.size}机 / ${merged.pilotsMap.size}人 / COMPLETE ${merged.clearedSet.size}关 / 未通 ${merged.incompleteSet.size}关 / 锁定 ${merged.lockedSet.size}关 / 成就 ${merged.missionMap.size}条`),
       eternalRoadCleared: merged.eternalRoadCleared,
       units: Array.from(merged.unitsMap.values()),
@@ -4811,12 +4934,15 @@ window.PlannerUpdater = (function () {
       incompleteStageCodes: Array.from(merged.incompleteSet),
       lockedStageCodes: Array.from(merged.lockedSet),
       missionRows: Array.from(merged.missionMap.values())
-    }, defaultUnseenWeaponLv1);
+    }, diffOpts);
+    finalProposal.session = makeSessionSnapshot(isComplete);
 
     return finalProposal;
   }
 
-  function buildDiffProposal(state, parsed, defaultUnseenWeaponLv1 = true) {
+  function buildDiffProposal(state, parsed, optsOrBool = true) {
+    const defaultUnseenWeaponLv1 = typeof optsOrBool === "boolean" ? optsOrBool : (optsOrBool.defaultUnseenWeaponLv1 !== false);
+    const filterDropSsr = typeof optsOrBool === "boolean" ? true : (optsOrBool.filterDropSsr !== false);
     const items = [];
 
     for (const u of (parsed.units || [])) {
@@ -4843,11 +4969,21 @@ window.PlannerUpdater = (function () {
         }
       } else {
         const initWpn = validWpn || (defaultUnseenWeaponLv1 ? 1 : 0);
+        const rarity = String(u.rarity || "SSR").toUpperCase();
+        const isHighRarity = ["UR", "ULT", "SSR_SP", "SSP"].includes(rarity) || /SSP|SP化|開発SSP/i.test(u.name || "");
+        const isTrainedSsr = rarity === "SSR" && ((u.lv || 1) >= 80 || (u.stars || 0) >= 3);
+        const isDropFodder = filterDropSsr && !isHighRarity && !isTrainedSsr;
+
         items.push({
           kind: "unit_add",
-          checked: true,
-          label: `🆕 新增机体：${u.name} (${u.rarity} · ${u.role})`,
-          detail: `作品:${u.series} · 标签:${(u.tags || []).join("/") || "自动补充"}${!validWpn && initWpn === 1 ? " · 未拍武装默认LV1" : ""}`,
+          checked: !isDropFodder,
+          isFilteredDrop: isDropFodder,
+          label: isDropFodder
+            ? `📦 疑似掉落/低练开发SSR：${u.name} (LV${u.lv || 1} · ${u.stars || 0}★)`
+            : `🆕 新增机体：${u.name} (${u.rarity} · ${u.role})`,
+          detail: isDropFodder
+            ? `已自动取消勾选以防污染主力库（如需入库请手动打勾）· 作品:${u.series}`
+            : `作品:${u.series} · 标签:${(u.tags || []).join("/") || "自动补充"}${!validWpn && initWpn === 1 ? " · 未拍武装默认LV1" : ""}`,
           payload: { ...u, weaponLv: initWpn }
         });
       }
@@ -7588,6 +7724,9 @@ window.CloudSync = (function () {
     const delFrameBtn = e.target.closest("[data-del-frame]");
     if (delFrameBtn) {
       ocrImages = ocrImages.filter(x => x.id !== delFrameBtn.dataset.delFrame);
+      ocrResumeSession = null;
+      const resumeBtn = document.getElementById("btn-resume-ocr");
+      if (resumeBtn) resumeBtn.classList.add("hidden");
       renderOcrThumbs();
       return;
     }
@@ -8138,9 +8277,38 @@ window.CloudSync = (function () {
     if (leBadge) leBadge.textContent = gModel;
   }
 
-  // ==================== 截图 AI 自动识别弹窗 + 模型配置/动态检测 ====================
+  // ==================== 截图 AI 自动识别弹窗 + 模型配置/动态检测 + 断点续跑 + 入手顺水线 ====================
   let ocrImages = [];
   let ocrDiffItems = [];
+  let ocrResumeSession = null;
+
+  function renderOcrWatermark() {
+    const el = document.getElementById("ocr-watermark-text");
+    if (!el) return;
+    const wm = state && state.meta && state.meta.lastSyncWatermark;
+    const unitName = (wm && wm.unitName) ? wm.unitName : "ジ・O(EX)";
+    const dateStr = (wm && wm.date) ? wm.date : ((state && state.meta && state.meta.lastUpdated) || "2026-12-21");
+    el.innerHTML = `📌 上次入手顺水线：<strong style="color:#7dd3fc;">${escapeHtml(unitName)}</strong>（${escapeHtml(dateStr)}） · 下次按「入手順」往下滑到它出现就停录！`;
+  }
+
+  function updateResumeButtonUI() {
+    const resumeBtn = document.getElementById("btn-resume-ocr");
+    const runBtn = document.getElementById("btn-run-ocr");
+    if (!resumeBtn || !runBtn) return;
+    if (ocrResumeSession && !ocrResumeSession.isComplete && ocrImages.length > 0 && ocrResumeSession.nextBatchIndex < ocrResumeSession.totalBatches) {
+      const nextNum = ocrResumeSession.nextBatchIndex + 1;
+      const doneNum = ocrResumeSession.completedBatches || 0;
+      resumeBtn.textContent = doneNum > 0
+        ? `▶️ 从第 ${nextNum} 批接着续跑（跳过已识 ${doneNum} 批）`
+        : `▶️ 重试第 ${nextNum} 批`;
+      resumeBtn.classList.remove("hidden");
+      resumeBtn.disabled = false;
+      runBtn.textContent = "🔄 从头重跑全部";
+    } else {
+      resumeBtn.classList.add("hidden");
+      runBtn.textContent = "🚀 开始分批 AI 识别";
+    }
+  }
 
   function initOcrModal() {
     const ocrModelSel = document.getElementById("ocr-model-select");
@@ -8285,8 +8453,26 @@ window.CloudSync = (function () {
 
     const modal = document.getElementById("modal-ocr");
     document.getElementById("btn-open-ocr").addEventListener("click", () => {
+      renderOcrWatermark();
+      updateResumeButtonUI();
       modal.classList.remove("hidden");
     });
+    const editWmBtn = document.getElementById("btn-edit-watermark");
+    if (editWmBtn) {
+      editWmBtn.addEventListener("click", () => {
+        const cur = (state.meta.lastSyncWatermark && state.meta.lastSyncWatermark.unitName) || "ジ・O(EX)";
+        const next = prompt("输入你「入手順」最顶部那台标志性机体名（下次滑到它就停录）：", cur);
+        if (next && next.trim()) {
+          state.meta.lastSyncWatermark = {
+            unitName: next.trim(),
+            date: new Date().toISOString().slice(0, 10)
+          };
+          saveState();
+          renderOcrWatermark();
+          showToast(`📌 已更新入手顺水线锚点：${next.trim()}`);
+        }
+      });
+    }
     document.getElementById("btn-close-ocr").addEventListener("click", () => {
       modal.classList.add("hidden");
     });
@@ -8328,56 +8514,77 @@ window.CloudSync = (function () {
     document.getElementById("btn-clear-ocr").addEventListener("click", () => {
       ocrImages = [];
       ocrDiffItems = [];
+      ocrResumeSession = null;
       renderOcrThumbs();
+      updateResumeButtonUI();
       document.getElementById("ocr-result-box").classList.add("hidden");
     });
 
     let ocrStopRequested = false;
 
+    function renderSingleDiffRow(it, idx) {
+      let editControls = "";
+      if (it.kind === "unit_update" || it.kind === "unit_add") {
+        editControls = `
+          <div class="diff-edits">
+            <span>LV<input type="number" min="1" max="100" value="${it.payload.lv || 1}" data-diff-edit-lv="${idx}" /></span>
+            <span>★<input type="number" min="0" max="3" value="${it.payload.stars || 0}" data-diff-edit-stars="${idx}" /></span>
+            <span>武装<input type="number" min="0" max="5" value="${it.payload.weaponLv || 0}" title="0表示暂不改武装等级" data-diff-edit-wpn="${idx}" /></span>
+          </div>
+        `;
+      } else if (it.kind === "pilot_update" || it.kind === "pilot_add") {
+        editControls = `
+          <div class="diff-edits">
+            <span>LV<input type="number" min="1" max="100" value="${it.payload.lv || 1}" data-diff-edit-lv="${idx}" /></span>
+          </div>
+        `;
+      } else if (it.kind === "sup_update" || it.kind === "sup_add") {
+        editControls = `
+          <div class="diff-edits">
+            <span>LV<input type="number" min="1" max="100" value="${it.payload.lv || 1}" data-diff-edit-lv="${idx}" /></span>
+            <span>★<input type="number" min="0" max="3" value="${it.payload.stars || 0}" data-diff-edit-stars="${idx}" /></span>
+          </div>
+        `;
+      }
+      return `
+        <div class="diff-item">
+          <label class="diff-main">
+            <input type="checkbox" data-diff-idx="${idx}" ${it.checked ? "checked" : ""} />
+            <div>
+              <div><strong>${it.label}</strong></div>
+              <div class="muted small">${it.detail}</div>
+            </div>
+          </label>
+          ${editControls}
+        </div>
+      `;
+    }
+
     function renderDiffProposalList(proposal) {
       ocrDiffItems = proposal.items;
       document.getElementById("ocr-summary").textContent = proposal.summary;
       const listEl = document.getElementById("ocr-diff-list");
-      if (ocrDiffItems.length === 0) {
+      const mainRows = [];
+      const dropRows = [];
+      ocrDiffItems.forEach((it, idx) => {
+        if (it.isFilteredDrop) dropRows.push(renderSingleDiffRow(it, idx));
+        else mainRows.push(renderSingleDiffRow(it, idx));
+      });
+      if (mainRows.length === 0 && dropRows.length === 0) {
         listEl.innerHTML = `<p class="muted small">识别到的机体/武装/进度与你当前本地档案完全一致，没有新增或变化项。</p>`;
       } else {
-        listEl.innerHTML = ocrDiffItems.map((it, idx) => {
-          let editControls = "";
-          if (it.kind === "unit_update" || it.kind === "unit_add") {
-            editControls = `
-              <div class="diff-edits">
-                <span>LV<input type="number" min="1" max="100" value="${it.payload.lv || 1}" data-diff-edit-lv="${idx}" /></span>
-                <span>★<input type="number" min="0" max="3" value="${it.payload.stars || 0}" data-diff-edit-stars="${idx}" /></span>
-                <span>武装<input type="number" min="0" max="5" value="${it.payload.weaponLv || 0}" title="0表示暂不改武装等级" data-diff-edit-wpn="${idx}" /></span>
-              </div>
-            `;
-          } else if (it.kind === "pilot_update" || it.kind === "pilot_add") {
-            editControls = `
-              <div class="diff-edits">
-                <span>LV<input type="number" min="1" max="100" value="${it.payload.lv || 1}" data-diff-edit-lv="${idx}" /></span>
-              </div>
-            `;
-          } else if (it.kind === "sup_update" || it.kind === "sup_add") {
-            editControls = `
-              <div class="diff-edits">
-                <span>LV<input type="number" min="1" max="100" value="${it.payload.lv || 1}" data-diff-edit-lv="${idx}" /></span>
-                <span>★<input type="number" min="0" max="3" value="${it.payload.stars || 0}" data-diff-edit-stars="${idx}" /></span>
-              </div>
-            `;
-          }
-          return `
-            <div class="diff-item">
-              <label class="diff-main">
-                <input type="checkbox" data-diff-idx="${idx}" ${it.checked ? "checked" : ""} />
-                <div>
-                  <div><strong>${it.label}</strong></div>
-                  <div class="muted small">${it.detail}</div>
-                </div>
-              </label>
-              ${editControls}
-            </div>
+        let html = mainRows.length
+          ? mainRows.join("")
+          : `<p class="muted small">没有新的主力 UR / ULT / SP / 高练度 SSR 变更（下方有已自动拦截的低练度掉落 SSR）。</p>`;
+        if (dropRows.length > 0) {
+          html += `
+            <details class="diff-drop-group">
+              <summary>📦 已自动隔离 <strong>${dropRows.length}</strong> 台刷关掉落 / 低练度普通 SSR（默认不勾选，点此展开核对）</summary>
+              <div class="diff-drop-inner">${dropRows.join("")}</div>
+            </details>
           `;
-        }).join("");
+        }
+        listEl.innerHTML = html;
       }
       document.getElementById("ocr-result-box").classList.remove("hidden");
     }
@@ -8387,35 +8594,67 @@ window.CloudSync = (function () {
       document.getElementById("ocr-status").textContent = "⏹ 正在安全停止并保存已完成批次的结果...";
     });
 
-    document.getElementById("btn-run-ocr").addEventListener("click", async () => {
+    async function runOcrRecognition(useResume) {
       if (!ocrImages.length) return;
       if (keyInput.value.trim()) window.PlannerUpdater.setApiKey(keyInput.value);
       const runBtn = document.getElementById("btn-run-ocr");
+      const resumeBtn = document.getElementById("btn-resume-ocr");
       const stopBtn = document.getElementById("btn-stop-ocr");
       const status = document.getElementById("ocr-status");
       const defaultWpn1 = document.getElementById("ocr-default-wpn1").checked;
+      const filterDropSsrEl = document.getElementById("ocr-filter-drop-ssr");
+      const filterDropSsr = filterDropSsrEl ? filterDropSsrEl.checked : true;
+
+      if (!useResume) {
+        ocrResumeSession = null;
+        ocrImages.forEach(img => { img.ocrDone = false; img.ocrFailed = false; });
+        renderOcrThumbs();
+      }
 
       ocrStopRequested = false;
       runBtn.disabled = true;
+      if (resumeBtn) resumeBtn.disabled = true;
       stopBtn.classList.remove("hidden");
-      status.textContent = "⏳ 准备分批识别...";
+      status.textContent = useResume && ocrResumeSession
+        ? `▶️ 正在从第 ${ocrResumeSession.nextBatchIndex + 1} 批接着续跑...`
+        : "⏳ 准备分批识别...";
+
       try {
         const proposal = await window.PlannerUpdater.analyzeScreenshotsWithGemini(state, ocrImages, {
           defaultUnseenWeaponLv1: defaultWpn1,
+          filterDropSsr,
+          resumeSession: useResume ? ocrResumeSession : null,
           shouldStop: () => ocrStopRequested,
           onProgress: (msg) => { status.textContent = "⏳ " + msg; },
-          onBatchUpdate: (partial) => { renderDiffProposalList(partial); }
+          onBatchUpdate: (partial) => {
+            if (partial.session) ocrResumeSession = partial.session;
+            renderOcrThumbs();
+            renderDiffProposalList(partial);
+          }
         });
+        ocrResumeSession = proposal.session || null;
+        renderOcrThumbs();
         renderDiffProposalList(proposal);
-        status.textContent = `✅ ${proposal.summary}（可改错数字，同步后亦支持一键撤销）`;
+        status.textContent = proposal.session && !proposal.session.isComplete
+          ? `⚠️ ${proposal.summary}`
+          : `✅ ${proposal.summary}（可改错数字，同步后亦支持一键撤销）`;
       } catch (err) {
+        if (err && err.resumeSession) ocrResumeSession = err.resumeSession;
+        renderOcrThumbs();
         status.textContent = "❌ " + err.message;
         showErrorModal(err, { title: "⚠️ 识图 / 录屏同步失败" });
       } finally {
         runBtn.disabled = ocrImages.length === 0;
         stopBtn.classList.add("hidden");
+        updateResumeButtonUI();
       }
-    });
+    }
+
+    document.getElementById("btn-run-ocr").addEventListener("click", () => runOcrRecognition(false));
+    const resumeBtnEl = document.getElementById("btn-resume-ocr");
+    if (resumeBtnEl) {
+      resumeBtnEl.addEventListener("click", () => runOcrRecognition(true));
+    }
 
     document.getElementById("ocr-diff-list").addEventListener("change", (e) => {
       if (e.target.matches("[data-diff-idx]")) {
@@ -8434,14 +8673,25 @@ window.CloudSync = (function () {
     });
 
     document.getElementById("btn-apply-ocr").addEventListener("click", () => {
+      const addedAnchor = ocrDiffItems.find(it => it.checked && it.kind === "unit_add" && !it.isFilteredDrop && ["UR", "ULT", "SSR_SP", "SSP"].includes(String(it.payload && it.payload.rarity || "").toUpperCase()))
+        || ocrDiffItems.find(it => it.checked && it.kind === "unit_add" && !it.isFilteredDrop);
       const count = window.PlannerUpdater.applyDiffItems(state, ocrDiffItems);
       if (count > 0) {
+        if (addedAnchor && addedAnchor.payload && addedAnchor.payload.name) {
+          state.meta.lastSyncWatermark = {
+            unitName: addedAnchor.payload.name,
+            date: new Date().toISOString().slice(0, 10)
+          };
+          renderOcrWatermark();
+        }
         saveState();
         renderAll();
-        showToast(`🎉 已同步 ${count} 条数据！若发现有误可点顶部「↩ 撤销同步」`);
+        showToast(`🎉 已同步 ${count} 条数据！${addedAnchor ? " · 新水线：" + addedAnchor.payload.name : ""}（可点顶部「↩ 撤销同步」）`);
       } else {
         showToast("未勾选任何变更项");
       }
+      ocrResumeSession = null;
+      updateResumeButtonUI();
       modal.classList.add("hidden");
     });
   }
@@ -8451,6 +8701,8 @@ window.CloudSync = (function () {
     const status = document.getElementById("ocr-status");
     const MAX_FRAMES = 150;
     if (!files.length) return;
+    ocrResumeSession = null;
+    updateResumeButtonUI();
 
     for (const f of files) {
       if (ocrImages.length >= MAX_FRAMES) {
@@ -8493,16 +8745,20 @@ window.CloudSync = (function () {
       return;
     }
     const batches = Math.ceil(ocrImages.length / 4);
+    const doneFrames = ocrImages.filter(x => x.ocrDone).length;
     strip.classList.remove("hidden");
     strip.innerHTML = ocrImages.map((img, i) => `
-      <div class="thumb-item">
+      <div class="thumb-item${img.ocrDone ? " is-done" : ""}${img.ocrFailed ? " is-failed" : ""}">
         <img src="${img.dataUrl}" alt="帧${i + 1}" />
+        ${img.ocrDone ? '<span class="thumb-status done">✓ 已识</span>' : (img.ocrFailed ? '<span class="thumb-status failed">! 中断</span>' : "")}
         <span class="thumb-tag">${img.label}</span>
         <button type="button" class="thumb-del" data-del-frame="${img.id}" title="删除模糊或重复帧">✕</button>
       </div>
     `).join("");
     runBtn.disabled = false;
-    status.textContent = `已准备 ${ocrImages.length} 帧（将自动分 ${batches} 批识别）· 可点缩略图右上角 ✕ 删掉模糊帧后再识别`;
+    if (!doneFrames) {
+      status.textContent = `已准备 ${ocrImages.length} 帧（将自动分 ${batches} 批识别）· 可点缩略图右上角 ✕ 删掉模糊帧后再识别`;
+    }
   }
 
   // 顶部存档工具：导出 / 导入 / 复制给 AI / 重置
