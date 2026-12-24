@@ -2089,30 +2089,30 @@ window.INITIAL_GAME_DATA = {
     { id: "sup_protag_ssr", name: "主人公标签支援舰", rarity: "SSR", lv: 80, stars: 3, tag: "主人公", note: "3★满破，泛用补位神器" }
   ],
 
-  // 4. 永恒之路全进度库（已按 2026-12-15 实机录屏逐帧精准校准：69 / 94）
-  // NORMAL 25/25 全通；HARD 30/36（剩 6 关）；EXPERT 14/33 已首通（剩 19 关未首通，含 5 关锁定）
+  // 4. 永恒之路全进度库（已按 2026-12-15 实机高清录屏逐帧二次复核：69 / 94）
+  // NORMAL 25/25 全通；HARD 31/36（仅剩 5 关：No.17 水中用、No.24 水星、No.27 AGE、No.30 G GEN、No.32 F91）；
+  // EXPERT 13/33 已首通（No.1,2,3,4,5,6,10,11,15,16,20,24,28；剩 20 关未首通，含 4 关锁定：No.17,21,26,27）
   stages: [
-    // --- 剩余 6 个未通 HARD（含解锁对应 EXPERT 的前置） ---
+    // --- 剩余 5 个未通 HARD（含解锁对应 EXPERT 的前置） ---
     {
-      id: "H17", code: "HARD No.17", diff: "HARD", name: "機動武闘伝Gガンダム（解锁 EX12）",
-      restrictionType: "series", restrictionValue: "G", pilotRestricted: true,
-      terrain: "宇宙", status: "todo", phase: 1, recommendedSupporter: "マリナ・イスマイール / シェリリン・ハイド",
-      coreMechanics: "通关后解锁 EXPERT No.12『機動武闘伝Gガンダム』！你已有 1★『ゴッドガンダム(EX)』+ UR『ドモン・カッシュ』。",
+      id: "H17", code: "HARD No.17", diff: "HARD", name: "水中用／ベテラン（解锁 EX26）",
+      restrictionType: "tag", restrictionValue: "水中用", pilotRestricted: false,
+      terrain: "水中/地上", status: "todo", phase: 1, recommendedSupporter: "クローディア・ペール / スメラギ・李・ノリエガ(1★)",
+      coreMechanics: "尚未通关！标签「水中用」限制（不限机师），2PP 有增援，切忌无脑 Auto 冲锋；通关后解锁 EXPERT No.26『水中用』！",
       missions: [],
       steps: [
-        "核心带上 1★『ゴッドガンダム(EX)』+ UR『ドモン・カッシュ』，补齐 G 高达开发 SSR。",
-        "利用『ゴッドガンダム(EX)』超高近战爆发与再动逐个清场，通完立即解锁 EX12。"
+        "主力开发推荐：『シャンブロ』（大口径メガ粒子砲 MAP + 射程5リフレクター・ビット）与水泳部高练开发机。",
+        "开局注意将水中适性机体沉入水中吃地形加成，防 2PP 增援与南侧ゾゴック支援防御，逐个点杀过关即解锁 EX26。"
       ]
     },
     {
-      id: "H31", code: "HARD No.31", diff: "HARD", name: "機動戦士ガンダムNT（解锁 EX25）",
+      id: "H31", code: "HARD No.31", diff: "HARD", name: "機動戦士ガンダムNT（已解锁 EX25）",
       restrictionType: "series", restrictionValue: "NT", pilotRestricted: true,
-      terrain: "宇宙", status: "todo", phase: 1, recommendedSupporter: "ベルトーチカ・イルマ / クローディア・ペール",
-      coreMechanics: "通关后解锁 EXPERT No.25『機動戦士ガンダムNT』！敌方佐尔坦等火力较高，需靠支援防御护卫后排逐个击破。",
+      terrain: "宇宙", status: "done", phase: 1, recommendedSupporter: "ベルトーチカ・イルマ / クローディア・ペール",
+      coreMechanics: "已通关 COMPLETE ✅（视频 00:06 已确认绿色 COMPLETE，EXPERT No.25 已解锁）！",
       missions: [],
       steps: [
-        "核心带上刚满级的 ULT『ナラティブガンダムC装備(覚醒)』当主力支援/削血。",
-        "搭配仓库内 NT 系列开发机，前排配 1~2 名支援防御坦，3 回合内稳过。"
+        "已完成首通，可直接挑战已解锁的 EXPERT No.25『機動戦士ガンダムNT』。"
       ]
     },
     {
@@ -2426,31 +2426,31 @@ window.INITIAL_GAME_DATA = {
 
     // --- EXPERT 后期硬骨头 & 待解锁（阶段 4）---
     {
-      id: "E7", code: "EXPERT No.7", diff: "EXPERT", name: "机动战士高达（初代0079）",
+      id: "E7", code: "EXPERT No.7", diff: "EXPERT", name: "機動戦士ガンダム（初代0079）",
       restrictionType: "series", restrictionValue: "0079", pilotRestricted: true,
-      terrain: "地上", status: "cleared", phase: 4, recommendedSupporter: "クローディア・ペール / エイパー・シナプス",
+      terrain: "地上", status: "todo", phase: 3, recommendedSupporter: "クローディア・ペール / エイパー・シナプス",
       missions: [
         { text: "開発ユニット/その他ユニットのみでクリア", done: false },
         { text: "生存数10体でクリア", done: false }
       ],
-      coreMechanics: "已首通 COMPLETE ✅！待补「開発/その他のみ」与「生存数10体」2 项成就。",
+      coreMechanics: "已解锁未首通！（视频 00:04 核实无 COMPLETE 绿条）需地上适性 0079 阵容。",
       steps: [
-        "【出战核心】UR「ガンダム(EX)」+ UR「シャア専用ザクII(EX)」+ ULT「キャスバル専用ガンダム」+ UR「ジオング(EX)」+ SP 3★「开发夏亚扎古/大魔/毕格萨姆」。",
-        "【战术要点】注意吉翁号等宇宙适性机体在地上受限，优先用满破地上适性机体抗线，逐个集火。"
+        "【出战核心】UR『ガンダム(EX)』+ UR『シャア専用ザクII(EX)』+ ULT『キャスバル専用ガンダム』+ SP 3★『アプサラスIII』等 0079 地上适性主力。",
+        "【战术要点】注意『ジオング(EX)』宇宙适性在地上受限，优先用满破地上适性机体抗线集火。"
       ]
     },
     {
-      id: "E8", code: "EXPERT No.8", diff: "EXPERT", name: "机动战士 Z 高达",
+      id: "E8", code: "EXPERT No.8", diff: "EXPERT", name: "機動戦士Zガンダム",
       restrictionType: "series", restrictionValue: "Z", pilotRestricted: true,
-      terrain: "宇宙", status: "cleared", phase: 4, recommendedSupporter: "ベルトーチカ・イルマ / クローディア・ペール",
+      terrain: "宇宙", status: "todo", phase: 3, recommendedSupporter: "ベルトーチカ・イルマ / クローディア・ペール",
       missions: [
         { text: "開発ユニット/その他ユニットのみでクリア", done: false },
         { text: "生存数10体でクリア", done: false }
       ],
-      coreMechanics: "已首通 COMPLETE ✅！待补「開発/その他のみ」与「生存数10体」2 项成就。",
+      coreMechanics: "已解锁未首通！（视频 00:04 核实无 COMPLETE 绿条）你已新入库 UR『ジ・O(EX)』+ UR『パプテマス・シロッコ』LV100，搭配满级 ULT『Zガンダム3号機P2型』与 SSP『百式』战力大幅增强！",
       steps: [
-        "【出战核心】ULT「Zガンダム3号機P2型」+ SP 3★「サイコ・ガンダム」+ LV90 3★「Zガンダム(开发)」+ Z系高破开发SSR（百式、铁奥、卡碧尼开发版等）。",
-        "【战术要点】建议先把第1~3阶段全清完、攒够强化与SP素材补强Z系开发机后再照精确走位轴打。"
+        "【出战核心】ULT『Zガンダム3号機P2型』+ UR『ジ・O(EX)』(拉满后) + SSP『百式』+ SP 3★『サイコ・ガンダム』+ Z 系高破开发 SSR。",
+        "【战术要点】点右上角『🌐 查最新攻略』按最新 Box 生成逐手走位轴。"
       ]
     },
     {
@@ -2468,17 +2468,17 @@ window.INITIAL_GAME_DATA = {
       ]
     },
     {
-      id: "E12", code: "EXPERT No.12", diff: "EXPERT", name: "機動武闘伝Gガンダム（先通 HARD No.17 解锁）",
+      id: "E12", code: "EXPERT No.12", diff: "EXPERT", name: "機動武闘伝Gガンダム",
       restrictionType: "series", restrictionValue: "G", pilotRestricted: true,
-      terrain: "宇宙", status: "locked", phase: 4, recommendedSupporter: "マリナ・イスマイール / シェリリン・ハイド",
+      terrain: "宇宙", status: "todo", phase: 2, recommendedSupporter: "マリナ・イスマイール / シェリリン・ハイド",
       missions: [
         { text: "開発ユニット/その他ユニットのみでクリア", done: false },
         { text: "生存数10体でクリア", done: false }
       ],
-      coreMechanics: "当前锁定中（推荐战力27万，宇宙，需先过 HARD No.17 解锁）。解锁后你有 1★『ゴッドガンダム(EX)』+ UR『ドモン・カッシュ』当核心！",
+      coreMechanics: "已解锁未首通！（HARD No.14 Gガンダム 已通）你已有 1★『ゴッドガンダム(EX)』+ UR『ドモン・カッシュ』+ ULT『ウルベ用ガンダム』！",
       steps: [
-        "【前置】先打通 HARD No.17 解锁。",
-        "解锁后点右上角『🌐 联网更新本关攻略』生成逐手算术轴。"
+        "核心带上 1★『ゴッドガンダム(EX)』+ UR『ドモン・カッシュ』搭配 G 系高破开发机。",
+        "点右上角『🌐 查最新攻略』生成逐手算术轴。"
       ]
     },
     // --- 以下为从 2026-12-15 实机视频完整补齐的剩余未首通 & 待补成就 EXPERT 关卡 ---
@@ -2508,13 +2508,13 @@ window.INITIAL_GAME_DATA = {
     {
       id: "E20", code: "EXPERT No.20", diff: "EXPERT", name: "機動戦士ガンダムSEED",
       restrictionType: "series", restrictionValue: "SEED", pilotRestricted: true,
-      terrain: "宇宙", status: "todo", phase: 2, recommendedSupporter: "オットー・ミタス(1★) / アンドリュー・バルトフェルド(2★)",
+      terrain: "宇宙", status: "cleared", phase: 3, recommendedSupporter: "オットー・ミタス(1★) / アンドリュー・バルトフェルド(2★)",
       missions: [
         { text: "開発ユニット/その他ユニットのみでクリア", done: false },
         { text: "生存数10体でクリア", done: false }
       ],
-      coreMechanics: "已解锁未首通！你初代 SEED 核心非常厚：3★『ジャスティスガンダム(EX)』+『フリーダムガンダム(EX)』+ UR『キラ(支援)』+ UR『アスラン(耐久)』+ UR『ラクス・クライン(支援)』！",
-      steps: ["初代 SEED 战力极齐，点右上角『🌐 联网更新本关攻略』直接生成 10 机逐手算术脚本！"]
+      coreMechanics: "已首通 COMPLETE ✅（视频 00:01 已确认绿色 COMPLETE）！待补「開発/その他のみ」与「生存数10体」2 项成就。",
+      steps: ["如需冲刺剩余 2 项成就，点右上角『🌐 查最新攻略』生成无抽卡/10存活逐手轴！"]
     },
     {
       id: "E22", code: "EXPERT No.22", diff: "EXPERT", name: "新機動戦記ガンダムW",
@@ -2541,15 +2541,15 @@ window.INITIAL_GAME_DATA = {
       steps: ["你 00 系 UR 星数极高，点右上角『🌐 联网更新本关攻略』立即可出 10 机碾压逐手脚本！"]
     },
     {
-      id: "E26", code: "EXPERT No.26", diff: "EXPERT", name: "水中用",
+      id: "E26", code: "EXPERT No.26", diff: "EXPERT", name: "水中用（先通 HARD No.17 解锁）",
       restrictionType: "tag", restrictionValue: "水中用", pilotRestricted: false,
-      terrain: "水中/地上", status: "todo", phase: 4, recommendedSupporter: "クローディア・ペール / スメラギ・李・ノリエガ(1★)",
+      terrain: "水中/地上", status: "locked", phase: 4, recommendedSupporter: "クローディア・ペール / スメラギ・李・ノリエガ(1★)",
       missions: [
         { text: "開発ユニット/その他ユニットのみでクリア", done: false },
         { text: "生存数10体でクリア", done: false }
       ],
-      coreMechanics: "已解锁未首通！标签「水中用」限制，不限机师。",
-      steps: ["点右上角『🌐 联网更新本关攻略』查询水中用高性价比开发机阵容与逐手走位。"]
+      coreMechanics: "锁定中 🔒（需先通关 HARD No.17『水中用／ベテラン』解锁）！解锁后为「水中用」标签限制，不限机师。",
+      steps: ["先打通 HARD No.17『水中用／ベテラン』解锁，再查水中用开发机阵容与アカハナ首回合点杀轴。"]
     },
     {
       id: "E29", code: "EXPERT No.29", diff: "EXPERT", name: "試作機",
@@ -2629,16 +2629,16 @@ window.INITIAL_GAME_DATA = {
       steps: ["先打通 HARD No.27 解锁。"]
     },
     {
-      id: "E25", code: "EXPERT No.25", diff: "EXPERT", name: "機動戦士ガンダムNT（先通 HARD No.31 解锁）",
+      id: "E25", code: "EXPERT No.25", diff: "EXPERT", name: "機動戦士ガンダムNT",
       restrictionType: "series", restrictionValue: "NT", pilotRestricted: true,
-      terrain: "宇宙", status: "locked", phase: 4, recommendedSupporter: "ベルトーチカ・イルマ",
+      terrain: "宇宙", status: "todo", phase: 3, recommendedSupporter: "ベルトーチカ・イルマ",
       missions: [
         { text: "開発ユニット/その他ユニットのみでクリア", done: false },
         { text: "生存数10体でクリア", done: false },
         { text: "タグ「NT-D」のユニットのみでクリア", done: false }
       ],
-      coreMechanics: "锁定中 🔒，先通 HARD No.31 解锁。",
-      steps: ["先打通 HARD No.31 解锁。"]
+      coreMechanics: "已解锁未首通！（HARD No.31 NT 已通关）你已有满级 ULT『ナラティブガンダムC装備(覚醒)』当核心支援！",
+      steps: ["点右上角『🌐 查最新攻略』结合你的 NT 开发机与 ULT 叙事C生成逐手脚本。"]
     },
     {
       id: "E27", code: "EXPERT No.27", diff: "EXPERT", name: "機動戦士ガンダムF91（先通 HARD No.32 解锁）",
@@ -6211,10 +6211,72 @@ window.CloudSync = (function () {
     "u_justice": "p_athrun_s"
   };
 
+  let needsPostBootCloudPush = false;
+
+  // 静默自动数据矫正（v13）：
+  // 1) 自动清理此前因 AI 枚举缺 SR/R/N 误写入的假非(EX) UR 与低稀有度杂兵（保留真(EX) UR 与校准库）
+  // 2) 自动一次性修正 2026-12-15 视频复核出的 7 处永恒之路关卡错标（含 HARD No.17 水中用未通 / H31 已通 / E7,E8,E12,E20,E25,E26）
+  function applyV13AutoCorrection(parsed) {
+    if (!parsed || !parsed.units || !parsed.stages) return false;
+    parsed.meta = parsed.meta || {};
+    let mutated = false;
+
+    // 1) 静默清理所有 AI 误判的非(EX)假 UR 及 N/R/SR 杂兵
+    const KNOWN_NON_EX_UR_RE_FIX = /ル・シーニュ|フェニックス|ザンスパイン|アストレア|ダブル・フィン・ファンネル/;
+    const beforeU = parsed.units.length;
+    parsed.units = parsed.units.filter(u => {
+      const r = String(u.rarity || "").toUpperCase();
+      if (["N", "R", "SR"].includes(r)) return false;
+      if (String(u.id || "").startsWith("u_ai_") && r === "UR" && !/\(EX\)|\bEX\b/i.test(u.name || "") && !KNOWN_NON_EX_UR_RE_FIX.test(u.name || "")) {
+        return false;
+      }
+      return true;
+    });
+    if (parsed.units.length !== beforeU) mutated = true;
+
+    const beforeP = (parsed.pilots || []).length;
+    parsed.pilots = (parsed.pilots || []).filter(p => !["N", "R", "SR"].includes(String(p.rarity || "").toUpperCase()));
+    if (parsed.pilots.length !== beforeP) mutated = true;
+
+    const beforeS = (parsed.supporters || []).length;
+    parsed.supporters = (parsed.supporters || []).filter(s => !["N", "R", "SR"].includes(String(s.rarity || "").toUpperCase()));
+    if (parsed.supporters.length !== beforeS) mutated = true;
+
+    // 2) 一次性修正永恒之路 7 处错标（只执行一次，不覆盖玩家之后新打通的进度）
+    if ((parsed.meta.erFixVersion || 0) < 13) {
+      const initStageMap = new Map(window.INITIAL_GAME_DATA.stages.map(s => [s.id, s]));
+      const fixIds = ["H17", "H31", "E7", "E8", "E12", "E20", "E25", "E26"];
+      for (const id of fixIds) {
+        const tpl = initStageMap.get(id);
+        if (!tpl) continue;
+        const cur = parsed.stages.find(s => s.id === id);
+        if (cur) {
+          cur.name = tpl.name;
+          cur.restrictionType = tpl.restrictionType;
+          cur.restrictionValue = tpl.restrictionValue;
+          cur.pilotRestricted = tpl.pilotRestricted;
+          cur.terrain = tpl.terrain;
+          cur.status = tpl.status;
+          cur.phase = tpl.phase;
+          if (!cur.updatedAt) {
+            cur.coreMechanics = tpl.coreMechanics;
+            cur.steps = deepClone(tpl.steps || []);
+          }
+        } else {
+          parsed.stages.push(deepClone(tpl));
+        }
+      }
+      parsed.meta.erFixVersion = 13;
+      mutated = true;
+    }
+
+    return mutated;
+  }
+
   let state = loadState();
   let activeTab = "dashboard";
   let stageFilter = "all";
-  let selectedStageId = "H31";
+  let selectedStageId = "H17";
   let boxSubTab = "units";
   let boxSearch = "";
 
@@ -6322,6 +6384,10 @@ window.CloudSync = (function () {
             parsed.devSsrProgress = deepClone(initData.devSsrProgress || []);
             const ama = (parsed.storyDevTargets || []).find(x => x.id === "dev_amaterasu");
             if (ama) ama.done = true;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch (_) {}
+          }
+          if (applyV13AutoCorrection(parsed)) {
+            needsPostBootCloudPush = true;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch (_) {}
           }
           return parsed;
@@ -7097,7 +7163,7 @@ window.CloudSync = (function () {
             <tbody>
               ${list.map(u => `
                 <tr>
-                  <td><strong>${u.name}</strong>${u.isNew ? ' <span class="pill pill-new">NEW</span>' : ""}${String(u.id || "").startsWith("u_ai_") ? ' <span class="chip" style="color:#fde68a;border-color:rgba(251,191,36,0.5);">AI录入</span>' : ""}${u.highlight ? `<div class="muted small">${u.highlight}</div>` : ""}</td>
+                  <td><strong>${u.name}</strong>${u.isNew ? ' <span class="pill pill-new">NEW</span>' : ""}${u.highlight ? `<div class="muted small">${u.highlight}</div>` : ""}</td>
                   <td>
                     <select data-unit-rarity="${u.id}" style="padding:2px 4px; font-size:12px;">
                       ${["UR", "ULT", "SSR_SP", "SSR"].map(r => `<option value="${r}" ${u.rarity === r ? "selected" : ""}>${r}</option>`).join("")}
@@ -7184,28 +7250,6 @@ window.CloudSync = (function () {
       `;
     }
 
-    const KNOWN_NON_EX_UR_RE_UI = /ル・シーニュ|フェニックス|ザンスパイン|アストレア|ダブル・フィン・ファンネル/;
-    const aiAddedUnits = state.units.filter(u => String(u.id || "").startsWith("u_ai_"));
-    const aiAddedPilots = state.pilots.filter(p => String(p.id || "").startsWith("p_ai_"));
-    const aiAddedSups = state.supporters.filter(s => String(s.id || "").startsWith("sup_ai_"));
-    const fakeAiUrs = aiAddedUnits.filter(u => u.rarity === "UR" && !/\(EX\)|\bEX\b/i.test(u.name || "") && !KNOWN_NON_EX_UR_RE_UI.test(u.name || ""));
-    const totalAiAdded = aiAddedUnits.length + aiAddedPilots.length + aiAddedSups.length;
-    const aiCleanupHtml = totalAiAdded > 0 ? `
-      <div class="callout" style="margin-bottom:14px; border-color:rgba(251,191,36,0.55); background:rgba(120,53,15,0.22);">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div>
-            <strong style="color:#fde68a;">🧹 检测到 ${totalAiAdded} 条由 AI 识图新增的记录</strong>
-            （机体 ${aiAddedUnits.length} 台${fakeAiUrs.length ? `，其中 <strong style="color:#fca5a5;">${fakeAiUrs.length} 台疑似误判非(EX)假UR</strong>` : ""} / 机师 ${aiAddedPilots.length} / 支援舰 ${aiAddedSups.length}）
-            ${fakeAiUrs.length ? `<div class="muted small" style="margin-top:3px;">示例：${fakeAiUrs.slice(0, 6).map(x => `${x.name}(LV${x.lv})`).join("、")}${fakeAiUrs.length > 6 ? " 等..." : ""}</div>` : ""}
-          </div>
-          <div class="btn-group">
-            ${fakeAiUrs.length ? `<button class="btn btn-sm btn-primary" id="btn-clean-fake-ur">🧹 一键清理 ${fakeAiUrs.length} 台假UR（保留真EX）</button>` : ""}
-            <button class="btn btn-sm btn-danger" id="btn-clean-all-ai">↩ 清除全部 ${totalAiAdded} 条 AI 误录</button>
-          </div>
-        </div>
-      </div>
-    ` : "";
-
     const B = window.ZONE_BANNERS || {};
     container.innerHTML = `
       <div class="zone-hero" style="background-image:url('${B.hangar || ""}')">
@@ -7219,7 +7263,6 @@ window.CloudSync = (function () {
           <button class="btn btn-sm btn-primary" id="btn-open-add-unit">+ 手动录入</button>
         </div>
       </div>
-      ${aiCleanupHtml}
 
       <div class="toolbar">
         <div class="btn-group">
@@ -7751,32 +7794,6 @@ window.CloudSync = (function () {
       if (u && u.stars > 0) { u.stars--; saveState(); renderAll(); }
       return;
     }
-    if (e.target.id === "btn-clean-fake-ur") {
-      const KNOWN_NON_EX_UR_RE_CLEAN = /ル・シーニュ|フェニックス|ザンスパイン|アストレア|ダブル・フィン・ファンネル/;
-      const before = state.units.length;
-      state.units = state.units.filter(u => !(String(u.id || "").startsWith("u_ai_") && u.rarity === "UR" && !/\(EX\)|\bEX\b/i.test(u.name || "") && !KNOWN_NON_EX_UR_RE_CLEAN.test(u.name || "")));
-      const removed = before - state.units.length;
-      saveState();
-      renderAll();
-      showToast(`🧹 已一键清理 ${removed} 台 AI 误判的非(EX)假 UR，你的 UR 数量已恢复正常！`);
-      return;
-    }
-
-    if (e.target.id === "btn-clean-all-ai") {
-      if (confirm("确定清除所有由 AI 识图自动新增的机体/机师/支援舰（保留你原校准好的 91 台主力与手改进度）？")) {
-        const uRemoved = state.units.filter(u => String(u.id || "").startsWith("u_ai_")).length;
-        const pRemoved = state.pilots.filter(p => String(p.id || "").startsWith("p_ai_")).length;
-        const sRemoved = state.supporters.filter(s => String(s.id || "").startsWith("sup_ai_")).length;
-        state.units = state.units.filter(u => !String(u.id || "").startsWith("u_ai_"));
-        state.pilots = state.pilots.filter(p => !String(p.id || "").startsWith("p_ai_"));
-        state.supporters = state.supporters.filter(s => !String(s.id || "").startsWith("sup_ai_"));
-        saveState();
-        renderAll();
-        showToast(`↩ 已清除 ${uRemoved} 机 / ${pRemoved} 人 / ${sRemoved} 舰 AI 录入条目，已恢复纯净校准库！`);
-      }
-      return;
-    }
-
     const delUnit = e.target.closest("[data-del-unit]");
     if (delUnit) {
       if (confirm("确定从本地 Box 中删除这台机体？")) {
@@ -9356,6 +9373,8 @@ window.CloudSync = (function () {
     if (!parsed.towerStages) parsed.towerStages = deepClone(window.INITIAL_GAME_DATA.towerStages || []);
     if (!parsed.storyDevTargets) parsed.storyDevTargets = deepClone(window.INITIAL_GAME_DATA.storyDevTargets || []);
     if (!parsed.liveEventsMeta) parsed.liveEventsMeta = deepClone(window.INITIAL_GAME_DATA.liveEventsMeta);
+    const healed = applyV13AutoCorrection(parsed);
+    parsed.__healedV13 = healed;
     return parsed;
   }
 
@@ -9502,13 +9521,22 @@ window.CloudSync = (function () {
         if (res && res.updated && res.state) {
           const clean = hydrateIncomingState(res.state);
           if (clean) {
+            const healed = Boolean(clean.__healedV13);
+            delete clean.__healedV13;
             state = clean;
-            saveState(true);
+            // 若云端旧档被 v13 自动矫正过，直接回推干净数据到私密 Gist！
+            saveState(!healed);
             renderAll();
-            showToast("☁️ 已自动从云端同步另一台设备的最新进度！");
+            showToast(healed ? "☁️ 已同步并自动矫正云端假UR与永恒之路数据！" : "☁️ 已自动从云端同步另一台设备的最新进度！");
           }
+        } else if (needsPostBootCloudPush) {
+          needsPostBootCloudPush = false;
+          saveState(false);
         }
       }).catch(() => {});
+    } else if (needsPostBootCloudPush) {
+      needsPostBootCloudPush = false;
+      saveState(true);
     }
   }
 
