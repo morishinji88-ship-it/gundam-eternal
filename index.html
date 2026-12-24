@@ -1019,6 +1019,162 @@ tbody tr:last-child td { border-bottom: none; }
   color: #fde68a;
   line-height: 1.35;
 }
+
+/* ==================== v16 Fold 8 折叠屏双开优化 + 3 步抄作业作战台 ==================== */
+.gear-wrap { position: relative; }
+.gear-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 170px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(11, 16, 32, 0.98);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 90;
+}
+.gear-menu button { width: 100%; justify-content: flex-start; text-align: left; }
+.wb-step-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 12px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid var(--border);
+}
+.wb-step-btn {
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+.wb-step-btn.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(37, 99, 235, 0.28));
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #e0f2fe;
+}
+.hw-import-box {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+}
+.hw-import-box summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7dd3fc;
+  user-select: none;
+}
+.squad-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.slot-card {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.slot-card.status-copy { border-color: rgba(52, 211, 153, 0.45); }
+.slot-card.status-replace { border-color: rgba(56, 189, 248, 0.55); }
+.slot-card.status-upgrade { border-color: rgba(251, 191, 36, 0.55); }
+.slot-card.status-dev_needed { border-color: rgba(248, 113, 113, 0.6); background: rgba(127, 29, 29, 0.16); }
+.slot-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+}
+.slot-card-pilot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.2);
+}
+.action-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.action-step-card {
+  padding: 11px 12px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.action-step-card.is-next {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5), 0 6px 18px rgba(14, 165, 233, 0.18);
+  background: rgba(14, 41, 68, 0.65);
+}
+.action-step-card.is-checked {
+  opacity: 0.48;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+.action-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.action-step-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.action-step-foot {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.2);
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.mobile-stage-picker { display: none; margin-bottom: 10px; }
+@media (max-width: 780px) {
+  .app-shell { padding: 8px 8px 36px; }
+  .topbar { padding: 8px 10px; gap: 6px; }
+  .brand h1 { font-size: 14px; }
+  .brand .subtitle { display: none; }
+  .stats-strip { gap: 6px; }
+  .progress-box { min-width: 118px; }
+  .quick-bar { padding: 7px 9px; margin-bottom: 8px; }
+  .quick-examples { display: none; }
+  .nav-tabs { gap: 4px; padding: 4px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+  .tab-btn { font-size: 12px; padding: 6px 9px; white-space: nowrap; }
+  .split-layout { grid-template-columns: 1fr; }
+  .stage-list { display: none; }
+  .mobile-stage-picker { display: flex; gap: 6px; align-items: center; }
+  .squad-cards-grid { grid-template-columns: 1fr; }
+  .action-step-grid { grid-template-columns: 1fr; }
+  .zone-hero { padding: 12px; min-height: auto; }
+  .zone-hero-title { font-size: 16px; }
+}
 .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
 .thumb-del {
   position: absolute;
@@ -1409,12 +1565,17 @@ tbody tr:last-child td { border-bottom: none; }
 
       <div class="header-actions">
         <button class="btn btn-sm btn-ghost" id="btn-open-cloud" title="手机 ↔ 电脑 0 元自动云同步存档（GitHub 私密 Gist）">☁️ 云同步(未开启)</button>
-        <button class="btn btn-sm btn-accent" id="btn-open-ocr" title="拖入游戏截图或录屏视频，本地智能抽帧 + AI 分批识别（支持武装等级）">🎬 截图/录屏同步</button>
-        <button class="btn btn-sm btn-primary" id="btn-copy-ai" title="把最新进度复制成文字，直接发给AI深度排轴">📋 复制进度给 AI</button>
-        <button class="btn btn-sm btn-ghost hidden" id="btn-undo-sync" title="撤销最近一次 AI 批量同步">↩ 撤销同步</button>
-        <button class="btn btn-sm btn-ghost" id="btn-export">导出存档</button>
-        <button class="btn btn-sm btn-ghost" id="btn-import">导入存档</button>
-        <button class="btn btn-sm btn-danger" id="btn-reset">重置快照</button>
+        <button class="btn btn-sm btn-accent" id="btn-open-ocr" title="拖入游戏截图或录屏视频，本地智能抽帧 + AI 分批识别（支持武装等级）">🎬 同步</button>
+        <button class="btn btn-sm btn-ghost hidden" id="btn-undo-sync" title="撤销最近一次 AI 批量同步">↩ 撤销</button>
+        <div class="gear-wrap">
+          <button class="btn btn-sm btn-ghost" id="btn-toggle-gear" title="更多工具（导出/导入/复制给AI/重置）">⚙️ 工具</button>
+          <div id="gear-menu" class="gear-menu hidden">
+            <button class="btn btn-xs btn-primary" id="btn-copy-ai">📋 复制进度给 AI</button>
+            <button class="btn btn-xs btn-ghost" id="btn-export">💾 导出 JSON 存档</button>
+            <button class="btn btn-xs btn-ghost" id="btn-import">📂 导入 JSON 存档</button>
+            <button class="btn btn-xs btn-danger" id="btn-reset">♻️ 重置初始快照</button>
+          </div>
+        </div>
         <input type="file" id="import-file" accept=".json,application/json,text/plain,*/*" class="hidden" />
       </div>
     </header>
@@ -2493,6 +2654,242 @@ window.SquadSubstitutionEngine = (function () {
     return lines.join("\n");
   }
 
+  // ==================== 10机双部队联合求解（1部隊 5机+舰 + 2部隊 5机+舰，自动防重机/重人/重舰！） ====================
+  function solveDualSquad(state, stage, options = {}) {
+    const tacticMode = options.tacticMode || "balanced";
+    const sq1ShipIdx = Number(options.sq1ShipIdx || 0);
+    const sq2ShipIdx = Number(options.sq2ShipIdx || 0);
+
+    const res1 = solveSquadPlans(state, stage, { tacticMode, squadSize: 5 });
+    const plan1 = res1.plans[Math.min(sq1ShipIdx, Math.max(0, res1.plans.length - 1))] || null;
+
+    const usedUnitIds = new Set(plan1 ? plan1.slots.map(s => s.unit.id) : []);
+    const usedPilotIds = new Set(plan1 ? plan1.slots.filter(s => s.pilot).map(s => s.pilot.id) : []);
+    const usedSupId = plan1 && plan1.supporter ? plan1.supporter.id : "";
+
+    // 为第 2 部队过滤掉第 1 部队已用机体/机师/支援舰
+    const stateForSq2 = {
+      ...state,
+      units: (state.units || []).filter(u => !usedUnitIds.has(u.id)),
+      pilots: (state.pilots || []).filter(p => !usedPilotIds.has(p.id)),
+      supporters: (state.supporters || []).filter(s => s.id !== usedSupId)
+    };
+    const res2 = solveSquadPlans(stateForSq2, stage, { tacticMode, squadSize: 5 });
+    const plan2 = res2.plans[Math.min(sq2ShipIdx, Math.max(0, res2.plans.length - 1))] || null;
+
+    return {
+      stage,
+      legalUnitCount: res1.legalUnitCount,
+      legalPilotCount: res1.legalPilotCount,
+      squad1: { plans: res1.plans, activePlan: plan1, activeIdx: Math.min(sq1ShipIdx, Math.max(0, res1.plans.length - 1)) },
+      squad2: { plans: res2.plans, activePlan: plan2, activeIdx: Math.min(sq2ShipIdx, Math.max(0, res2.plans.length - 1)) }
+    };
+  }
+
+  // ==================== 外部作业逐格对照与平替引擎（🟢直接照抄 / 🟡练度提醒 / 🔴缺失自动平替！） ====================
+  function compareHomeworkAgainstBox(state, stage, homework, options = {}) {
+    // homework = { title, sourceUrl, squad1Ship, squad2Ship, slots: [{ squad:1|2, slotNum, unitName, pilotName, roleHint, keyEffect }] }
+    const tacticMode = options.tacticMode || "balanced";
+    const dual = solveDualSquad(state, stage, options);
+    const allBoxUnits = state.units || [];
+    const allBoxPilots = state.pilots || [];
+    const usedSubUnitIds = new Set();
+    const usedSubPilotIds = new Set();
+
+    function findBoxUnit(hwName) {
+      const q = norm(hwName);
+      if (!q || q.length < 2) return null;
+      const hits = allBoxUnits
+        .filter(u => {
+          const nu = norm(u.name.replace(/\s*#\d+$/, ""));
+          return nu === q || (q.length >= 4 && (nu.includes(q) || q.includes(nu)));
+        })
+        .sort((a, b) => ((b.stars || 0) - (a.stars || 0)) || ((b.weaponLv || 0) - (a.weaponLv || 0)) || ((b.lv || 0) - (a.lv || 0)));
+      return hits.find(u => !usedSubUnitIds.has(u.id)) || hits[0] || null;
+    }
+
+    function findBoxPilot(hwName) {
+      const q = norm(hwName);
+      if (!q || q.length < 2) return null;
+      const hits = allBoxPilots
+        .filter(p => {
+          const np = norm(p.name.replace(/\(.*?\)|（.*?）/g, ""));
+          return np === q || (q.length >= 3 && (np.includes(q) || q.includes(np)));
+        })
+        .sort((a, b) => ((b.lv || 0) - (a.lv || 0)));
+      return hits.find(p => !usedSubPilotIds.has(p.id)) || hits[0] || null;
+    }
+
+    // 先收集已持有可直接照抄的格，再为缺失格从本关合法剩余池中智能挑平替（兼顾当前部队舰长 Tag + 缺失武装效果 + 跨系机师）
+    const rawSlots = Array.isArray(homework.slots) ? homework.slots : [];
+    const results = rawSlots.map((hw, idx) => {
+      const sq = hw.squad || (idx < 5 ? 1 : 2);
+      const activeSup = sq === 1 ? (dual.squad1.activePlan && dual.squad1.activePlan.supporter) : (dual.squad2.activePlan && dual.squad2.activePlan.supporter);
+      const ownedU = findBoxUnit(hw.unitName);
+      const ownedP = findBoxPilot(hw.pilotName);
+      const uLegal = ownedU ? isUnitLegal(ownedU, stage) : false;
+      const pLegal = ownedP ? isPilotLegal(ownedP, stage) : false;
+
+      if (ownedU && uLegal) usedSubUnitIds.add(ownedU.id);
+      if (ownedP && pLegal) usedSubPilotIds.add(ownedP.id);
+
+      return { hw, sq, activeSup, ownedU: uLegal ? ownedU : null, ownedP: pLegal ? ownedP : null };
+    });
+
+    const legalUnitPool = allBoxUnits.filter(u => isUnitLegal(u, stage));
+    const legalPilotPool = allBoxPilots.filter(p => isPilotLegal(p, stage));
+
+    const comparedSlots = results.map((r, idx) => {
+      const { hw, sq, activeSup } = r;
+      let finalUnit = r.ownedU;
+      let finalPilot = r.ownedP;
+      let unitStatus = "copy"; // copy | upgrade | replace | dev_needed
+      let pilotStatus = "copy";
+      let unitNote = "";
+      let pilotNote = "";
+
+      if (finalUnit) {
+        if ((finalUnit.lv || 1) < 90) {
+          unitStatus = "upgrade";
+          unitNote = `已有但仅 LV${finalUnit.lv}，建议拉到 LV90+ 或改用平替`;
+        } else {
+          unitStatus = "copy";
+          unitNote = `已持有 LV${finalUnit.lv} ${finalUnit.stars}★ 武装LV${finalUnit.weaponLv || "?"}，可直接照抄！`;
+        }
+      } else {
+        // 从本关剩余合法机体里按：舰长加成 + 原作业关键效果（减防/易伤/MAP/射程5）+ 高星白值 挑最优平替！
+        const hint = `${hw.roleHint || ""} ${hw.keyEffect || ""}`;
+        const needDefDown = /防御|減防|破甲|デバフ/.test(hint);
+        const needBeam = /ビーム/.test(hint);
+        const needPhys = /物理/.test(hint);
+        const needSpec = /特殊/.test(hint);
+        const needMap = /MAP/i.test(hint);
+        const needR5 = /射程5|アウトレンジ/.test(hint);
+        const needTank = /耐久|盾|援防|護衛/.test(hint);
+
+        const bestSub = legalUnitPool
+          .filter(u => !usedSubUnitIds.has(u.id))
+          .map(u => {
+            const wp = analyzeUnitWeapons(u);
+            const shipPct = getShipBonusPct(activeSup, u);
+            const out = computeCombatOutput(u, null, activeSup);
+            let sc = out.rawDmgIndex / 450 + (shipPct > 0 ? 45 + shipPct : 0);
+            if (needDefDown && wp.defDownPct >= 25) sc += 65;
+            if (needBeam && wp.beamVulnPct >= 20) sc += 50;
+            if (needPhys && wp.physVulnPct >= 20) sc += 50;
+            if (needSpec && wp.specVulnPct >= 20) sc += 50;
+            if (needMap && wp.hasMap) sc += 45;
+            if (needR5 && wp.maxRange >= 5) sc += 40;
+            if (needTank && u.role === "耐久") sc += 45;
+            return { u, sc, shipPct, wp };
+          })
+          .sort((a, b) => b.sc - a.sc)[0];
+
+        if (bestSub) {
+          finalUnit = bestSub.u;
+          usedSubUnitIds.add(bestSub.u.id);
+          unitStatus = "replace";
+          unitNote = `缺「${hw.unitName}」→ 用你已有 ${bestSub.u.name} 平替（吃舰 +${bestSub.shipPct}%）`;
+        } else {
+          unitStatus = "dev_needed";
+          unitNote = `仓库无合法平替！需按原作业临时开发/获取「${hw.unitName}」`;
+        }
+      }
+
+      if (finalPilot) {
+        if ((finalPilot.lv || 1) < 80) {
+          pilotStatus = "upgrade";
+          pilotNote = `已有仅 LV${finalPilot.lv}，建议补练`;
+        } else {
+          pilotStatus = "copy";
+          pilotNote = `已有 LV${finalPilot.lv} 直接照抄`;
+        }
+      } else {
+        // 跨类型选最优合法平替机师！
+        const hint = `${hw.roleHint || ""} ${hw.keyEffect || ""}`;
+        const wantSway = /スウェー|必闪|回避/.test(hint);
+        const wantR5 = /レンジ|射程/.test(hint);
+        const wantSupAtk = /支援攻撃|援攻|デバフ/.test(hint);
+        const wantSupDef = /支援防御|援防|耐久|生存/.test(hint);
+        const bestP = legalPilotPool
+          .filter(p => !usedSubPilotIds.has(p.id))
+          .map(p => {
+            const pk = analyzePilotKit(p);
+            let sc = pk.offStat / 25 + (p.rarity === "UR" ? 18 : 8);
+            if (wantSway && pk.hasSway) sc += 40;
+            if (wantR5 && pk.hasRangeBoost) sc += 38;
+            if (wantSupAtk && pk.supAtk >= 1) sc += 25 + pk.supAtk * 12;
+            if (wantSupDef && pk.supDef >= 1) sc += 28 + pk.supDef * 14;
+            if (!wantSupDef && !wantSupAtk) sc += pk.atkBurstPct * 1.2 + pk.csBonus * 22;
+            return { p, sc, pk };
+          })
+          .sort((a, b) => b.sc - a.sc)[0];
+
+        if (bestP) {
+          finalPilot = bestP.p;
+          usedSubPilotIds.add(bestP.p.id);
+          pilotStatus = "replace";
+          const crossTag = (finalUnit && bestP.p.role !== finalUnit.role) ? "（跨系神配）" : "";
+          pilotNote = `缺「${hw.pilotName || "原机师"}」→ 用 ${bestP.p.name}${crossTag} 平替`;
+        } else {
+          pilotStatus = "dev_needed";
+          pilotNote = `需招募/补位「${hw.pilotName || "同条件机师"}」`;
+        }
+      }
+
+      const combat = finalUnit ? computeCombatOutput(finalUnit, finalPilot, activeSup) : null;
+      return {
+        squad: sq,
+        slotNum: hw.slotNum || (idx + 1),
+        hw,
+        unitStatus,
+        pilotStatus,
+        unitNote,
+        pilotNote,
+        unit: finalUnit,
+        pilot: finalPilot,
+        supporter: activeSup,
+        combat
+      };
+    });
+
+    return {
+      homework,
+      dual,
+      comparedSlots,
+      copyCount: comparedSlots.filter(x => x.unitStatus === "copy").length,
+      replaceCount: comparedSlots.filter(x => x.unitStatus === "replace").length,
+      devNeededCount: comparedSlots.filter(x => x.unitStatus === "dev_needed").length
+    };
+  }
+
+  // 把双部队 10 机方案（或作业替换方案）序列化给 AI 写逐手走位
+  function buildDualAiPrompt(dual, stage, hwCompare = null) {
+    const lines = [
+      `【已由真实官方数值引擎锁定本关 100% 合法 10 机最终阵容——严禁 AI 擅自换人或塞入非法机体！】`,
+      `- 关卡：${stage.code} ${stage.name}（限制：${stage.restrictionValue || "无"}${stage.pilotRestrictionTag ? " / 机师:" + stage.pilotRestrictionTag : ""}）`
+    ];
+    if (hwCompare && hwCompare.comparedSlots && hwCompare.comparedSlots.length) {
+      lines.push(`- 基于外部作业「${hwCompare.homework.title || "导入作业"}」完成逐格替换（照抄 ${hwCompare.copyCount} / 平替 ${hwCompare.replaceCount} / 需开发 ${hwCompare.devNeededCount}）：`);
+      for (const s of hwCompare.comparedSlots) {
+        const uStr = s.unit ? `${s.unit.name}(LV${s.unit.lv} ${s.unit.stars}★ 武装LV${s.unit.weaponLv || 3} 舰+${s.combat.shipBonusPct}% 伤害${s.combat.vsF2pPct >= 0 ? "+" : ""}${s.combat.vsF2pPct}%)` : `${s.hw.unitName}[需开发补位]`;
+        const pStr = s.pilot ? `${s.pilot.name}[${s.combat ? s.combat.pk.badges.join("/") : s.pilot.role}]` : `${s.hw.pilotName || "待补位"}`;
+        lines.push(`  ${s.squad}部隊-${s.slotNum}番：${uStr} + ${pStr}（原作业：${s.hw.unitName}/${s.hw.pilotName || "-"}）`);
+      }
+    } else {
+      for (const [label, sqObj] of [["1部隊", dual.squad1], ["2部隊", dual.squad2]]) {
+        const pl = sqObj && sqObj.activePlan;
+        if (!pl) continue;
+        lines.push(`- ${label} 支援舰：${pl.supporter.name}(${pl.supporter.stars}★ ${pl.shipTag} +${pl.shipPct}% · 吃满 ${pl.buffedCount}/${pl.slots.length}台)`);
+        for (const s of pl.slots) {
+          lines.push(`  ${label}-${s.slotNum}番(${s.roleLabel})：${s.unit.name}(LV${s.unit.lv} ${s.unit.stars}★ 武装LV${s.unit.weaponLv || 3} 舰+${s.combat.shipBonusPct}%) + ${s.pilot ? s.pilot.name + "[" + s.combat.pk.badges.join("/") + "]" : "待补位"}`);
+        }
+      }
+    }
+    lines.push(`请严格围绕上述 10 台实装机体与跨系机师，生成 Turn 1 / Turn 2 / Turn 3 逐手走位与确杀算术剧本！`);
+    return lines.join("\n");
+  }
+
   return {
     enrichStateWithOfficialDb,
     isUnitLegal,
@@ -2502,7 +2899,10 @@ window.SquadSubstitutionEngine = (function () {
     analyzePilotKit,
     computeCombatOutput,
     solveSquadPlans,
-    buildAiPromptFromPlan
+    solveDualSquad,
+    compareHomeworkAgainstBox,
+    buildAiPromptFromPlan,
+    buildDualAiPrompt
   };
 })();
 
@@ -6675,6 +7075,93 @@ window.PlannerUpdater = (function () {
     };
   }
 
+  // ==================== 7. 📋 万能作业导入解析器（Game8 一键拉取 / B站·YouTube 截图 / 文字作业） ====================
+  async function importHomeworkFromSource(state, params, onProgress) {
+    const { stage, sourceType = "game8", text = "", url = "", screenshots = [] } = params;
+    const apiKey = getApiKey();
+    const model = getGuideModel();
+    let rawSourceText = String(text || "").trim();
+    let sourceUrl = String(url || (stage && stage.game8Url) || "").trim();
+    let title = `${stage ? stage.code : "新活动"} 外部作业`;
+
+    if (sourceType === "game8") {
+      if (!sourceUrl) {
+        if (onProgress) onProgress("⚡ 正在检索 Game8 对应关卡作业页...");
+        const indexMd = await fetchWikiMarkdown(GAME8_INDEX_URL);
+        const hit = findGame8StageUrl(indexMd, { stageCode: stage && stage.code, stageName: stage && stage.name, diff: stage && stage.diff });
+        if (hit) { sourceUrl = hit.url; title = `Game8: ${hit.text}`; }
+      }
+      if (!sourceUrl) throw new Error("未在 Game8 自动匹配到该关链接，请手动粘贴链接或直接扔 B站/YouTube 截图！");
+      if (onProgress) onProgress("⚡ 正在读取 Game8 作业页推荐阵容...");
+      const md = await fetchWikiMarkdown(sourceUrl);
+      rawSourceText = cleanMarkdownForAi(md, 14000);
+      title = `Game8 推荐作业 (${stage ? stage.code : ""})`;
+    }
+
+    if (!apiKey) {
+      throw new Error("解析作业阵容需要免费的 Gemini API Key（不消耗搜索额度），请先点顶部「🎬 同步」填一次 Key！");
+    }
+
+    if (onProgress) onProgress(`🧠 正在用免费模型 ${model} 拆解作业 10 机 + 10 机师与核心效果...`);
+
+    const prompt = [
+      `你是《SDガンダム ジージェネレーション エターナル》战术拆解助手。`,
+      `请从下方提供的攻略文本或 B站/YouTube 作业阵容截图中，精准提取原攻略使用的【1部隊(1~5番) + 2部隊(6~10番) 机体、机师、支援舰与每格核心职责/关键武装效果】！`,
+      `所有机体名、机师名、支援舰名尽量用日文原名；keyEffect 标出该格核心作用（如「防御力減少35%」「ビーム被ダメ上昇」「射程5」「MAP兵器」「スウェー先手」「支援防御」「主C核爆」）。`,
+      rawSourceText ? `\n【作业原文】\n${rawSourceText.slice(0, 14000)}\n` : "",
+      `请严格只输出一个 JSON 代码块：`,
+      "```json",
+      `{`,
+      `  "title": "作业标题（如 Game8 无课金开发队 / B站3回合速杀轴）",`,
+      `  "squad1Ship": "1部隊支援舰日文名（没写填空）",`,
+      `  "squad2Ship": "2部隊支援舰日文名（没写填空）",`,
+      `  "slots": [`,
+      `    { "squad": 1, "slotNum": 1, "unitName": "机体日文原名", "pilotName": "机师日文原名", "roleHint": "主C/破甲/易伤/援防坦/清杂", "keyEffect": "防御力減少/ビーム被ダメ/射程5/MAP/スウェー/支援防御等" }`,
+      `  ]`,
+      `}`,
+      "```"
+    ].filter(Boolean).join("\n");
+
+    const inputParts = [{ type: "text", text: prompt }];
+    for (const img of screenshots) {
+      inputParts.push({ type: "image", data: img.base64, mime_type: img.mimeType });
+    }
+
+    const data = await callInteractionsWithFallback(apiKey, model, {
+      store: false,
+      input: inputParts
+    }, onProgress, null, { scene: "guide" });
+
+    let outText = "";
+    if (Array.isArray(data.steps)) {
+      for (const st of data.steps) {
+        if (st.type === "model_output" && Array.isArray(st.content)) {
+          for (const pt of st.content) { if (pt.type === "text" && pt.text) outText += pt.text; }
+        }
+      }
+    }
+    if (!outText && Array.isArray(data.outputs)) {
+      for (const o of data.outputs) { if (o.text) outText += o.text; }
+    }
+    const fm = outText.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const cand = fm ? fm[1].trim() : outText.trim();
+    const fb = cand.indexOf("{");
+    const lb = cand.lastIndexOf("}");
+    if (fb === -1 || lb <= fb) throw new Error("未能从该内容中识别出作业阵容，请确认截图包含部队编成画面或粘贴更完整的阵容文字。");
+    const parsed = JSON.parse(cand.slice(fb, lb + 1));
+    if (!Array.isArray(parsed.slots) || parsed.slots.length === 0) {
+      throw new Error("解析结果中没有找到具体机体名单，请补充更清晰的阵容截图或文字。");
+    }
+    return {
+      title: parsed.title || title,
+      sourceUrl,
+      squad1Ship: parsed.squad1Ship || "",
+      squad2Ship: parsed.squad2Ship || "",
+      slots: parsed.slots.slice(0, 10),
+      importedAt: new Date().toISOString().slice(0, 10)
+    };
+  }
+
   return {
     VALID_MODELS,
     DEFAULT_OCR_MODEL,
@@ -6701,7 +7188,8 @@ window.PlannerUpdater = (function () {
     analyzeScreenshotsWithGemini,
     applyDiffItems,
     generateLiveStageGuide,
-    fetchLiveActiveEvents
+    fetchLiveActiveEvents,
+    importHomeworkFromSource
   };
 })();
 
@@ -7083,8 +7571,13 @@ window.CloudSync = (function () {
   let activeTab = "dashboard";
   let stageFilter = "all";
   let selectedStageId = "H17";
+  let stageWorkbenchTab = "plan"; // plan | play | calc
+  let playTurnIdx = 0;
+  let checkedActionKeys = {};
   let subTacticMode = "balanced";
-  let subShipPlanIdx = 0;
+  let sq1ShipPlanIdx = 0;
+  let sq2ShipPlanIdx = 0;
+  let hwPendingImages = [];
   let boxSubTab = "units";
   let boxSearch = "";
 
@@ -7690,10 +8183,24 @@ window.CloudSync = (function () {
     `;
   }
 
+  // 辅助：为逐手跟打卡自动匹配机体缩略图
+  function findIconForActorText(actorText) {
+    const raw = String(actorText || "");
+    if (!raw) return "";
+    const normStr = s => String(s || "").normalize("NFKC").toLowerCase().replace(/[\s　・\-（）\(\)「」【】\[\]/／#0-9番部隊]/g, "");
+    const na = normStr(raw);
+    for (const u of (state.units || [])) {
+      if (!u.icon) continue;
+      const nu = normStr(u.name);
+      if (nu.length >= 4 && na.includes(nu.slice(0, Math.min(nu.length, 8)))) return u.icon;
+    }
+    return "";
+  }
+
   function renderStages() {
     const container = document.getElementById("view-stages");
     const evaluated = state.stages.map(s => ({ stage: s, eval: evaluateStage(s) }));
-    const filtered = evaluated.filter(({ stage, eval: ev }) => {
+    const filtered = evaluated.filter(({ stage }) => {
       if (stageFilter === "HARD") return stage.diff === "HARD" && (stage.status === "todo" || stage.status === "locked");
       if (stageFilter === "EXPERT_TODO") return stage.diff === "EXPERT" && (stage.status === "todo" || stage.status === "locked");
       if (stageFilter === "EXPERT_MISSIONS") return stage.diff === "EXPERT" && stage.status === "cleared";
@@ -7703,8 +8210,12 @@ window.CloudSync = (function () {
 
     if (!filtered.some(x => x.stage.id === selectedStageId) && filtered.length) {
       selectedStageId = filtered[0].stage.id;
+      sq1ShipPlanIdx = 0;
+      sq2ShipPlanIdx = 0;
+      playTurnIdx = 0;
     }
     const active = evaluated.find(x => x.stage.id === selectedStageId) || evaluated[0];
+    const st = active.stage;
 
     const listHtml = filtered.map(({ stage, eval: ev }) => {
       const ms = stage.missions || [];
@@ -7714,7 +8225,7 @@ window.CloudSync = (function () {
         ? `<img class="g8-stage-thumb" src="${stage.icon}" referrerpolicy="no-referrer" loading="lazy" alt="${stage.code}" />`
         : "";
       return `
-      <div class="stage-item ${stage.id === active.stage.id ? "active" : ""} status-${stage.status}" data-select-stage="${stage.id}">
+      <div class="stage-item ${stage.id === st.id ? "active" : ""} status-${stage.status}" data-select-stage="${stage.id}">
         <div class="g8-stage-row">
           ${thumbHtml}
           <div style="flex:1; min-width:0;">
@@ -7730,123 +8241,150 @@ window.CloudSync = (function () {
     `;
     }).join("");
 
-    // ==================== v15 部队级联合平替与伤害验算面板（支援舰耦合 + 武装链审计 + 跨类型机师！） ====================
-    let subEngineHtml = "";
-    if (window.SquadSubstitutionEngine) {
-      const solved = window.SquadSubstitutionEngine.solveSquadPlans(state, active.stage, {
-        tacticMode: subTacticMode,
-        squadSize: 5
-      });
-      if (subShipPlanIdx >= solved.plans.length) subShipPlanIdx = 0;
-      const curPlan = solved.plans[subShipPlanIdx] || null;
-      const tacticBtns = [
-        ["balanced", "⚖️ 综合均衡"],
-        ["boss_nuke", "💥 BOSS核爆(跨系主C+双援攻)"],
-        ["survive_10", "🛡️ 10机存活(跨系援防)"],
-        ["outrange", "🎯 射程5白嫖(跨系射程+1)"]
-      ].map(([k, lbl]) => `<button class="btn btn-xs ${subTacticMode === k ? "btn-primary" : "btn-ghost"}" data-sub-tactic="${k}">${lbl}</button>`).join("");
+    // ==================== 统一 10 机双部队求解 & 外部作业逐格对照（全页唯一一套实装阵容！） ====================
+    const eng = window.SquadSubstitutionEngine;
+    const dual = eng ? eng.solveDualSquad(state, st, {
+      tacticMode: subTacticMode,
+      sq1ShipIdx: sq1ShipPlanIdx,
+      sq2ShipIdx: sq2ShipPlanIdx
+    }) : null;
+    const hwCompare = (eng && st.importedHomework)
+      ? eng.compareHomeworkAgainstBox(state, st, st.importedHomework, {
+          tacticMode: subTacticMode,
+          sq1ShipIdx: sq1ShipPlanIdx,
+          sq2ShipIdx: sq2ShipPlanIdx
+        })
+      : null;
 
-      const shipTabsHtml = solved.plans.map((pl, idx) => `
-        <button type="button" class="ship-plan-tab ${idx === subShipPlanIdx ? "active" : ""}" data-sub-ship-idx="${idx}">
+    // 渲染单个 5 机部队卡片区（无宽表格，完美适配 Fold 8 双开竖屏！）
+    function renderSquadBlock(sqNum, sqObj) {
+      if (!sqObj || !sqObj.plans || !sqObj.plans.length) return "";
+      const plan = sqObj.activePlan || sqObj.plans[0];
+      const shipAttr = sqNum === 1 ? "data-sq1-ship" : "data-sq2-ship";
+      const tabsHtml = sqObj.plans.map((pl, idx) => `
+        <button type="button" class="ship-plan-tab ${idx === sqObj.activeIdx ? "active" : ""}" ${shipAttr}="${idx}">
           ${pl.supporter.icon ? `<img class="g8-thumb g8-thumb-sm" src="${pl.supporter.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
           <div style="min-width:0; flex:1;">
-            <div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${idx === 0 ? "🏆 " : ""}${pl.supporter.name}</div>
-            <div class="muted small">${pl.shipTag} <strong>+${pl.shipPct}%</strong> · 吃满 <strong style="color:${pl.buffedCount >= 4 ? "#6ee7b7" : "#fde68a"};">${pl.buffedCount}/${pl.slots.length}</strong>台</div>
+            <div style="font-size:11.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${idx === 0 ? "🏆 " : ""}${pl.supporter.name}</div>
+            <div class="muted small">${pl.shipTag} <strong>+${pl.shipPct}%</strong> · 吃满 <strong style="color:${pl.buffedCount >= 4 ? "#6ee7b7" : "#fde68a"};">${pl.buffedCount}/${pl.slots.length}</strong></div>
           </div>
         </button>
       `).join("");
 
-      const planBodyHtml = curPlan && curPlan.slots.length > 0 ? `
-        <div class="audit-strip">
-          <span>🛡️ 防御力減少: <strong style="color:${curPlan.audit.maxDefDown >= 25 ? "#6ee7b7" : "#f87171"};">${curPlan.audit.maxDefDown}%</strong></span>
-          <span>⚡ 主C(${curPlan.audit.carryAttr})易伤对齐: <strong style="color:${curPlan.audit.alignedVuln >= 20 ? "#6ee7b7" : "#fde68a"};">+${curPlan.audit.alignedVuln}%</strong></span>
-          <span>📈 破甲综合倍率: <strong style="color:#7dd3fc;">×${curPlan.audit.debuffMult}</strong></span>
-          <span>🎯 最大射程: <strong>${curPlan.audit.maxTeamRange}</strong>${curPlan.audit.hasMap ? " · 含MAP" : ""}</span>
-          <span>⚔️ 援攻×${curPlan.audit.totalSupAtk} · 援防×${curPlan.audit.totalSupDef} · スウェー×${curPlan.audit.swayCount}</span>
-        </div>
-        ${curPlan.warnings.length ? `<div class="muted small" style="color:#fde68a; margin-bottom:10px; line-height:1.5;">⚠️ <strong>替换缺口诊断：</strong>${curPlan.warnings.join(" ｜ ")}</div>` : `<div class="muted small" style="color:#6ee7b7; margin-bottom:10px;">✅ 舰长覆盖 + 破甲链 + 跨系机师均已闭环，可直接上场！</div>`}
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>位置</th><th>合法替换机体（含官方武装效果）</th><th>舰加成</th><th>跨类型最优机师（含技能）</th><th>相对满破开发机伤害</th></tr></thead>
-            <tbody>
-              ${curPlan.slots.map(s => `
-                <tr>
-                  <td><strong>#${s.slotNum}</strong><div class="muted small">${s.roleLabel}</div></td>
-                  <td>
-                    <div class="g8-cell">
-                      ${s.unit.icon ? `<img class="g8-thumb" src="${s.unit.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
-                      <div>
-                        <strong>${s.unit.name}</strong> ${roleBadge(s.unit.role)}
-                        <div class="muted small">LV${s.unit.lv} <span class="star-gold">${starsText(s.unit.stars)}</span> · 武装LV${s.unit.weaponLv || "?"} · 射程${s.combat.effRange}</div>
-                        <div>${s.combat.wp.debuffBadges.map(b => `<span class="wpn-pill debuff">${b}</span>`).join("")}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>${s.combat.shipBonusPct > 0 ? `<span class="dmg-pos">+${s.combat.shipBonusPct}%</span>` : `<span class="dmg-neg">0% 裸吃</span>`}</td>
-                  <td>
-                    ${s.pilot ? `
-                      <div class="g8-cell">
-                        ${s.pilot.icon ? `<img class="g8-thumb g8-thumb-sm" src="${s.pilot.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
-                        <div>
-                          <strong>${s.pilot.name}</strong> ${roleBadge(s.pilot.role)} <span class="muted small">LV${s.pilot.lv}</span>
-                          <div>${s.combat.pk.badges.map(b => `<span class="wpn-pill skill">${b}</span>`).join("")}</div>
-                          ${s.crossReason ? `<span class="cross-badge">${s.crossReason}</span>` : ""}
-                        </div>
-                      </div>
-                    ` : `<span class="muted small">当前合法机师不足，需补位</span>`}
-                  </td>
-                  <td>
-                    <span class="${s.combat.vsF2pPct >= 0 ? "dmg-pos" : "dmg-neg"}">${s.combat.vsF2pPct >= 0 ? "+" : ""}${s.combat.vsF2pPct}%</span>
-                    <div class="muted small">${s.combat.vsF2pPct >= 15 ? "稳超无课金攻略机" : (s.combat.vsF2pPct >= -5 ? "持平可用" : "略低·需补破甲/升武装")}</div>
-                  </td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-        <div class="action-footer" style="margin-top:10px; justify-content:space-between; align-items:center;">
-          <span class="muted small">当前本关合法库存：<strong>${solved.legalUnitCount}</strong> 台机体 / <strong>${solved.legalPilotCount}</strong> 名机师（已含 Game8 全量 Tag & 武装数据）</span>
-          <button type="button" class="btn btn-sm btn-accent" data-lock-sub-plan="${active.stage.id}">🚀 锁定此替换阵容 → 交给 AI 写逐手走位</button>
-        </div>
-      ` : `<p class="muted small">当前已登记库中暂无满足「${active.stage.restrictionValue || "本关限制"}」出击资格的机体（合法机体 0 台 / 合法机师 ${solved.legalPilotCount} 名，例如你的 LV100 ベテラン 机师均可直接上场！），请按下方 Game8 开发机补位阵容先做出核心开发机。</p>`;
+      if (!plan || !plan.slots.length) {
+        return `<div class="muted small" style="margin:6px 0;">${sqNum}部隊：当前仓库已登记符合「${st.restrictionValue || "限制"}」的剩余机体不足，请用同条件开发机补位。</div>`;
+      }
 
-      subEngineHtml = `
-        <div class="sub-engine-box">
-          <div class="panel-head" style="margin-bottom:8px; padding-bottom:6px;">
-            <strong style="font-size:14.5px; color:#7dd3fc;">🔄 部队级联合平替与伤害验算（切支援舰自动重算整队 + 跨系机师）</strong>
-            <div class="btn-group">${tacticBtns}</div>
+      const cardsHtml = plan.slots.map(s => `
+        <div class="slot-card status-copy">
+          <div class="slot-card-top">
+            <span><strong>${sqNum}部隊-${s.slotNum}番</strong> · ${s.roleLabel}</span>
+            <span>
+              ${s.combat.shipBonusPct > 0 ? `<span class="dmg-pos">舰+${s.combat.shipBonusPct}%</span>` : `<span class="dmg-neg">舰0%</span>`}
+              · <span class="${s.combat.vsF2pPct >= 0 ? "dmg-pos" : "dmg-neg"}">伤${s.combat.vsF2pPct >= 0 ? "+" : ""}${s.combat.vsF2pPct}%</span>
+            </span>
           </div>
-          <div class="muted small">点击下方你持有的任意支援舰，立即对比「换舰重配整队吃满 30~44% 加成」vs「保舰微调」的武装破甲链与真实伤害：</div>
-          <div class="ship-plan-tabs">${shipTabsHtml}</div>
-          ${planBodyHtml}
+          <div class="g8-cell">
+            ${s.unit.icon ? `<img class="g8-thumb" src="${s.unit.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+            <div style="min-width:0; flex:1;">
+              <div><strong>${s.unit.name}</strong> ${roleBadge(s.unit.role)}</div>
+              <div class="muted small">LV${s.unit.lv} <span class="star-gold">${starsText(s.unit.stars)}</span> · 武装LV${s.unit.weaponLv || "?"} · 射程${s.combat.effRange}</div>
+              <div>${s.combat.wp.debuffBadges.map(b => `<span class="wpn-pill debuff">${b}</span>`).join("")}</div>
+            </div>
+          </div>
+          <div class="slot-card-pilot">
+            ${s.pilot && s.pilot.icon ? `<img class="g8-thumb g8-thumb-sm" src="${s.pilot.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+            <div style="min-width:0; flex:1;">
+              ${s.pilot
+                ? `<div><strong>${s.pilot.name}</strong> ${roleBadge(s.pilot.role)} <span class="muted small">LV${s.pilot.lv}</span></div>
+                   <div>${s.combat.pk.badges.map(b => `<span class="wpn-pill skill">${b}</span>`).join("")}</div>
+                   ${s.crossReason ? `<span class="cross-badge">${s.crossReason}</span>` : ""}`
+                : `<span class="muted small">同条件合法机师补位</span>`
+              }
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        <div style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong style="font-size:13.5px; color:#7dd3fc;">⚔️ ${sqNum}部隊（5机 + 支援舰联动 · 点击切舰重算整队）</strong>
+            <span class="muted small">防御-${plan.audit.maxDefDown}% · 易伤+${plan.audit.alignedVuln}% (×${plan.audit.debuffMult}) · 射程${plan.audit.maxTeamRange}</span>
+          </div>
+          <div class="ship-plan-tabs">${tabsHtml}</div>
+          ${plan.warnings.length ? `<div class="muted small" style="color:#fde68a; margin-bottom:6px;">⚠️ ${plan.warnings.join(" ｜ ")}</div>` : ""}
+          <div class="squad-cards-grid">${cardsHtml}</div>
         </div>
       `;
     }
 
-    const pairRows = active.eval.pairs.map((p, idx) => `
-      <tr>
-        <td>#${idx + 1}</td>
-        <td><strong>${p.unit.name}</strong> ${roleBadge(p.unit.role)}</td>
-        <td>LV${p.unit.lv} <span class="star-gold">${starsText(p.unit.stars)}</span></td>
-        <td>${p.pilot ? `<strong>${p.pilot.name}</strong> <span class="muted small">(${p.pilot.role} LV${p.pilot.lv})</span>` : `<span class="muted small">同系列开发/招募补位（按${p.unit.role}型选最高值）</span>`}</td>
-      </tr>
-    `).join("");
+    // 渲染外部作业对照卡（🟢照抄 / 🟡补练 / 🔵自动平替 / 🔴需开发！）
+    function renderHomeworkCompareBlock(cmp) {
+      const statusMeta = {
+        copy: { pill: "🟢 直接照抄", cls: "status-copy" },
+        upgrade: { pill: "🟡 已有·建议补练", cls: "status-upgrade" },
+        replace: { pill: "🔵 缺失→已自动平替", cls: "status-replace" },
+        dev_needed: { pill: "🔴 需临时开发/获取", cls: "status-dev_needed" }
+      };
+      const cardsHtml = cmp.comparedSlots.map(s => {
+        const sm = statusMeta[s.unitStatus] || statusMeta.replace;
+        return `
+          <div class="slot-card ${sm.cls}">
+            <div class="slot-card-top">
+              <span><strong>${s.squad}部隊-${s.slotNum}番</strong> · <span style="color:#e2e8f0;">${sm.pill}</span></span>
+              ${s.combat ? `<span>${s.combat.shipBonusPct > 0 ? `<span class="dmg-pos">舰+${s.combat.shipBonusPct}%</span>` : `<span class="dmg-neg">舰0%</span>`} · <span class="${s.combat.vsF2pPct >= 0 ? "dmg-pos" : "dmg-neg"}">伤${s.combat.vsF2pPct >= 0 ? "+" : ""}${s.combat.vsF2pPct}%</span></span>` : ""}
+            </div>
+            <div class="muted small" style="background:rgba(2,6,23,0.45); padding:4px 7px; border-radius:6px;">
+              原作业：<strong>${s.hw.unitName}</strong> / ${s.hw.pilotName || "-"} ${s.hw.keyEffect ? `· 职责:${s.hw.keyEffect}` : ""}
+            </div>
+            ${s.unit ? `
+              <div class="g8-cell">
+                ${s.unit.icon ? `<img class="g8-thumb" src="${s.unit.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                <div style="min-width:0; flex:1;">
+                  <div><strong>${s.unit.name}</strong> ${roleBadge(s.unit.role)}</div>
+                  <div class="muted small">LV${s.unit.lv} <span class="star-gold">${starsText(s.unit.stars)}</span> · 武装LV${s.unit.weaponLv || "?"}</div>
+                  <div>${s.combat ? s.combat.wp.debuffBadges.map(b => `<span class="wpn-pill debuff">${b}</span>`).join("") : ""}</div>
+                </div>
+              </div>
+            ` : `<div style="color:#fca5a5; font-size:12.5px; font-weight:600;">${s.unitNote}</div>`}
+            <div class="slot-card-pilot">
+              ${s.pilot && s.pilot.icon ? `<img class="g8-thumb g8-thumb-sm" src="${s.pilot.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+              <div style="min-width:0; flex:1;">
+                ${s.pilot
+                  ? `<div><strong>${s.pilot.name}</strong> ${roleBadge(s.pilot.role)} <span class="muted small">LV${s.pilot.lv}</span></div>
+                     <div class="muted small">${s.pilotNote}</div>
+                     <div>${s.combat ? s.combat.pk.badges.map(b => `<span class="wpn-pill skill">${b}</span>`).join("") : ""}</div>`
+                  : `<span class="muted small">${s.pilotNote}</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
 
-    const missingSlots = Math.max(0, 10 - active.eval.pairs.length);
+      return `
+        <div class="sub-engine-box">
+          <div class="panel-head" style="margin-bottom:8px; padding-bottom:6px;">
+            <div>
+              <strong style="font-size:14px; color:#7dd3fc;">📋 作业对照平替：${escapeHtml(cmp.homework.title || "已导入作业")}</strong>
+              <div class="muted small" style="margin-top:2px;">🟢 直接照抄 <strong>${cmp.copyCount}</strong> · 🔵 自动平替 <strong>${cmp.replaceCount}</strong> · 🔴 需开发 <strong>${cmp.devNeededCount}</strong></div>
+            </div>
+            <button type="button" class="btn btn-xs btn-ghost" data-clear-hw="${st.id}">✕ 切回纯Box双队</button>
+          </div>
+          <div class="squad-cards-grid">${cardsHtml}</div>
+        </div>
+      `;
+    }
 
-    // 战前关键武装门槛自检面板（明确区分：🔴 必须升满 / 🟡 推荐升 / ⚪ LV1即可省素材）
+    // 精简武装红绿灯（只保留必升/推荐核心）
     let weaponCheckHtml = "";
-    if ((active.stage.weaponChecks && active.stage.weaponChecks.length) || (active.stage.skipWeapons && active.stage.skipWeapons.length)) {
-      let allMet = true;
-      let anyUnset = false;
-      const rows = (active.stage.weaponChecks || []).map(wc => {
+    if (st.weaponChecks && st.weaponChecks.length) {
+      const rows = st.weaponChecks.map(wc => {
         const u = state.units.find(x => x.id === wc.unitId);
         const curLv = u && u.weaponLv ? u.weaponLv : 0;
-        if (curLv === 0) anyUnset = true;
-        if (curLv < wc.targetLv) allMet = false;
         const prioBadge = wc.priority === "must"
-          ? `<span class="pill pill-expert" style="margin-right:6px;">🔴 必升 LV${wc.targetLv}</span>`
-          : `<span class="pill pill-hard" style="margin-right:6px;">🟡 推荐 LV${wc.targetLv}</span>`;
+          ? `<span class="pill pill-expert" style="margin-right:5px;">🔴 必升 LV${wc.targetLv}</span>`
+          : `<span class="pill pill-hard" style="margin-right:5px;">🟡 推荐 LV${wc.targetLv}</span>`;
         const btns = [1, 2, 3, 4, 5].map(lv => {
           const isCur = curLv === lv;
           const cls = isCur ? (lv >= wc.targetLv ? "active-ok" : "active") : "";
@@ -7854,47 +8392,164 @@ window.CloudSync = (function () {
         }).join("");
         return `
           <div class="weapon-check-row">
-            <div style="flex:1; min-width:240px;">
-              <div>${prioBadge}<strong>${wc.label}</strong> <span class="muted small">(${curLv ? `当前 LV${curLv}` : "尚未核对"})</span></div>
-              ${wc.why ? `<div class="muted small" style="margin-top:2px;">理由：${wc.why}</div>` : ""}
+            <div style="flex:1; min-width:180px;">
+              <div>${prioBadge}<strong>${wc.label}</strong> <span class="muted small">(当前${curLv ? "LV" + curLv : "未填"})</span></div>
             </div>
             <div class="wpn-btn-group">${btns}</div>
           </div>
         `;
       }).join("");
-
-      const skipHtml = active.stage.skipWeapons && active.stage.skipWeapons.length ? `
-        <div style="margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(148,163,184,0.08); border:1px solid var(--border); font-size:12px;">
-          <strong style="color:#cbd5e1;">⚪ 省素材红线（以下机体/武装 LV1 即可，绝不要浪费强化素材！）：</strong>
-          <ul style="margin:4px 0 0 18px; color:var(--muted); display:flex; flex-direction:column; gap:3px;">
-            ${active.stage.skipWeapons.map(sk => `<li>${sk}</li>`).join("")}
-          </ul>
-        </div>
-      ` : "";
-
-      const verdictHtml = (active.stage.weaponChecks && active.stage.weaponChecks.length) ? (allMet
-        ? `<div class="fallback-box is-ok"><strong>🟢 必升与推荐武装全部达标！</strong> 你的斩杀线与减防倍率已足够，直接照下方<strong>「逐手行动指令书」</strong>出击即可。</div>`
-        : `<div class="fallback-box">
-             <strong>🟡 ${anyUnset ? "请点选上方关键武装当前等级（其他未列出的武装全部不用管）" : "检测到必升/推荐武装未达门槛"}：</strong>
-             <ul style="margin:6px 0 0 18px; display:flex; flex-direction:column; gap:4px;">
-               ${(active.stage.lowWeaponFallback || ["建议优先把标红的必升武装点至推荐等级后再冲速杀轴。"]).map(t => `<li>${t}</li>`).join("")}
-             </ul>
-           </div>`) : "";
-
       weaponCheckHtml = `
         <div class="weapon-check-panel">
-          <div class="panel-head" style="margin-bottom:6px;">
-            <strong style="font-size:14px;">🔧 本关武装强化红绿灯（明确哪些必满 LV5、哪些 LV1 即可省素材）</strong>
-            <span class="muted small">只需点选本关列出的少数核心武装</span>
+          <div class="panel-head" style="margin-bottom:6px; padding-bottom:4px;">
+            <strong style="font-size:13px;">🔧 战前只需确认这 ${st.weaponChecks.length} 个核心武装（其余全 LV1 即可！）</strong>
           </div>
           ${rows}
-          ${skipHtml}
-          ${verdictHtml}
         </div>
       `;
     }
 
-    const B = window.ZONE_BANNERS || {};
+    // ==================== Tab 1: 🔄 抄作业 & 配队 ====================
+    const hwImporterHtml = `
+      <details class="hw-import-box"${st.importedHomework ? "" : ""}>
+        <summary>📋 抄外部作业算平替（一键拉 Game8 / 扔 B站·YouTube 截图 / 贴文字）</summary>
+        <div style="margin-top:9px; display:flex; flex-direction:column; gap:8px;">
+          <div class="btn-group" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs btn-primary" data-hw-import-game8="${st.id}">⚡ 一键拉本关 Game8 作业算平替</button>
+            <button type="button" class="btn btn-xs btn-accent" id="btn-hw-pick-img">🖼️ 选 B站/YouTube 作业截图</button>
+            <input type="file" id="hw-file-input" accept="image/*" multiple class="hidden" />
+            <span id="hw-img-badge" class="muted small">${hwPendingImages.length ? `已选 ${hwPendingImages.length} 张作业图` : ""}</span>
+          </div>
+          <textarea id="hw-paste-text" rows="2" placeholder="也可直接粘贴 B站/YouTube/Game8 作业阵容文字或链接（选填）..."></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span id="hw-import-status" class="muted small">拆解后自动用你的真实官方图鉴算平替与舰长联动</span>
+            <button type="button" class="btn btn-xs btn-primary" data-hw-import-custom="${st.id}">🔍 解析截图/文字并算平替</button>
+          </div>
+        </div>
+      </details>
+    `;
+
+    const tacticBtns = [
+      ["balanced", "⚖️ 均衡"],
+      ["boss_nuke", "💥 核爆(双援攻)"],
+      ["survive_10", "🛡️ 10存活(援防)"],
+      ["outrange", "🎯 射程5"]
+    ].map(([k, lbl]) => `<button class="btn btn-xs ${subTacticMode === k ? "btn-primary" : "btn-ghost"}" data-sub-tactic="${k}">${lbl}</button>`).join("");
+
+    // 若本关暂无合法已登记机体（如 H17 水中用）且有 Game8 实查开发补位阵容，则直接展示合法开发阵容卡！
+    const devFallbackCards = (dual && dual.legalUnitCount === 0 && st.deployment && st.deployment.length) ? `
+      <div class="sub-engine-box">
+        <div class="panel-head" style="margin-bottom:6px; padding-bottom:6px;">
+          <strong style="font-size:13.5px; color:#7dd3fc;">🧩 本关 100% 合法实查通关阵容（你的 ${dual.legalPilotCount} 名满级合法机师可直接上场！）</strong>
+        </div>
+        <div class="squad-cards-grid">
+          ${st.deployment.map(d => `
+            <div class="slot-card status-dev_needed">
+              <div class="slot-card-top"><strong>${d.slot}</strong><span class="muted small">${d.op || ""}</span></div>
+              <div><strong>${d.unit}</strong></div>
+              <div class="muted small">机师：${d.pilot} · 武装：${d.weaponFocus || "-"}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : "";
+
+    const step1Html = `
+      ${hwImporterHtml}
+      ${hwCompare
+        ? renderHomeworkCompareBlock(hwCompare)
+        : (dual && dual.legalUnitCount > 0 ? `
+            <div class="sub-engine-box">
+              <div class="panel-head" style="margin-bottom:8px; padding-bottom:6px;">
+                <strong style="font-size:13.5px; color:#7dd3fc;">⚔️ 唯一实装 10 机双部队（已过滤非法机体 · 跨系机师已解耦）</strong>
+                <div class="btn-group">${tacticBtns}</div>
+              </div>
+              ${renderSquadBlock(1, dual.squad1)}
+              ${renderSquadBlock(2, dual.squad2)}
+            </div>
+          ` : devFallbackCards)
+      }
+      ${weaponCheckHtml}
+      <div class="action-footer" style="margin-top:12px; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-sm btn-accent" data-lock-sub-plan="${st.id}">🚀 按这套 10 机生成 / 重写逐手跟打卡</button>
+        <button type="button" class="btn btn-sm btn-primary" data-wb-tab="play">🎮 下一步：进入步进跟打 →</button>
+      </div>
+    `;
+
+    // ==================== Tab 2: 🎮 步进跟打（Fold 8 折叠屏双开单手跟打大卡片！） ====================
+    const turns = Array.isArray(st.turnScripts) ? st.turnScripts : [];
+    let step2Html = "";
+    if (turns.length > 0) {
+      if (playTurnIdx >= turns.length) playTurnIdx = 0;
+      const curTurn = turns[playTurnIdx];
+      const actions = curTurn.actions || [];
+      let totalActs = 0, doneActs = 0;
+      turns.forEach((tb, ti) => (tb.actions || []).forEach((_, ai) => {
+        totalActs++;
+        if (checkedActionKeys[`${st.id}|${ti}|${ai}`]) doneActs++;
+      }));
+      const firstUncheckedIdx = actions.findIndex((_, ai) => !checkedActionKeys[`${st.id}|${playTurnIdx}|${ai}`]);
+
+      const turnTabsHtml = turns.map((tb, ti) => {
+        const tDone = (tb.actions || []).every((_, ai) => checkedActionKeys[`${st.id}|${ti}|${ai}`]);
+        return `<button type="button" class="btn btn-xs ${ti === playTurnIdx ? "btn-primary" : "btn-ghost"}" data-play-turn="${ti}">${tDone ? "✅ " : ""}Turn ${ti + 1}</button>`;
+      }).join("");
+
+      const actionCardsHtml = actions.map((a, ai) => {
+        const key = `${st.id}|${playTurnIdx}|${ai}`;
+        const isDone = Boolean(checkedActionKeys[key]);
+        const isNext = !isDone && ai === firstUncheckedIdx;
+        const iconUrl = findIconForActorText(a.actor);
+        return `
+          <div class="action-step-card ${isDone ? "is-checked" : (isNext ? "is-next" : "")}" data-toggle-action="${key}">
+            <div class="action-step-head">
+              <div class="g8-cell" style="min-width:0; flex:1;">
+                <span class="order-pill">${a.order || (ai + 1) + "手"}</span>
+                ${iconUrl ? `<img class="g8-thumb g8-thumb-sm" src="${iconUrl}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                <strong style="font-size:13px; line-height:1.3;">${a.actor}</strong>
+              </div>
+              <span style="font-size:16px; flex-shrink:0;">${isDone ? "✅" : (isNext ? "▶️" : "⬜")}</span>
+            </div>
+            <div class="action-step-grid">
+              <div><span class="muted small">📍 走位：</span>${a.move || "-"}</div>
+              <div><span class="muted small">⚡ スキル：</span><span class="tag-skill">${a.skills || "なし"}</span></div>
+              <div><span class="muted small">🔫 武装：</span><span class="tag-wpn">${a.weapon || "-"}</span></div>
+              <div><span class="muted small">🎯 目标：</span><span class="tag-target">${a.target || "-"}</span></div>
+            </div>
+            ${a.supportSetting ? `<div class="action-step-foot">🛡️ <strong>支援/再动：</strong>${a.supportSetting}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      step2Html = `
+        <div class="panel-head" style="margin-bottom:8px; padding-bottom:6px;">
+          <div class="btn-group">${turnTabsHtml}</div>
+          <div class="btn-group">
+            <span class="muted small">进度 ${doneActs}/${totalActs}</span>
+            <button type="button" class="btn btn-xs btn-ghost" data-reset-play="${st.id}">↺ 重置</button>
+          </div>
+        </div>
+        <div class="muted small" style="margin-bottom:8px; color:#7dd3fc;"><strong>${curTurn.turn}</strong>（点击任意卡片打勾进入下一手）</div>
+        <div class="action-step-list">${actionCardsHtml}</div>
+        <div class="action-footer" style="margin-top:12px; justify-content:space-between;">
+          <button type="button" class="btn btn-xs btn-ghost" data-wb-tab="plan">← 回第 1 步调阵容</button>
+          <button type="button" class="btn btn-xs btn-accent" data-lock-sub-plan="${st.id}">🔄 按当前替换阵容重写逐手卡</button>
+        </div>
+      `;
+    } else {
+      step2Html = `
+        <div class="callout prep" style="margin-bottom:10px;">
+          <strong>本关尚未生成「一步一卡」逐手跟打剧本</strong><br/>
+          <span class="muted small">先在第 1 步确认好你的 10 机替换阵容，再点下方按钮一键生成 Turn 1~3 单手跟打卡片！</span>
+        </div>
+        <ol class="step-list" style="margin-bottom:12px;">
+          ${(st.steps || []).map(s => `<li>${s}</li>`).join("")}
+        </ol>
+        <button type="button" class="btn btn-accent" style="width:100%;" data-lock-sub-plan="${st.id}">🚀 按第 1 步 10 机阵容生成逐手跟打卡</button>
+      `;
+    }
+
+    // ==================== Tab 3: 📐 验算 & 成就（收起不干扰抄作业！） ====================
     const clearedCnt = getClearedCount();
     const remHardCount = state.stages.filter(s => s.diff === "HARD" && (s.status === "todo" || s.status === "locked")).length;
     const remExpertCount = state.stages.filter(s => s.diff === "EXPERT" && (s.status === "todo" || s.status === "locked")).length;
@@ -7902,8 +8557,6 @@ window.CloudSync = (function () {
     const expertClearedCnt = 33 - remExpertCount;
     const computedTotalCleared = 25 + hardClearedCnt + expertClearedCnt;
     const parityDiff = computedTotalCleared - clearedCnt;
-
-    // 前置解锁因果自动校验（若前置 HARD 未通，对应 EXPERT 不应处于已通状态；若前置 HARD 已通，对应 EXPERT 不应锁定）
     const lockConflicts = [];
     const reqMap = (window.ETERNAL_ROAD_OFFICIAL_MAP && window.ETERNAL_ROAD_OFFICIAL_MAP.UNLOCK_REQUIRES_HARD) || {};
     for (const [exNum, hNum] of Object.entries(reqMap)) {
@@ -7911,186 +8564,125 @@ window.CloudSync = (function () {
       const exSt = state.stages.find(s => s.diff === "EXPERT" && new RegExp(`No\\.?${exNum}\\b`).test(s.code));
       if (!exSt) continue;
       const hardCleared = !hSt || hSt.status === "done" || hSt.status === "cleared";
-      if (!hardCleared && (exSt.status === "done" || exSt.status === "cleared")) {
-        lockConflicts.push(`EXPERT No.${exNum} 标为已通，但前置 HARD No.${hNum} 未通`);
-      } else if (hardCleared && exSt.status === "locked") {
-        lockConflicts.push(`HARD No.${hNum} 已通，但 EXPERT No.${exNum} 仍标锁定`);
-      }
+      if (!hardCleared && (exSt.status === "done" || exSt.status === "cleared")) lockConflicts.push(`EXPERT No.${exNum} 标已通但 HARD No.${hNum} 未通`);
+      else if (hardCleared && exSt.status === "locked") lockConflicts.push(`HARD No.${hNum} 已通但 EXPERT No.${exNum} 仍锁定`);
     }
-
     const parityOk = parityDiff === 0 && lockConflicts.length === 0;
-    const parityBarHtml = `
-      <div class="callout" style="margin-bottom:12px; padding:9px 12px; font-size:12.5px; border-color:${parityOk ? "rgba(52,211,153,0.45)" : "rgba(248,113,113,0.65)"}; background:${parityOk ? "rgba(6,95,70,0.18)" : "rgba(127,29,29,0.28)"};">
+
+    const step3Html = `
+      ${st.damageCalc && st.damageCalc.length ? `
+        <div class="calc-box">
+          <strong style="font-size:13.5px; color:#7dd3fc;">📐 伤害与斩杀线算术推演</strong>
+          <ul>${st.damageCalc.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+      ` : ""}
+      ${st.missions && st.missions.length ? `
+        <div class="weapon-check-panel" style="border-color:rgba(251,191,36,0.38);">
+          <div class="panel-head" style="margin-bottom:6px; padding-bottom:6px;">
+            <strong style="font-size:13px; color:#fcd34d;">🏅 本关イベントミッション</strong>
+            <span class="muted small">已完成 ${st.missions.filter(m => m.done).length}/${st.missions.length}</span>
+          </div>
+          <div class="daily-list">
+            ${st.missions.map((m, idx) => `
+              <label class="daily-item ${m.done ? "is-done" : ""}" style="padding:7px 10px;">
+                <input type="checkbox" data-stage-mission-id="${st.id}" data-stage-mission-idx="${idx}" ${m.done ? "checked" : ""} />
+                <span>${m.text}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      ` : ""}
+      ${st.skipWeapons && st.skipWeapons.length ? `
+        <div class="callout" style="margin-bottom:10px; font-size:12.5px;">
+          <strong>⚪ 省素材红线（LV1 即可）：</strong>
+          <ul style="margin:4px 0 0 18px; color:var(--muted);">${st.skipWeapons.map(sk => `<li>${sk}</li>`).join("")}</ul>
+        </div>
+      ` : ""}
+      <div class="callout" style="margin-bottom:10px; font-size:12px; border-color:${parityOk ? "rgba(52,211,153,0.45)" : "rgba(248,113,113,0.65)"};">
         ${parityOk
-          ? `<strong style="color:#6ee7b7;">✅ 94 关财务对账通过：</strong>NORMAL 25/25 + HARD ${hardClearedCnt}/36（剩 ${remHardCount} 关）+ EXPERT ${expertClearedCnt}/33（剩 ${remExpertCount} 关）= <strong>${computedTotalCleared} / 94</strong>（与总进度一致，解锁前置零冲突）`
-          : `<strong style="color:#fca5a5;">⚠️ 94 关对账发现出入：</strong>列表合计 ${computedTotalCleared} 关（25N+${hardClearedCnt}H+${expertClearedCnt}E）vs 顶部总进度 ${clearedCnt}/94${parityDiff !== 0 ? `（差 ${parityDiff > 0 ? "+" : ""}${parityDiff} 关）` : ""}${lockConflicts.length ? ` · 因果冲突：${lockConflicts.join("；")}` : ""}`
-        }
+          ? `✅ <strong>94 关对账通过：</strong>25N + ${hardClearedCnt}H + ${expertClearedCnt}E = <strong>${computedTotalCleared}/94</strong>（解锁前置零冲突）`
+          : `⚠️ <strong>对账出入：</strong>合计 ${computedTotalCleared} vs ${clearedCnt}/94 ${lockConflicts.join("；")}`}
       </div>
+      ${st.sources && st.sources.length ? `
+        <div class="muted small" style="padding:8px 10px; background:var(--surface-2); border-radius:8px;">
+          <strong>🔗 参考攻略：</strong>
+          ${st.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener" style="color:#60a5fa; margin-right:10px; text-decoration:underline;">${s.title}</a>`).join("")}
+        </div>
+      ` : ""}
     `;
+
+    const B = window.ZONE_BANNERS || {};
+    const mobileOptions = filtered.map(({ stage }) => `<option value="${stage.id}" ${stage.id === st.id ? "selected" : ""}>${stage.code} · ${stage.name} (${stage.status === "done" ? "✅全达成" : (stage.status === "cleared" ? "首通" : (stage.status === "locked" ? "🔒锁" : "未通"))})</option>`).join("");
 
     container.innerHTML = `
       <div class="zone-hero" style="background-image:url('${B.eternal_road || ""}')">
         <div>
-          <div class="zone-hero-kicker">ETERNAL ROAD // ENDGAME TACTICAL ARCHIVE</div>
-          <div class="zone-hero-title">🔥 エターナルロード（永恒之路）</div>
-          <div class="zone-hero-desc">当前实机校准进度 <strong>${clearedCnt} / 94</strong>（NORMAL 25/25 · 剩 ${remHardCount} 关 HARD · 剩 ${remExpertCount} 关未首通 EXPERT），内置官方 94 关权威字典与自动对账防错。</div>
+          <div class="zone-hero-kicker">ETERNAL ROAD // 3-STEP COPY-GUIDE WORKBENCH</div>
+          <div class="zone-hero-title">🔥 エターナルロード（${clearedCnt}/94）</div>
+          <div class="zone-hero-desc">剩 <strong>${remHardCount}</strong> HARD · 剩 <strong>${remExpertCount}</strong> 未首通 EXPERT · 专为折叠屏双开打造的 3 步抄作业作战台。</div>
         </div>
         <div class="zone-hero-right">
-          <button class="btn btn-sm btn-accent" id="btn-add-stage">🌐 + 联网新建永恒之路攻略</button>
+          <button class="btn btn-sm btn-accent" id="btn-add-stage">🌐 + 新建攻略</button>
         </div>
       </div>
-
-      ${parityBarHtml}
 
       <div class="toolbar">
         <div class="btn-group">
           ${[
-            ["all", "全部关卡"],
-            ["HARD", `剩余 HARD (${remHardCount})`],
-            ["EXPERT_TODO", `未首通 EXPERT (${remExpertCount})`],
-            ["EXPERT_MISSIONS", "已首通待补成就"],
-            ["done", "全成就毕业"]
-          ].map(([k, label]) => `<button class="btn btn-sm ${stageFilter === k ? "btn-primary" : "btn-ghost"}" data-stage-filter="${k}">${label}</button>`).join("")}
+            ["all", "全部"],
+            ["HARD", `剩HARD(${remHardCount})`],
+            ["EXPERT_TODO", `未通EX(${remExpertCount})`],
+            ["EXPERT_MISSIONS", "待补成就"],
+            ["done", "全毕业"]
+          ].map(([k, label]) => `<button class="btn btn-xs ${stageFilter === k ? "btn-primary" : "btn-ghost"}" data-stage-filter="${k}">${label}</button>`).join("")}
         </div>
+      </div>
+
+      <!-- Fold 8 折叠屏双开专用：顶部 1 行极速切关，绝不占满 3 屏！ -->
+      <div class="mobile-stage-picker">
+        <select id="mobile-stage-select" style="flex:1; font-weight:600;">${mobileOptions}</select>
       </div>
 
       <div class="split-layout">
         <div class="stage-list">${listHtml || `<p class="muted">当前筛选下没有关卡</p>`}</div>
 
         <div class="stage-detail panel">
-          <div class="panel-head">
-            <div>
-              <span class="pill ${active.stage.diff === "HARD" ? "pill-hard" : "pill-expert"}">${active.stage.code}</span>
-              ${active.stage.updatedAt ? `<span class="pill pill-new" style="margin-left:6px;">🌐 已联网定制 ${active.stage.updatedAt}</span>` : ""}
-              <h2 style="margin-top:6px;">${active.stage.name}</h2>
+          <div class="panel-head" style="margin-bottom:8px;">
+            <div class="g8-cell" style="min-width:0; flex:1;">
+              ${st.icon ? `<img class="g8-stage-thumb" src="${st.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+              <div style="min-width:0;">
+                <span class="pill ${st.diff === "HARD" ? "pill-hard" : "pill-expert"}">${st.code}</span>
+                ${st.updatedAt ? `<span class="pill pill-new" style="margin-left:4px;">已定制</span>` : ""}
+                <h2 style="margin-top:4px; font-size:16px;">${st.name}</h2>
+              </div>
             </div>
-            <div class="status-switch" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-              <button class="btn btn-xs btn-accent" data-refresh-live-guide="${active.stage.id}" title="带入你最新Box和武装，实时联网重算本关攻略">🌐 联网更新本关攻略</button>
-              <select id="stage-status-select" data-stage-id="${active.stage.id}">
-                <option value="todo" ${active.stage.status === "todo" ? "selected" : ""}>未通关</option>
-                <option value="cleared" ${active.stage.status === "cleared" ? "selected" : ""}>已首通（待补全成就）</option>
-                <option value="done" ${active.stage.status === "done" ? "selected" : ""}>全成就达成 ✅</option>
-                <option value="locked" ${active.stage.status === "locked" ? "selected" : ""}>锁定中</option>
+            <div class="status-switch">
+              <select id="stage-status-select" data-stage-id="${st.id}" style="font-size:12px;">
+                <option value="todo" ${st.status === "todo" ? "selected" : ""}>未通关</option>
+                <option value="cleared" ${st.status === "cleared" ? "selected" : ""}>已首通</option>
+                <option value="done" ${st.status === "done" ? "selected" : ""}>全达成 ✅</option>
+                <option value="locked" ${st.status === "locked" ? "selected" : ""}>🔒锁定</option>
               </select>
             </div>
           </div>
 
-          <div class="info-strip">
-            <span><strong>限制：</strong>${active.stage.restrictionType === "series" ? (SERIES_LABELS[active.stage.restrictionValue] || active.stage.restrictionValue) + " 作品" : (active.stage.restrictionType === "tag" ? "「" + active.stage.restrictionValue + "」标签" : (active.stage.restrictionValue || "无限制"))}（${active.stage.pilotRestricted ? (active.stage.pilotRestrictionTag ? `机师限定「${active.stage.pilotRestrictionTag}」标签` : "机师亦受限") : "机师完全自由！"}）</span>
-            <span><strong>地形：</strong>${active.stage.terrain}</span>
-            <span><strong>推荐支援舰：</strong>${active.stage.recommendedSupporter}</span>
+          <div class="info-strip" style="font-size:12px;">
+            <span><strong>限制：</strong>${st.restrictionType === "series" ? (SERIES_LABELS[st.restrictionValue] || st.restrictionValue) : (st.restrictionValue || "无限制")}${st.pilotRestricted ? (st.pilotRestrictionTag ? ` / 机师:${st.pilotRestrictionTag}` : " / 机师受限") : " / 机师自由"}</span>
+            <span><strong>地形：</strong>${st.terrain}</span>
           </div>
 
-          <div class="callout ${active.eval.statusClass}">
-            <strong>实时备战评估（${active.eval.readiness}%）：</strong>${active.eval.statusText}<br/>
-            <span class="muted small">核心机制：${active.stage.coreMechanics}</span>
+          <div class="wb-step-tabs">
+            <button type="button" class="wb-step-btn ${stageWorkbenchTab === "plan" ? "active" : ""}" data-wb-tab="plan">1. 🔄 抄作业 & 配队</button>
+            <button type="button" class="wb-step-btn ${stageWorkbenchTab === "play" ? "active" : ""}" data-wb-tab="play">2. 🎮 步进跟打${turns.length ? ` (${turns.length}T)` : ""}</button>
+            <button type="button" class="wb-step-btn ${stageWorkbenchTab === "calc" ? "active" : ""}" data-wb-tab="calc">3. 📐 验算 & 成就</button>
           </div>
 
-          ${active.stage.missions && active.stage.missions.length ? `
-            <div class="weapon-check-panel" style="border-color: rgba(251, 191, 36, 0.38);">
-              <div class="panel-head" style="margin-bottom:6px; padding-bottom:6px;">
-                <strong style="font-size:13.5px; color:#fcd34d;">🏅 本关イベントミッション（成就任务清单 · 已按 12-15 录屏同步）</strong>
-                <span class="muted small">已完成 ${active.stage.missions.filter(m => m.done).length} / ${active.stage.missions.length}</span>
-              </div>
-              <div class="daily-list">
-                ${active.stage.missions.map((m, idx) => `
-                  <label class="daily-item ${m.done ? "is-done" : ""}" style="padding:7px 10px;">
-                    <input type="checkbox" data-stage-mission-id="${active.stage.id}" data-stage-mission-idx="${idx}" ${m.done ? "checked" : ""} />
-                    <span>${m.text}</span>
-                  </label>
-                `).join("")}
-              </div>
-            </div>
-          ` : ""}
-
-          ${weaponCheckHtml}
-
-          ${subEngineHtml}
-
-          ${active.stage.damageCalc && active.stage.damageCalc.length ? `
-            <div class="calc-box">
-              <strong style="font-size:14px; color:#7dd3fc;">📐 伤害与斩杀线算术推演（回合预算 & 确杀计算）</strong>
-              <ul>
-                ${active.stage.damageCalc.map(c => `<li>${c}</li>`).join("")}
-              </ul>
-            </div>
-          ` : ""}
-
-          ${active.stage.deployment && active.stage.deployment.length ? `
-            <h3>🎯 AI 定制战前精准排位（含 OP 与关键武装）</h3>
-            <div class="table-wrap" style="margin-bottom:14px;">
-              <table>
-                <thead><tr><th>编位</th><th>机体</th><th>驾驶员</th><th>推荐 OP</th><th>核心武装设定</th></tr></thead>
-                <tbody>
-                  ${active.stage.deployment.map(d => `
-                    <tr${d.illegalWarning ? ' style="background:rgba(127,29,29,0.28);"' : ""}>
-                      <td><strong>${d.slot}</strong></td>
-                      <td><strong>${d.unit}</strong>${d.illegalWarning ? `<div style="color:#fca5a5; font-size:11.5px; margin-top:3px;">${d.illegalWarning}</div>` : ""}</td>
-                      <td>${d.pilot}</td>
-                      <td class="small muted">${d.op || "-"}</td>
-                      <td class="small tag-wpn">${d.weaponFocus || "-"}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          ` : ""}
-
-          ${active.stage.turnScripts && active.stage.turnScripts.length ? `
-            <h3>🕹️ 逐手行动指令书（严格按出手顺序：站位 → 技能 → 切武装 → 打谁 → 支援设定）</h3>
-            ${active.stage.turnScripts.map(tb => `
-              <div class="turn-block">
-                <div class="turn-header">${tb.turn}</div>
-                <div class="table-wrap">
-                  <table class="turn-table">
-                    <thead><tr><th>顺序</th><th>出手单位</th><th>站位与移动</th><th>技能 & 切换武装</th><th>攻击目标</th><th>支援设定 / 再动要点</th></tr></thead>
-                    <tbody>
-                      ${(tb.actions || []).map(a => `
-                        <tr>
-                          <td><span class="order-pill">${a.order}</span></td>
-                          <td><strong>${a.actor}</strong></td>
-                          <td>${a.move}</td>
-                          <td><div class="tag-skill">技能：${a.skills || "无"}</div><div class="tag-wpn">武装：${a.weapon || "-"}</div></td>
-                          <td class="tag-target">${a.target}</td>
-                          <td class="tag-sup">${a.supportSetting || "-"}</td>
-                        </tr>
-                      `).join("")}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            `).join("")}
-          ` : `
-            <div class="panel-head" style="margin-top:12px;">
-              <h3 style="margin:0;">📋 策略总览步骤</h3>
-              <button class="btn btn-xs btn-accent" data-refresh-live-guide="${active.stage.id}">🌐 一键联网生成本关「逐手顺序 + 伤害算式」</button>
-            </div>
-            <ol class="step-list">
-              ${active.stage.steps.map(st => `<li>${st}</li>`).join("")}
-            </ol>
-          `}
-
-          ${active.stage.sources && active.stage.sources.length ? `
-            <div class="muted small" style="margin:-6px 0 14px; padding:8px 10px; background:var(--surface-2); border-radius:8px;">
-              <strong>🔗 联网检索参考来源：</strong>
-              ${active.stage.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener" style="color:#60a5fa; margin-right:10px; text-decoration:underline;">${s.title}</a>`).join("")}
-            </div>
-          ` : ""}
-
-          <h3>🤖 按你当前 Box 自动生成的合法出战名单（已自动排除不合法跨系列机体/机师）</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>编位</th><th>合法出战机体</th><th>练度</th><th>自动配对机师</th></tr></thead>
-              <tbody>
-                ${pairRows || `<tr><td colspan="4" class="muted">Box 记录中暂未录入该系列主力，请先在「我的Box」补充对应开发SSR。</td></tr>`}
-              </tbody>
-            </table>
-          </div>
-          ${missingSlots > 0 ? `<p class="muted small" style="margin-top:8px;">其余 ${missingSlots} 格请在游戏内点本关「出撃対象」补入同系列高破开发 SSR（优先 1~2 台带支援防御的耐久坦 + 降防/降攻工具人）。</p>` : ""}
+          ${stageWorkbenchTab === "plan" ? step1Html : (stageWorkbenchTab === "play" ? step2Html : step3Html)}
         </div>
       </div>
     `;
   }
+
 
   function renderBox() {
     const container = document.getElementById("view-box");
@@ -8262,17 +8854,23 @@ window.CloudSync = (function () {
     `;
   }
 
-  // 辅助渲染自定义活动/世代之塔攻略卡片（完整支持 10机排位 + 伤害算式 + 逐手指令书）
+  // 辅助渲染自定义活动/世代之塔攻略卡片（Fold 8 竖屏卡片化 + 点击打勾跟打，零横向滚动！）
   function renderCustomGuideCard(g, zoneKind) {
     const deployHtml = g.deployment && g.deployment.length ? `
       <h3>🎯 10机精准排位</h3>
-      <div class="table-wrap" style="margin-bottom:12px;">
-        <table>
-          <thead><tr><th>编位</th><th>机体</th><th>驾驶员</th><th>OP</th><th>核心武装</th></tr></thead>
-          <tbody>
-            ${g.deployment.map(d => `<tr><td><strong>${d.slot}</strong></td><td><strong>${d.unit}</strong></td><td>${d.pilot}</td><td class="small muted">${d.op || "-"}</td><td class="small tag-wpn">${d.weaponFocus || "-"}</td></tr>`).join("")}
-          </tbody>
-        </table>
+      <div class="squad-cards-grid" style="margin-bottom:12px;">
+        ${g.deployment.map(d => {
+          const icon = findIconForActorText(d.unit);
+          return `
+          <div class="slot-card status-copy">
+            <div class="slot-card-top"><strong>${d.slot}</strong><span class="muted small">${d.op || ""}</span></div>
+            <div class="g8-cell">
+              ${icon ? `<img class="g8-thumb g8-thumb-sm" src="${icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+              <div><strong>${d.unit}</strong><div class="muted small">机师：${d.pilot} · ${d.weaponFocus || "-"}</div></div>
+            </div>
+          </div>
+        `;
+        }).join("")}
       </div>
     ` : "";
     const calcHtml = g.damageCalc && g.damageCalc.length ? `
@@ -8282,26 +8880,35 @@ window.CloudSync = (function () {
       </div>
     ` : "";
     const turnHtml = g.turnScripts && g.turnScripts.length ? `
-      <h3>🕹️ 逐手行动指令书</h3>
-      ${g.turnScripts.map(tb => `
-        <div class="turn-block">
-          <div class="turn-header">${tb.turn}</div>
-          <div class="table-wrap">
-            <table class="turn-table">
-              <thead><tr><th>顺序</th><th>出手单位</th><th>站位与移动</th><th>技能 & 切换武装</th><th>攻击目标</th><th>支援设定</th></tr></thead>
-              <tbody>
-                ${(tb.actions || []).map(a => `
-                  <tr>
-                    <td><span class="order-pill">${a.order}</span></td>
-                    <td><strong>${a.actor}</strong></td>
-                    <td>${a.move}</td>
-                    <td><div class="tag-skill">スキル：${a.skills || "なし"}</div><div class="tag-wpn">武装：${a.weapon || "-"}</div></td>
-                    <td class="tag-target">${a.target}</td>
-                    <td class="tag-sup">${a.supportSetting || "-"}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
+      <h3>🎮 步进跟打卡（点击打勾）</h3>
+      ${g.turnScripts.map((tb, ti) => `
+        <div class="turn-block" style="margin-bottom:10px;">
+          <div class="turn-header" style="margin-bottom:6px;">${tb.turn}</div>
+          <div class="action-step-list">
+            ${(tb.actions || []).map((a, ai) => {
+              const key = `${g.id}|${ti}|${ai}`;
+              const isDone = Boolean(checkedActionKeys[key]);
+              const icon = findIconForActorText(a.actor);
+              return `
+              <div class="action-step-card ${isDone ? "is-checked" : ""}" data-toggle-action="${key}">
+                <div class="action-step-head">
+                  <div class="g8-cell" style="min-width:0; flex:1;">
+                    <span class="order-pill">${a.order || (ai + 1) + "手"}</span>
+                    ${icon ? `<img class="g8-thumb g8-thumb-sm" src="${icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                    <strong style="font-size:12.5px;">${a.actor}</strong>
+                  </div>
+                  <span>${isDone ? "✅" : "⬜"}</span>
+                </div>
+                <div class="action-step-grid">
+                  <div><span class="muted small">📍 走位：</span>${a.move || "-"}</div>
+                  <div><span class="muted small">⚡ スキル：</span><span class="tag-skill">${a.skills || "なし"}</span></div>
+                  <div><span class="muted small">🔫 武装：</span><span class="tag-wpn">${a.weapon || "-"}</span></div>
+                  <div><span class="muted small">🎯 目标：</span><span class="tag-target">${a.target || "-"}</span></div>
+                </div>
+                ${a.supportSetting ? `<div class="action-step-foot">🛡️ ${a.supportSetting}</div>` : ""}
+              </div>
+            `;
+            }).join("")}
           </div>
         </div>
       `).join("")}
@@ -8756,6 +9363,9 @@ window.CloudSync = (function () {
     const selStage = e.target.closest("[data-select-stage]");
     if (selStage) {
       selectedStageId = selStage.dataset.selectStage;
+      sq1ShipPlanIdx = 0;
+      sq2ShipPlanIdx = 0;
+      playTurnIdx = 0;
       renderAll();
       return;
     }
@@ -8941,18 +9551,156 @@ window.CloudSync = (function () {
       return;
     }
 
-    const subTacticBtn = e.target.closest("[data-sub-tactic]");
-    if (subTacticBtn) {
-      subTacticMode = subTacticBtn.dataset.subTactic;
-      subShipPlanIdx = 0;
+    // 顶栏 ⚙️ 工具菜单切换
+    const gearBtn = e.target.closest("#btn-toggle-gear");
+    const gearMenu = document.getElementById("gear-menu");
+    if (gearBtn && gearMenu) {
+      gearMenu.classList.toggle("hidden");
+      return;
+    }
+    if (gearMenu && !gearMenu.classList.contains("hidden") && (!e.target.closest("#gear-menu") || e.target.closest("#gear-menu button, #gear-menu label"))) {
+      gearMenu.classList.add("hidden");
+    }
+
+    // 3 步抄作业作战台切换
+    const wbTab = e.target.closest("[data-wb-tab]");
+    if (wbTab) {
+      stageWorkbenchTab = wbTab.dataset.wbTab;
       renderStages();
       return;
     }
 
-    const subShipTab = e.target.closest("[data-sub-ship-idx]");
-    if (subShipTab) {
-      subShipPlanIdx = Number(subShipTab.dataset.subShipIdx) || 0;
+    const subTacticBtn = e.target.closest("[data-sub-tactic]");
+    if (subTacticBtn) {
+      subTacticMode = subTacticBtn.dataset.subTactic;
+      sq1ShipPlanIdx = 0;
+      sq2ShipPlanIdx = 0;
       renderStages();
+      return;
+    }
+
+    const sq1Btn = e.target.closest("[data-sq1-ship]");
+    if (sq1Btn) {
+      sq1ShipPlanIdx = Number(sq1Btn.dataset.sq1Ship) || 0;
+      sq2ShipPlanIdx = 0;
+      renderStages();
+      return;
+    }
+
+    const sq2Btn = e.target.closest("[data-sq2-ship]");
+    if (sq2Btn) {
+      sq2ShipPlanIdx = Number(sq2Btn.dataset.sq2Ship) || 0;
+      renderStages();
+      return;
+    }
+
+    const playTurnBtn = e.target.closest("[data-play-turn]");
+    if (playTurnBtn) {
+      playTurnIdx = Number(playTurnBtn.dataset.playTurn) || 0;
+      renderStages();
+      return;
+    }
+
+    const toggleActCard = e.target.closest("[data-toggle-action]");
+    if (toggleActCard) {
+      const k = toggleActCard.dataset.toggleAction;
+      checkedActionKeys[k] = !checkedActionKeys[k];
+      if (activeTab === "stages") renderStages();
+      else if (activeTab === "events") renderEvents();
+      else if (activeTab === "tower") renderTower();
+      return;
+    }
+
+    const resetPlayBtn = e.target.closest("[data-reset-play]");
+    if (resetPlayBtn) {
+      const sid = resetPlayBtn.dataset.resetPlay;
+      Object.keys(checkedActionKeys).forEach(k => { if (k.startsWith(sid + "|")) delete checkedActionKeys[k]; });
+      playTurnIdx = 0;
+      renderStages();
+      showToast("已重置本关步进跟打勾选");
+      return;
+    }
+
+    if (e.target.id === "btn-hw-pick-img") {
+      const fi = document.getElementById("hw-file-input");
+      if (fi) fi.click();
+      return;
+    }
+
+    const clearHwBtn = e.target.closest("[data-clear-hw]");
+    if (clearHwBtn) {
+      const st = state.stages.find(s => s.id === clearHwBtn.dataset.clearHw);
+      if (st) {
+        delete st.importedHomework;
+        hwPendingImages = [];
+        saveState();
+        renderStages();
+        showToast("已切回纯 Box 双部队模式");
+      }
+      return;
+    }
+
+    const hwGame8Btn = e.target.closest("[data-hw-import-game8]");
+    if (hwGame8Btn && window.PlannerUpdater && window.PlannerUpdater.importHomeworkFromSource) {
+      const st = state.stages.find(s => s.id === hwGame8Btn.dataset.hwImportGame8);
+      if (!st) return;
+      const statusEl = document.getElementById("hw-import-status");
+      hwGame8Btn.disabled = true;
+      (async () => {
+        try {
+          const hw = await window.PlannerUpdater.importHomeworkFromSource(state, {
+            stage: st,
+            sourceType: "game8",
+            url: st.game8Url || ""
+          }, (msg) => { if (statusEl) statusEl.textContent = msg; showToast(msg); });
+          st.importedHomework = hw;
+          saveState();
+          renderStages();
+          showToast(`✅ 已拆解 Game8 作业（${hw.slots.length} 格）并完成逐格平替对比！`);
+        } catch (err) {
+          if (statusEl) statusEl.textContent = "❌ " + err.message;
+          showErrorModal(err, { title: "⚠️ 拉取 Game8 作业失败" });
+        } finally {
+          hwGame8Btn.disabled = false;
+        }
+      })();
+      return;
+    }
+
+    const hwCustomBtn = e.target.closest("[data-hw-import-custom]");
+    if (hwCustomBtn && window.PlannerUpdater && window.PlannerUpdater.importHomeworkFromSource) {
+      const st = state.stages.find(s => s.id === hwCustomBtn.dataset.hwImportCustom);
+      if (!st) return;
+      const ta = document.getElementById("hw-paste-text");
+      const rawText = ta ? ta.value.trim() : "";
+      if (!rawText && hwPendingImages.length === 0) {
+        showToast("请先选 1 张 B站/YouTube 作业截图，或粘贴文字/链接！");
+        return;
+      }
+      const isUrlOnly = /^https?:\/\/\S+$/i.test(rawText);
+      const statusEl = document.getElementById("hw-import-status");
+      hwCustomBtn.disabled = true;
+      (async () => {
+        try {
+          const hw = await window.PlannerUpdater.importHomeworkFromSource(state, {
+            stage: st,
+            sourceType: isUrlOnly ? "game8" : "custom",
+            url: isUrlOnly ? rawText : "",
+            text: isUrlOnly ? "" : rawText,
+            screenshots: hwPendingImages
+          }, (msg) => { if (statusEl) statusEl.textContent = msg; });
+          st.importedHomework = hw;
+          hwPendingImages = [];
+          saveState();
+          renderStages();
+          showToast(`✅ 已拆解作业（${hw.slots.length} 格）并自动标出照抄/平替结果！`);
+        } catch (err) {
+          if (statusEl) statusEl.textContent = "❌ " + err.message;
+          showErrorModal(err, { title: "⚠️ 解析外部作业失败" });
+        } finally {
+          hwCustomBtn.disabled = false;
+        }
+      })();
       return;
     }
 
@@ -8960,14 +9708,24 @@ window.CloudSync = (function () {
     if (lockSubBtn && window.SquadSubstitutionEngine) {
       const st = state.stages.find(s => s.id === lockSubBtn.dataset.lockSubPlan);
       if (st) {
-        const solved = window.SquadSubstitutionEngine.solveSquadPlans(state, st, { tacticMode: subTacticMode, squadSize: 5 });
-        const plan = solved.plans[subShipPlanIdx] || solved.plans[0];
+        const dual = window.SquadSubstitutionEngine.solveDualSquad(state, st, {
+          tacticMode: subTacticMode,
+          sq1ShipIdx: sq1ShipPlanIdx,
+          sq2ShipIdx: sq2ShipPlanIdx
+        });
+        const hwCmp = st.importedHomework
+          ? window.SquadSubstitutionEngine.compareHomeworkAgainstBox(state, st, st.importedHomework, {
+              tacticMode: subTacticMode,
+              sq1ShipIdx: sq1ShipPlanIdx,
+              sq2ShipIdx: sq2ShipPlanIdx
+            })
+          : null;
         openLiveGuideModal(st);
         const notesEl = document.getElementById("lg-notes");
-        if (notesEl && plan) {
-          notesEl.value = window.SquadSubstitutionEngine.buildAiPromptFromPlan(plan, st);
+        if (notesEl) {
+          notesEl.value = window.SquadSubstitutionEngine.buildDualAiPrompt(dual, st, hwCmp);
         }
-        showToast("🚀 已将这套 100% 合法的替换方案锁入攻略生成器，直接点生成即可出逐手走位！");
+        showToast("🚀 已锁定 10 机实装替换方案，直接点生成即可出「一步一卡」逐手跟打！");
       }
       return;
     }
@@ -9041,6 +9799,35 @@ window.CloudSync = (function () {
   });
 
   document.addEventListener("change", (e) => {
+    if (e.target.id === "mobile-stage-select") {
+      selectedStageId = e.target.value;
+      sq1ShipPlanIdx = 0;
+      sq2ShipPlanIdx = 0;
+      playTurnIdx = 0;
+      renderStages();
+      return;
+    }
+    if (e.target.id === "hw-file-input") {
+      const files = Array.from(e.target.files || []).slice(0, 2);
+      if (files.length && window.PlannerUpdater && window.PlannerUpdater.compressImageToBase64) {
+        const badge = document.getElementById("hw-img-badge");
+        if (badge) badge.textContent = "⏳ 正在压缩作业截图...";
+        Promise.all(files.map(f => window.PlannerUpdater.compressImageToBase64(f)))
+          .then(imgs => {
+            hwPendingImages = imgs;
+            const b = document.getElementById("hw-img-badge");
+            if (b) b.textContent = `✅ 已选 ${imgs.length} 张作业图`;
+            showToast(`已载入 ${imgs.length} 张作业截图，点「🔍 解析截图/文字并算平替」即可！`);
+          })
+          .catch(err => {
+            const b = document.getElementById("hw-img-badge");
+            if (b) b.textContent = "❌ 图片读取失败";
+            showToast("图片读取失败：" + err.message);
+          });
+      }
+      e.target.value = "";
+      return;
+    }
     if (e.target.id === "dev-ssr-series-select") {
       devSsrSeriesFilter = e.target.value;
       renderStory();
@@ -10224,8 +11011,10 @@ window.CloudSync = (function () {
         modal.classList.add("hidden");
         activeTab = "stages";
         stageFilter = "all";
+        stageWorkbenchTab = "play";
+        playTurnIdx = 0;
         renderAll();
-        showToast(`🌐 已联网生成并保存「${result.code}」专属攻略！`);
+        showToast(`🌐 已联网生成并保存「${result.code}」专属攻略，已直达步进跟打！`);
       } catch (err) {
         status.textContent = "❌ " + err.message;
         showErrorModal(err, {
