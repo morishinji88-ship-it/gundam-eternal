@@ -929,6 +929,96 @@ tbody tr:last-child td { border-bottom: none; }
   gap: 6px;
   margin-top: 8px;
 }
+
+/* ==================== v15 官方图鉴缩略图 & 部队级联合平替验算引擎 ==================== */
+.g8-cell { display: flex; align-items: center; gap: 9px; }
+.g8-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.9);
+}
+.g8-thumb-sm { width: 32px; height: 32px; border-radius: 6px; }
+.g8-stage-row { display: flex; align-items: center; gap: 9px; }
+.g8-stage-thumb {
+  width: 36px;
+  height: 52px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.9);
+}
+.wpn-pill {
+  display: inline-block;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  margin: 2px 3px 0 0;
+  white-space: nowrap;
+}
+.wpn-pill.debuff { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.42); }
+.wpn-pill.skill { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.38); }
+.wpn-pill.vet { background: rgba(251, 191, 36, 0.18); color: #fde68a; border-color: rgba(251, 191, 36, 0.45); }
+.sub-engine-box {
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(10, 17, 34, 0.95));
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.ship-plan-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.ship-plan-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ship-plan-tab:hover { border-color: rgba(56, 189, 248, 0.6); }
+.ship-plan-tab.active {
+  background: rgba(14, 116, 144, 0.25);
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+.audit-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.dmg-pos { color: #34d399; font-weight: 700; }
+.dmg-neg { color: #f87171; font-weight: 700; }
+.cross-badge {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #fde68a;
+  line-height: 1.35;
+}
 .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
 .thumb-del {
   position: absolute;
@@ -1868,6 +1958,554 @@ window.ZONE_BANNERS = {
   <script>
 // 《SD高达 G世代 永恒》个人全游戏策略数据（2026-12 实时快照）
 // 所有数据均严格基于你已核对的 Box 截图与对话纠错记录构建
+
+window.OFFICIAL_GAME8_DB = {"units":{"s_sf_dev_ssp":{"seriesList":["機動戦士ガンダムSEED DESTINY"],"url":"https://game8.jp/ggene-eternal/753843","def":8450,"mob":9915,"tags":["ガンダム","主人公","堅牢","エース機","オルタナティブシリーズ","SEEDシリーズ","オーブ","白色","SSR以下"],"icon":"https://img.game8.jp/12609206/bac0c1f5523af7517e25d3c28dfdc068.webp/show","atk":9335,"weapons":[{"name":"MA-M02Gシュペールラケルタビームサーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"MA-M21KF高エネルギービームライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":3960,"en":20,"debuffs":[],"eff":""},{"name":"EQFU-3Xスーパードラグーン機動兵装ウイング","attr":"特殊","range":"2-4","maxRange":4,"power":5280,"en":33,"debuffs":["防御力減少30%"],"eff":"敵に「防御力30%減少」を付与(1ターン)"},{"name":"フルバーストモード","attr":"特殊","range":"2-5","maxRange":5,"power":6000,"en":38,"debuffs":["特殊被ダメ+20%"],"eff":"敵に「特殊武装による被ダメージ20%上昇」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":85764,"mov":5},"s_devil_ssr":{"seriesList":["機動武闘伝Gガンダム"],"url":"https://game8.jp/ggene-eternal/724008","def":8143,"mob":9031,"tags":["ガンダム","堅牢","オルタナティブシリーズ","専用機","デビルガンダム軍団","モビル・トレース・システム","赤色","SSR以下","重撃"],"icon":"https://img.game8.jp/11817039/f5d6eda08f44076220acc84c32d3a934.webp/show","atk":13392,"weapons":[{"name":"デビルオーダー","attr":"特殊","range":"MAP","maxRange":0,"power":4200,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"デビルフィンガー","attr":"特殊","range":"1-2","maxRange":2,"power":5400,"en":33,"debuffs":[],"eff":"自身の残HPが少ないほど武装POWERが上昇(最大10%上昇)"},{"name":"ガンダムヘッド","attr":"特殊","range":"2-4","maxRange":4,"power":4560,"en":25,"debuffs":[],"eff":""},{"name":"メガデビルフラッシュ","attr":"ビーム","range":"2-4","maxRange":4,"power":5520,"en":35,"debuffs":[],"eff":"自身の残HPが多いほど武装POWERが上昇(最大15%)"}],"terrain":"◯ー◯ー◯","hp":85022,"mov":5},"u_kampfer":{"seriesList":["機動戦士ガンダム","機動戦士ガンダム0800 ポケットの中の戦争"],"url":"https://game8.jp/ggene-eternal/748443","def":9583,"mob":10145,"tags":["宇宙世紀シリーズ","電光石火","モノアイ","試作機","ジオン公国軍"],"icon":"https://img.game8.jp/12076934/1fd18ba046e3fc959ad26de073e64901.webp/show","atk":13357,"weapons":[{"name":"一斉射撃","attr":"物理","range":"MAP","maxRange":0,"power":4920,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中 / 戦闘開始時、自身のMPが多いほど武装POWERが上昇(最大12%上昇)"},{"name":"シュツルム・ファウスト","attr":"物理","range":"1-3","maxRange":3,"power":4440,"en":23,"debuffs":[],"eff":""},{"name":"チェーン・マイン","attr":"物理","range":"1-3","maxRange":3,"power":5280,"en":29,"debuffs":[],"eff":""},{"name":"専用ショットガン EX","attr":"物理・特殊","range":"1-3","maxRange":3,"power":7320,"en":50,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵から近いほど武装POWERが上昇(最大17%上昇)"},{"name":"専用ショットガン","attr":"物理","range":"2-4","maxRange":4,"power":4200,"en":21,"debuffs":[],"eff":""}],"terrain":"◯ー◯ー△","hp":89940,"mov":5},"s_destiny_dev":{"seriesList":["機動戦士ガンダムSEED DESTINY"],"url":"https://game8.jp/ggene-eternal/702816","def":11388,"mob":7593,"tags":["ガンダム","主人公","エース機","電光石火","オルタナティブシリーズ","SEEDシリーズ","ザフト","白色","SSR以下"],"icon":"https://img.game8.jp/11511398/45db769b99562d4a512131bfcca0848c.png/show","atk":8535,"weapons":[{"name":"MMI-714 アロンダイトビームソード","attr":"ビーム","range":"1-2","maxRange":2,"power":4920,"en":27,"debuffs":[],"eff":""},{"name":"MA-BAR73/S 高エネルギービームライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":4200,"en":22,"debuffs":[],"eff":""},{"name":"エクストリームブラストモード","attr":"特殊","range":"1-3","maxRange":3,"power":5400,"en":34,"debuffs":["攻撃力減少25%"],"eff":"敵に「攻撃力25%減少」を付与(1ターン)"},{"name":"M2000GX 高エネルギー長射程ビーム砲","attr":"ビーム","range":"3-4","maxRange":4,"power":4680,"en":27,"debuffs":[],"eff":"敵に「物理武装POWER25%減少」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":103283,"mov":5},"u_astraea_f":{"seriesList":["機動戦士ガンダム"],"url":"https://game8.jp/ggene-eternal/683286","def":10040,"mob":8978,"tags":["宇宙世紀シリーズ","ガンダム","主人公","地球連邦軍(宇宙世紀)","堅牢","エース機","疾風迅雷","白色"],"icon":"https://img.game8.jp/11259886/105ce9a943d0797788dcf061ed6b3e93.jpeg/show","atk":10886,"weapons":[{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":3960,"en":18,"debuffs":[],"eff":""},{"name":"ビーム・ライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"ハイパー・バズーカ","attr":"物理","range":"2-4","maxRange":4,"power":4200,"en":24,"debuffs":[],"eff":"敵に「機動力25%減少」を付与(1ターン)"},{"name":"ビーム・サーベルEX","attr":"ビーム・物理","range":"1-4","maxRange":4,"power":6240,"en":42,"debuffs":["攻撃力減少35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵に「攻撃力35%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":151599,"mov":4},"u_urube_ult":{"seriesList":["機動武闘伝Gガンダム"],"url":"https://game8.jp/ggene-eternal/724007","def":5933,"mob":6303,"tags":["ガンダム","一撃必殺","オルタナティブシリーズ","専用機","各国代表","モビル・トレース・システム","白色","SSR以下","アルティメット"],"icon":"https://img.game8.jp/11817033/cc47889e3451310715b63a082eb1d53d.webp/show","atk":6577,"weapons":[{"name":"格闘","attr":"物理","range":"1-1","maxRange":1,"power":5160,"en":28,"debuffs":[],"eff":""},{"name":"太刀","attr":"物理","range":"1-2","maxRange":2,"power":4680,"en":27,"debuffs":["防御力減少20%"],"eff":"敵に「防御力20%減少」を付与(1ターン)"},{"name":"太刀(投擲)","attr":"物理","range":"2-4","maxRange":4,"power":4440,"en":27,"debuffs":["特殊被ダメ+30%"],"eff":"敵に「特殊武装による被ダメージ30%上昇」を付与(1ターン)"}],"terrain":"◯ー◯ー◯","hp":58922,"mov":4},"u_char_zaku":{"seriesList":["機動戦士ガンダム","機動戦士ガンダム THE ORIGIN"],"url":"https://game8.jp/ggene-eternal/692717","def":9538,"mob":10669,"tags":["宇宙世紀シリーズ","主人公","突破力","モノアイ","専用機","ジオン公国軍","赤色","ザク"],"icon":"https://img.game8.jp/11450507/313185c9c8c1f5a078c67f5783f2ca0b.jpeg/show","atk":16740,"weapons":[{"name":"キック","attr":"物理","range":"1-2","maxRange":2,"power":4920,"en":28,"debuffs":[],"eff":"敵から近いほど武装PWERが上昇(最大12%上昇)"},{"name":"MS用バズーカA2型","attr":"物理","range":"2-4","maxRange":4,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"MS用対艦ライフル","attr":"物理","range":"4-4","maxRange":4,"power":5400,"en":29,"debuffs":[],"eff":""},{"name":"MS用対艦ライフルEX","attr":"物理・特殊","range":"1-4","maxRange":4,"power":6960,"en":47,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 自身の残HPが多いほど武装POWERが上昇(最大17%上昇)"}],"terrain":"◯ー◯ー△","hp":90720,"mov":5},"u_belphegor_ult":{"seriesList":["機動新世紀ガンダムX"],"url":"https://game8.jp/ggene-eternal/759493","def":5957,"mob":6211,"tags":["ガンダム","堅牢","ニュータイプ専用機","オルタナティブシリーズ","G GENERATIONシリーズ","地球連邦軍(X)","白色","フラッシュシステム","SSR以下","アルティメット"],"icon":"https://img.game8.jp/12254696/29b2f7a7397131bc4279f96a380292d6.webp/show","atk":7857,"weapons":[{"name":"大出力ビームサーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4920,"en":28,"debuffs":[],"eff":"自身の残HPが少ないほど武装POWERが上昇(最大10%上昇)"},{"name":"リミッター解除","attr":"特殊","range":"1-3","maxRange":3,"power":6000,"en":37,"debuffs":[],"eff":"自身のクリティカルダメージが30%上昇"},{"name":"ソニックスマッシュ砲","attr":"特殊","range":"3-4","maxRange":4,"power":5040,"en":28,"debuffs":[],"eff":""}],"terrain":"◯△◯ー△","hp":56693,"mov":4},"s_red_gundam":{"seriesList":["機動戦士ガンダム","機動戦士Gundam GQuuuuuuX(ジークアクス)"],"url":"https://game8.jp/ggene-eternal/684162","def":8523,"mob":9401,"tags":["宇宙世紀シリーズ","ガンダム","サイコミュ","エース機","電光石火","ジオン公国軍","強敵襲来","赤色","SSR以下"],"icon":"https://img.game8.jp/11371741/e52687c9e2ed62367871812e529f018e.jpeg/show","atk":9382,"weapons":[{"name":"ハンマー","attr":"物理","range":"1-2","maxRange":2,"power":3960,"en":22,"debuffs":["物理被ダメ+20%"],"eff":"敵に「物理武装による被ダメージ20%上昇」を付与(1ターン)"},{"name":"頭部バルカン","attr":"物理","range":"1-2","maxRange":2,"power":3360,"en":16,"debuffs":[],"eff":""},{"name":"ビット","attr":"特殊","range":"3-5","maxRange":5,"power":4680,"en":28,"debuffs":["防御力減少30%"],"eff":"敵に「防御力30%減少」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":85738,"mov":4},"s_nu_ssr":{"seriesList":["機動戦士ガンダム 逆襲のシャア","CCA-MSV"],"url":"https://game8.jp/ggene-eternal/702807","def":11311,"mob":7659,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","地球連邦軍(宇宙世紀)","堅牢","ニュータイプ専用機","白色","SSR以下"],"icon":"https://img.game8.jp/11511357/7c3b7381dd9e5a0b00460c1ef5bb7760.png/show","atk":8554,"weapons":[{"name":"ハイパー・メガ・バズーカ・ランチャー","attr":"ビーム","range":"MAP","maxRange":0,"power":3360,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中、敵に「機動力25%減少」を付与(1ターン)"},{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"ビーム・ライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":4560,"en":25,"debuffs":[],"eff":""},{"name":"フィン・ファンネル","attr":"特殊","range":"2-4","maxRange":4,"power":4800,"en":29,"debuffs":[],"eff":"敵に「特殊武装POWER25%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":102963,"mov":5},"u_freedom":{"seriesList":["機動戦士ガンダムSEED","機動戦士ガンダムSEED DESTINY"],"url":"https://game8.jp/ggene-eternal/683277","def":9072,"mob":11044,"tags":["ガンダム","主人公","エース機","一撃必殺","オルタナティブシリーズ","三隻同盟","SEEDシリーズ","白色"],"icon":"https://img.game8.jp/11259884/bd0ef6e373eeeda4c68c60b17974d809.jpeg/show","atk":10060,"weapons":[{"name":"フルバーストモード","attr":"ビーム・物理","range":"MAP","maxRange":0,"power":4080,"en":54,"debuffs":["防御力減少25%","MAP兵器"],"eff":"絶対命中 / 敵に「防御力25%減少」を付与(1ターン)"},{"name":"MA-M01 ラケルタ・ビームサーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":3960,"en":18,"debuffs":[],"eff":""},{"name":"MA-M20 ルプスビームライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"フルバーストモード","attr":"ビーム・物理","range":"3-4","maxRange":4,"power":5400,"en":30,"debuffs":[],"eff":""},{"name":"MA-M01 ラケルタ・ビームサーベルEX","attr":"ビーム・物理","range":"1-4","maxRange":4,"power":5760,"en":38,"debuffs":["ビーム被ダメ+35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵に「ビーム武装による被ダメージ35%上昇」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":91264,"mov":5},"s_v2ab_ssr":{"seriesList":["機動戦士Vガンダム"],"url":"https://game8.jp/ggene-eternal/821430","def":8590,"mob":8918,"tags":["宇宙世紀シリーズ","ガンダム","主人公","電光石火","リガ・ミリティア","可変機","試作機","空中用","白色","換装","SSR以下","重撃"],"icon":"https://img.game8.jp/13047149/7b2d666dffed32bb27c857983dccdbb9.webp/show","atk":11380,"weapons":[{"name":"メガ・ビーム・ライフル","attr":"ビーム","range":"MAP","maxRange":0,"power":4080,"en":36,"debuffs":["MAP兵器"],"eff":"絶対命中。使用後、移動可能"},{"name":"メガ・ビーム・キャノン","attr":"ビーム","range":"MAP","maxRange":0,"power":4200,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中。自身の残りHPが多いほど武装POWERが上昇(最大12%上昇)"},{"name":"一斉射撃","attr":"特殊","range":"MAP","maxRange":0,"power":5040,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中。戦闘開始時、自身のMPが多いほど武装POWERが上昇(最大12%上昇)"},{"name":"ビーム・サーベル","attr":"ビーム","range":"1-2","maxRange":2,"power":4440,"en":23,"debuffs":[],"eff":""}],"terrain":"◯◯◯ー◯","hp":90259,"mov":5},"s_legend":{"seriesList":["機動戦士ガンダムSEED DESTINY"],"url":"https://game8.jp/ggene-eternal/702817","def":7679,"mob":8989,"tags":["ガンダム","エース機","一撃必殺","オルタナティブシリーズ","SEEDシリーズ","ザフト","疾風迅雷","黒色","SSR以下"],"icon":"https://img.game8.jp/11511339/0aa742406051ec10a2d6d908ba79f0af.png/show","atk":11412,"weapons":[{"name":"MA-M80S デファイアント改ビームジャべリン","attr":"ビーム","range":"1-1","maxRange":1,"power":4560,"en":26,"debuffs":[],"eff":""},{"name":"MA-BAR78F 高エネルギービームライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":4560,"en":27,"debuffs":[],"eff":"敵から近いほど武装POWERが上昇(最大10%上昇)"},{"name":"ドラグーンシステム","attr":"特殊","range":"2-4","maxRange":4,"power":5400,"en":34,"debuffs":[],"eff":"自身のクリティカルダメージが30%上昇"}],"terrain":"◯◯◯ー△","hp":89335,"mov":5},"s_quin_zz":{"seriesList":["機動戦士ガンダムZZ"],"url":"https://game8.jp/ggene-eternal/815670","def":8138,"mob":8864,"tags":["宇宙世紀シリーズ","サイコミュ","大型機","一撃必殺","ネオ・ジオン","疾風迅雷","SSR以下"],"icon":"https://img.game8.jp/12994496/4d930ffa9f04d23999bc2e02c0daa224.webp/show","atk":9727,"weapons":[{"name":"ファンネル","attr":"特殊","range":"MAP","maxRange":0,"power":3240,"en":72,"debuffs":["特殊被ダメ+25%","MAP兵器"],"eff":"選択地点を最大2指定可能。絶対命中。敵に「特殊武装による被ダメージ25%上昇」を付与(1ターン)"},{"name":"大型ビーム・サーベル","attr":"ビーム","range":"1-2","maxRange":2,"power":4440,"en":24,"debuffs":[],"eff":""},{"name":"腕部メガ粒子砲","attr":"ビーム","range":"2-4","maxRange":4,"power":4080,"en":21,"debuffs":[],"eff":""},{"name":"ファンネル","attr":"特殊","range":"2-5","maxRange":5,"power":4800,"en":30,"debuffs":["防御力減少25%"],"eff":"敵に「防御力25%減少」を付与(1ターン)"}],"terrain":"◯ー◯ーー","hp":89408,"mov":4},"s_akatsuki":{"seriesList":["機動戦士ガンダムSEED DESTINY"],"url":"https://game8.jp/ggene-eternal/753845","def":10803,"mob":7618,"tags":["ガンダム","堅牢","指揮官機","オルタナティブシリーズ","SEEDシリーズ","オーブ","金色","換装","SSR以下"],"icon":"https://img.game8.jp/12162198/2277e4f6d85ddfd106c348d1ce5f1076.webp/show","atk":8086,"weapons":[{"name":"73J2式試製双刀型ビームサーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4440,"en":25,"debuffs":[],"eff":"敵に「命中率10%減少」を付与(1ターン)"},{"name":"72D5式ビームライフル「ヒャクライ」","attr":"ビーム","range":"1-3","maxRange":3,"power":4200,"en":22,"debuffs":[],"eff":""},{"name":"M531R誘導機動ビーム砲塔システム","attr":"特殊","range":"2-4","maxRange":4,"power":4440,"en":27,"debuffs":[],"eff":"敵に「ビーム武装POWER30%減少」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":109029,"mov":5},"u_barbatos_rex":{"seriesList":["機動戦士ガンダム 鉄血のオルフェンズ"],"url":"https://game8.jp/ggene-eternal/734145","def":9494,"mob":10120,"tags":["ガンダム","主人公","堅牢","オルタナティブシリーズ","鉄華団","阿頼耶識システム","専用機","白色","重撃"],"icon":"https://img.game8.jp/11932045/57a665f084495eacabf7ca0f8cb81c62.webp/show","atk":13376,"weapons":[{"name":"超大型メイス","attr":"物理","range":"1-2","maxRange":2,"power":4800,"en":26,"debuffs":[],"eff":""},{"name":"腕部200mm砲","attr":"物理","range":"1-3","maxRange":3,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"テイルブレード","attr":"物理","range":"2-4","maxRange":4,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"阿頼耶識リミッター解除","attr":"物理・特殊","range":"1-4","maxRange":4,"power":6240,"en":40,"debuffs":[],"eff":"自身の残HPが少ないほど武装POWERが上昇(最大15%上昇)"},{"name":"阿頼耶識リミッター解除 EX","attr":"物理・特殊","range":"1-4","maxRange":4,"power":7080,"en":49,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 自身のクリティカルダメージが40%上昇"}],"terrain":"◯ー◯ー△","hp":90839,"mov":5},"u_quin_mansa_ex":{"seriesList":["機動戦士ガンダムZZ"],"url":"https://game8.jp/ggene-eternal/684792","def":9849,"mob":7625,"tags":["宇宙世紀シリーズ","サイコミュ","大型機","電光石火","ネオ・ジオン","SSR以下"],"icon":"https://img.game8.jp/11272474/c84a7e9539f071879b2b6421a5608165.png/show","atk":8947,"weapons":[{"name":"拡散メガ粒子砲","attr":"ビーム","range":"MAP","maxRange":0,"power":2880,"en":54,"debuffs":["攻撃力減少20%","MAP兵器"],"eff":"絶対命中 / 敵に「攻撃力20%減少」を付与(1ターン)"},{"name":"大型ビーム・サーベル","attr":"ビーム","range":"1-2","maxRange":2,"power":4200,"en":22,"debuffs":[],"eff":""},{"name":"拡散メガ粒子砲","attr":"ビーム","range":"1-3","maxRange":3,"power":4800,"en":27,"debuffs":[],"eff":""},{"name":"ファンネル","attr":"特殊","range":"2-5","maxRange":5,"power":4320,"en":27,"debuffs":[],"eff":"敵に「機動力30%減少」を付与(1ターン)"}],"terrain":"◯ー◯ーー","hp":115927,"mov":4},"u_susanoo":{"seriesList":["機動戦士ガンダム00"],"url":"https://game8.jp/ggene-eternal/816263","def":8731,"mob":10133,"tags":["電光石火","ライバル","オルタナティブシリーズ","アロウズ","試作機","疾風迅雷","黒色"],"icon":"https://img.game8.jp/13010814/15d32bd3a0e434241e26d1acf2329f49.webp/show","atk":13645,"weapons":[{"name":"強化サーベル「ソウテン」","attr":"物理","range":"1-3","maxRange":3,"power":4920,"en":27,"debuffs":[],"eff":""},{"name":"TRANS-AM","attr":"特殊","range":"1-3","maxRange":3,"power":6000,"en":37,"debuffs":[],"eff":"自身の残りHPが少ないほど武装POWERが上昇(最大12%上昇)"},{"name":"強化サーベル「ソウテン」 EX","attr":"ビーム・特殊","range":"1-3","maxRange":3,"power":7920,"en":54,"debuffs":["防御力減少25%","EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。自身の攻撃時、敵の防御力を25%減少させた状態で攻撃。戦闘を行う敵が「ガンダム」タグを含む時。自身の攻撃"},{"name":"ビームチャクラム","attr":"ビーム","range":"2-4","maxRange":4,"power":4560,"en":24,"debuffs":[],"eff":""}],"terrain":"◯◯◯ー△","hp":97615,"mov":5},"u_sazabi":{"seriesList":["機動戦士ガンダム 逆襲のシャア"],"url":"https://game8.jp/ggene-eternal/683281","def":8568,"mob":10060,"tags":["宇宙世紀シリーズ","サイコミュ","一撃必殺","ニュータイプ専用機","モノアイ","ライバル","ネオ・ジオン","赤色"],"icon":"https://img.game8.jp/11259885/f47c3927a64c577d6cf1105e3281b913.jpeg/show","atk":13411,"weapons":[{"name":"ビーム・トマホーク","attr":"ビーム","range":"1-1","maxRange":1,"power":3960,"en":18,"debuffs":[],"eff":""},{"name":"ビーム・ショット・ライフル","attr":"ビーム","range":"2-3","maxRange":3,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"ファンネル","attr":"特殊","range":"2-5","maxRange":5,"power":4680,"en":28,"debuffs":[],"eff":"自身の残HPが少ないほど武装POWERが上昇(最大12%上昇)"},{"name":"ロング・ライフルEX","attr":"ビーム・特殊","range":"3-5","maxRange":5,"power":6240,"en":42,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵から遠いほど武装POWERが上昇(最大17%上昇)"}],"terrain":"◯ー◯ー△","hp":100396,"mov":5},"s_big_zam":{"seriesList":["機動戦士ガンダム"],"url":"https://game8.jp/ggene-eternal/684786","def":8506,"mob":8971,"tags":["宇宙世紀シリーズ","モビルアーマー","大型機","電光石火","モノアイ","ジオン公国軍","SSR以下"],"icon":"https://img.game8.jp/11272556/420c40c7b27caad1f50348fbe78b8fad.png/show","atk":11349,"weapons":[{"name":"全周囲メガ粒子砲","attr":"ビーム","range":"MAP","maxRange":0,"power":3840,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"クロー","attr":"物理","range":"1-1","maxRange":1,"power":3720,"en":20,"debuffs":[],"eff":"自身のクリティカルダメージが30%上昇"},{"name":"全周囲メガ粒子砲","attr":"ビーム","range":"2-4","maxRange":4,"power":4800,"en":28,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大10%上昇)"}],"terrain":"◯ー◯ーー","hp":89892,"mov":4},"u_dsh_ew":{"seriesList":["新機動戦記ガンダムW","新機動戦記ガンダムW Endless Waltz"],"url":"https://game8.jp/ggene-eternal/698168","def":13330,"mob":8534,"tags":["ガンダム","堅牢","オルタナティブシリーズ","専用機","不撓不屈","黒色"],"icon":"https://img.game8.jp/11472299/8f46cca0cdec6122b678eb25855deb06.png/show","atk":11530,"weapons":[{"name":"バルカン砲","attr":"物理","range":"1-2","maxRange":2,"power":3480,"en":16,"debuffs":[],"eff":""},{"name":"ビームシザース","attr":"ビーム","range":"1-3","maxRange":3,"power":5400,"en":33,"debuffs":[],"eff":"敵に「機動力25%減少」を付与(1ターン)"},{"name":"ビームシザース EX","attr":"ビーム・特殊","range":"1-3","maxRange":3,"power":7560,"en":52,"debuffs":["攻撃力減少35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵に「攻撃力35%減少」を付与(1ターン)"}],"terrain":"◯△◯ー◯","hp":115920,"mov":5},"s_zeta":{"seriesList":["機動戦士Zガンダム A New Translation","機動戦士ガンダムZZ","機動戦士Zガンダム"],"url":"https://game8.jp/ggene-eternal/684820","def":8971,"mob":9007,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","エゥーゴ","電光石火","ニュータイプ専用機","可変機","空中用","白色","SSR以下"],"icon":"https://img.game8.jp/11272516/cb2d244809553752b274962b8d83b9f6.png/show","atk":8489,"weapons":[{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4320,"en":22,"debuffs":[],"eff":""},{"name":"腕部グレネード・ランチャー","attr":"物理","range":"2-3","maxRange":3,"power":3600,"en":19,"debuffs":["物理被ダメ+20%"],"eff":"敵に「物理武装による被ダメージ20%上昇"},{"name":"巨大ビーム・サーベル","attr":"特殊","range":"1-3","maxRange":3,"power":5400,"en":31,"debuffs":[],"eff":""},{"name":"ハイパー・メガ・ランチャー","attr":"ビーム","range":"3-5","maxRange":5,"power":4800,"en":29,"debuffs":["防御力減少30%"],"eff":"敵に「防御力30%減少」を付与(1ターン)"},{"name":"ビーム・ガン","attr":"ビーム","range":"1-4","maxRange":4,"power":3840,"en":20,"debuffs":[],"eff":""},{"name":"ハイパー・メガ・ランチャー","attr":"ビーム","range":"3-5","maxRange":5,"power":4800,"en":29,"debuffs":["防御力減少30%"],"eff":"敵に「防御力30%減少」を付与(1ターン)"}],"terrain":"","hp":89712,"mov":4},"s_sazabi_ssr":{"seriesList":["機動戦士ガンダム 逆襲のシャア"],"url":"https://game8.jp/ggene-eternal/702808","def":8079,"mob":9427,"tags":["宇宙世紀シリーズ","サイコミュ","指揮官機","電光石火","モノアイ","ライバル","ネオ・ジオン","不撓不屈","赤色","SSR以下"],"icon":"https://img.game8.jp/11511361/dabb07e9d696b9056cee12626f43e34c.png/show","atk":9468,"weapons":[{"name":"ビーム・トマホーク","attr":"ビーム","range":"1-1","maxRange":1,"power":3960,"en":19,"debuffs":[],"eff":""},{"name":"ビーム・ショット・ライフル","attr":"ビーム","range":"2-3","maxRange":3,"power":3840,"en":21,"debuffs":["防御力減少25%"],"eff":"敵に「防御力25%減少」を付与(1ターン)"},{"name":"ファンネル","attr":"特殊","range":"2-5","maxRange":5,"power":4680,"en":29,"debuffs":["特殊被ダメ+25%"],"eff":"敵に「特殊武装による被ダメージ25%上昇」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":89040,"mov":5},"s_wing0":{"seriesList":["新機動戦記ガンダムW","新機動戦記ガンダムW Endless Waltz"],"url":"https://game8.jp/ggene-eternal/776021","def":8936,"mob":9914,"tags":["ガンダム","主人公","突破力","オルタナティブシリーズ","専用機","Wシリーズ","ゼロシステム","オペレーション・メテオ","不撓不屈","白色","SSR以下"],"icon":"https://img.game8.jp/12444385/f389d010ce0d4c0da6fd4b8ff3d2fa0b.webp/show","atk":9438,"weapons":[{"name":"ツインバスターライフル","attr":"ビーム","range":"MAP","maxRange":0,"power":4320,"en":63,"debuffs":["防御力減少25%","MAP兵器"],"eff":"絶対命中 / 敵に「防御力25%減少」を付与(1ターン)"},{"name":"ビームサーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4080,"en":20,"debuffs":[],"eff":""},{"name":"バスターライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":4800,"en":29,"debuffs":["ビーム被ダメ+25%"],"eff":"敵に「ビーム武装による被ダメージ25%上昇」を付与(1ターン)"},{"name":"ツインバスターライフル","attr":"ビーム","range":"3-5","maxRange":5,"power":5280,"en":30,"debuffs":[],"eff":""}],"terrain":"◯◯◯ー◯","hp":89901,"mov":5},"u_beta_azieru":{"seriesList":["機動戦士ガンダム 逆襲のシャア","CCA-MSV"],"url":"https://game8.jp/ggene-eternal/702811","def":9504,"mob":9485,"tags":["宇宙世紀シリーズ","モビルアーマー","サイコミュ","大型機","一撃必殺","モノアイ","ネオ・ジオン","赤色","アルティメット"],"icon":"https://img.game8.jp/12054470/1d2a3f9282fa557220e79233b41efaa8.webp/show","atk":9101,"weapons":[{"name":"2連装大型対艦ミサイル","attr":"物理","range":"3-4","maxRange":4,"power":4080,"en":21,"debuffs":[],"eff":""},{"name":"ファンネル","attr":"特殊","range":"2-4","maxRange":4,"power":4680,"en":28,"debuffs":["特殊被ダメ+30%"],"eff":"敵に「特殊武装による被ダメージ30%上昇」を付与(1ターン)"},{"name":"ハイパー・メガ粒子砲","attr":"ビーム","range":"4-5","maxRange":5,"power":4320,"en":25,"debuffs":["ビーム被ダメ+20%"],"eff":"敵に「ビーム武装による被ダメージ20%上昇」を付与(1ターン)"},{"name":"ファンネル ULT","attr":"特殊","range":"2-6","maxRange":6,"power":5600,"en":57,"debuffs":["特殊被ダメ+35%"],"eff":"敵に「特殊武装による被ダメージ35%上昇」を付与(1ターン)"}],"terrain":"◯△ーーー","hp":94470,"mov":5},"u_sf_1":{"seriesList":["機動戦士ガンダムSEED DESTINY"],"url":"https://game8.jp/ggene-eternal/685060","def":9090,"mob":10060,"tags":["ガンダム","主人公","エース機","一撃必殺","オルタナティブシリーズ","SEEDシリーズ","疾風迅雷","オーブ","白色"],"icon":"https://img.game8.jp/11293212/aa60adea81016bc7cbaaadea0c0bf8a0.png/show","atk":13939,"weapons":[{"name":"MA-M02G シュペールラケルタ・ビームサーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":20,"debuffs":[],"eff":""},{"name":"MA-M21 KF 高エネルギービームライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":3960,"en":19,"debuffs":[],"eff":""},{"name":"EQFU-3X スーパードラグーン機動兵装ウイング(MA-80V ビーム突撃砲)","attr":"特殊","range":"2-4","maxRange":4,"power":5280,"en":32,"debuffs":[],"eff":""},{"name":"MA-M21KF 高エネルギービームライフル EX","attr":"ビーム・特殊","range":"2-5","maxRange":5,"power":6600,"en":45,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵から遠いほど武装POWERが上昇(最大20%上昇)"},{"name":"フルバーストモード","attr":"特殊","range":"3-5","maxRange":5,"power":5520,"en":31,"debuffs":[],"eff":""}],"terrain":"◯◯◯ー△","hp":95760,"mov":5},"s_penelope_ssr":{"seriesList":["機動戦士ガンダム 逆襲のシャア","機動戦士ガンダム 閃光のハサウェイ"],"url":"https://game8.jp/ggene-eternal/722458","def":8535,"mob":8961,"tags":["宇宙世紀シリーズ","ガンダム","サイコミュ","地球連邦軍(宇宙世紀)","堅牢","ライバル","可変機","試作機","空中用","白色","SSR以下"],"icon":"https://img.game8.jp/12041646/e837e90f0ea6388b2e5c29582f3fc87f.webp/show","atk":11442,"weapons":[{"name":"ビーム・サーベル","attr":"ビーム","range":"1-2","maxRange":2,"power":4680,"en":25,"debuffs":[],"eff":""},{"name":"ビーム・ライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":4320,"en":26,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大12%上昇)"},{"name":"ファンネル・ミサイル","attr":"特殊","range":"2-4","maxRange":4,"power":5280,"en":33,"debuffs":[],"eff":"自身の残HPが多いほど武装POWERが上昇(最大12%上昇)"},{"name":"ビーム・キャノン","attr":"ビーム","range":"3-5","maxRange":5,"power":4920,"en":30,"debuffs":[],"eff":"敵から遠いほど武装POWER上昇(最大12%上昇)"}],"terrain":"","hp":80354,"mov":5},"u_delta_kai":{"seriesList":["機動戦士ガンダムUC","UC-MSV"],"url":"https://game8.jp/ggene-eternal/723996","def":5951,"mob":6228,"tags":["宇宙世紀シリーズ","ガンダム","サイコミュ","地球連邦軍(宇宙世紀)","エース機","突破力","可変機","空中用","白色","SSR以下","アルティメット"],"icon":"https://img.game8.jp/11817032/22df277189c4df776761f079d848a6b1.webp/show","atk":7953,"weapons":[{"name":"プロト・フィン・ファンネル","attr":"ビーム","range":"2-4","maxRange":4,"power":4680,"en":27,"debuffs":[],"eff":"自身のクリティカルダメージが20%上昇"},{"name":"ロング・メガ・バスター","attr":"ビーム","range":"2-4","maxRange":4,"power":5160,"en":29,"debuffs":[],"eff":""},{"name":"ハイ・メガ・キャノン","attr":"ビーム","range":"3-4","maxRange":4,"power":5520,"en":35,"debuffs":[],"eff":"自身の残HPが多いほど武装POWERが上昇(最大15%上昇)"},{"name":"プロト・フィン・ファンネル","attr":"ビーム","range":"2-4","maxRange":4,"power":4680,"en":27,"debuffs":[],"eff":"自身のクリティカルダメージが20%上昇"}],"terrain":"","hp":56467,"mov":4},"u_nightingale":{"seriesList":["CCA-MSV"],"url":"https://game8.jp/ggene-eternal/786137","def":9632,"mob":11602,"tags":["宇宙世紀シリーズ","サイコミュ","一撃必殺","ニュータイプ専用機","モノアイ","ライバル","ネオ・ジオン","不撓不屈","赤色"],"icon":"https://img.game8.jp/12606405/7f77b201ff178bb64046a906ebc6f2dc.webp/show","atk":10624,"weapons":[{"name":"ファンネル","attr":"特殊","range":"MAP","maxRange":0,"power":4920,"en":54,"debuffs":["特殊被ダメ+30%","MAP兵器"],"eff":"絶対命中。敵に「特殊武装による被ダメージ30%上昇」を付与(1ターン)"},{"name":"大型メガ・ビーム・ライフル(収束)","attr":"ビーム","range":"MAP","maxRange":0,"power":5280,"en":54,"debuffs":["ビーム被ダメ+30%","MAP兵器"],"eff":"絶対命中。敵に「ビーム武装による被ダメージ30%上昇」を付与(1ターン)"},{"name":"大型メガ・ビーム・ライフル(拡散)","attr":"ビーム","range":"1-3","maxRange":3,"power":4800,"en":26,"debuffs":[],"eff":""},{"name":"ファンネル","attr":"特殊","range":"2-5","maxRange":5,"power":4680,"en":26,"debuffs":[],"eff":""},{"name":"大型メガ・ビーム・ライフルEX","attr":"ビーム・特殊","range":"ー","maxRange":0,"power":0,"en":0,"debuffs":["ビーム被ダメ+35%","EX"],"eff":"絶対命中・武装属性ダメージ軽減無効。敵に「ビーム武装による被ダメージ35%上昇」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":96210,"mov":5},"u_barbatos_ult":{"seriesList":["機動戦士ガンダム"],"url":"https://game8.jp/ggene-eternal/683286","def":10040,"mob":8978,"tags":["宇宙世紀シリーズ","ガンダム","主人公","地球連邦軍(宇宙世紀)","堅牢","エース機","疾風迅雷","白色"],"icon":"https://img.game8.jp/11259886/105ce9a943d0797788dcf061ed6b3e93.jpeg/show","atk":10886,"weapons":[{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":3960,"en":18,"debuffs":[],"eff":""},{"name":"ビーム・ライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"ハイパー・バズーカ","attr":"物理","range":"2-4","maxRange":4,"power":4200,"en":24,"debuffs":[],"eff":"敵に「機動力25%減少」を付与(1ターン)"},{"name":"ビーム・サーベルEX","attr":"ビーム・物理","range":"1-4","maxRange":4,"power":6240,"en":42,"debuffs":["攻撃力減少35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵に「攻撃力35%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":151599,"mov":4},"u_psycho_mk3":{"seriesList":["機動戦士ガンダムZZ","GUNDAM THE BATTLE MASTER"],"url":"https://game8.jp/ggene-eternal/684791","def":11404,"mob":7300,"tags":["宇宙世紀シリーズ","ガンダム","モビルアーマー","大型機","堅牢","黒色","アルティメット"],"icon":"https://img.game8.jp/13091925/5347ee9c9ad23aeb2d2918295381e163.webp/show","atk":9850,"weapons":[{"name":"メガ・ビーム・アタック","attr":"ビーム","range":"MAP","maxRange":0,"power":3240,"en":54,"debuffs":["攻撃力減少25%","MAP兵器"],"eff":"絶対命中。敵に「攻撃力25%減少」を付与(1ターン)"},{"name":"ブラスト・アッパー","attr":"物理","range":"1-2","maxRange":2,"power":5400,"en":33,"debuffs":["攻撃力減少35%"],"eff":"敵に「攻撃力35%減少」を付与(1ターン)"},{"name":"ショルダー・パルスビーム","attr":"特殊","range":"1-3","maxRange":3,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"メガ・ビーム・アタック","attr":"ビーム","range":"1-4","maxRange":4,"power":4800,"en":27,"debuffs":[],"eff":""},{"name":"ブラスト・アッパー ULT","attr":"物理","range":"1-3","maxRange":3,"power":6400,"en":59,"debuffs":[],"eff":"先制攻撃。敵に「特殊武装POWER35%減少」を付与(1ターン)"}],"terrain":"◯ー◯ーー","hp":100155,"mov":5},"u_narrative_c":{"seriesList":["機動戦士ガンダムUC","機動戦士ガンダムNT"],"url":"https://game8.jp/ggene-eternal/783030","def":5925,"mob":6566,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","地球連邦軍(宇宙世紀)","NT-D","堅牢","ニュータイプ専用機","不撓不屈","アルティメット"],"icon":"https://img.game8.jp/12530674/1fd54e100d1c8e50d1575fddc3eb6b2f.webp/show","atk":6608,"weapons":[{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4440,"en":23,"debuffs":[],"eff":""},{"name":"ビーム・ライフル","attr":"ビーム","range":"1-4","maxRange":4,"power":4200,"en":25,"debuffs":["特殊被ダメ+20%"],"eff":"敵に「特殊武装による被ダメージ20%上昇」を付与(1ターン)"},{"name":"サイコ・フィールド","attr":"特殊","range":"2-4","maxRange":4,"power":5160,"en":32,"debuffs":["防御力減少30%"],"eff":"敵に「防御力30%減少」を付与(1ターン)"}],"terrain":"◯△◯ー◯","hp":59550,"mov":4},"u_v2ab":{"seriesList":["機動戦士Vガンダム"],"url":"https://game8.jp/ggene-eternal/817232","def":9081,"mob":10095,"tags":["宇宙世紀シリーズ","ガンダム","主人公","突破力","リガ・ミリティア","可変機","試作機","空中用","白色","換装","重撃"],"icon":"https://img.game8.jp/13044698/a712860ae79ebbc4a4264c00b018d420.webp/show","atk":13755,"weapons":[{"name":"メガ・ビーム・キャノン","attr":"ビーム","range":"MAP","maxRange":0,"power":4200,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"光の翼","attr":"特殊","range":"MAP","maxRange":0,"power":4560,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"ビーム・サーベル","attr":"ビーム","range":"1-2","maxRange":2,"power":4320,"en":22,"debuffs":[],"eff":""},{"name":"一斉射撃 EX","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":7200,"en":50,"debuffs":["EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。戦闘開始時、自身のMPが多いほど武装POWERが上昇(最大20%上昇)"},{"name":"メガ・ビーム・キャノン","attr":"ビーム","range":"3-5","maxRange":5,"power":4800,"en":28,"debuffs":[],"eff":"自身の残りHPが多いほど武装POWERが上昇(最大15%上昇)"}],"terrain":"◯◯◯ー◯","hp":108086,"mov":5},"s_gfalcon_dx":{"seriesList":["機動新世紀ガンダムX"],"url":"https://game8.jp/ggene-eternal/759490","def":8507,"mob":9039,"tags":["ガンダム","主人公","エース機","電光石火","オルタナティブシリーズ","フリーデン","可変機","白色","フラッシュシステム","SSR以下"],"icon":"https://img.game8.jp/12254688/2b734d5e8e42f97d0d3daa96c8d4ae7d.webp/show","atk":11352,"weapons":[{"name":"ツインサテライトキャノン","attr":"特殊","range":"MAP","maxRange":0,"power":4800,"en":63,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"ハイパービームソード","attr":"ビーム","range":"1-2","maxRange":2,"power":4680,"en":26,"debuffs":[],"eff":""},{"name":"赤外線ホーミングミサイル","attr":"物理","range":"2-4","maxRange":4,"power":3840,"en":21,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大10%上昇)"},{"name":"ツインサテライトキャノン","attr":"特殊","range":"3-5","maxRange":5,"power":5880,"en":37,"debuffs":[],"eff":"戦闘開始時、自身のMPが多いほど武装POWERが上昇(最大15%上昇)"}],"terrain":"◯◯◯ー△","hp":80701,"mov":5},"s_nightingale_ssr":{"seriesList":["機動戦士ガンダム 逆襲のシャア","CCA-MSV"],"url":"https://game8.jp/ggene-eternal/702809","def":8461,"mob":8992,"tags":["宇宙世紀シリーズ","サイコミュ","指揮官機","電光石火","モノアイ","ライバル","ネオ・ジオン","赤色","SSR以下"],"icon":"https://img.game8.jp/12579327/2787f5cd33e083358010b29e33c8bd99.webp/show","atk":11336,"weapons":[{"name":"大型メガ・ビーム・ライフル(収束)","attr":"ビーム","range":"MAP","maxRange":0,"power":3960,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"ビーム・トマホーク","attr":"ビーム","range":"1-1","maxRange":1,"power":4440,"en":23,"debuffs":[],"eff":""},{"name":"大型メガ・ビーム・ライフル(収束)","attr":"ビーム","range":"1-3","maxRange":3,"power":5520,"en":35,"debuffs":[],"eff":"自身の残HPが少ないほど武装POWERが上昇(最大15%上昇)"},{"name":"ファンネル","attr":"特殊","range":"2-4","maxRange":4,"power":4560,"en":27,"debuffs":[],"eff":"自身のクリティカルダメージが20%上昇"}],"terrain":"◯ー◯ー△","hp":80830,"mov":5},"u_amaterasu_ult":{"seriesList":["機動戦士ガンダムSEED DESTINY"],"url":"https://game8.jp/ggene-eternal/753848","def":7230,"mob":5304,"tags":["ガンダム","主人公","堅牢","指揮官機","オルタナティブシリーズ","SEEDシリーズ","オーブ","白色","SSR以下","アルティメット"],"icon":"https://img.game8.jp/12162208/c7d62e07a78b7739277078dc493bbc98.webp/show","atk":5353,"weapons":[{"name":"雨鳥船(アメノトリフネ)","attr":"特殊","range":"MAP","maxRange":0,"power":4320,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"アメノハゴロモ","attr":"物理","range":"1-1","maxRange":1,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"雨鳥船(アメノトリフネ)","attr":"特殊","range":"2-4","maxRange":4,"power":4320,"en":26,"debuffs":[],"eff":"敵に「特殊武装POWER25%減少」を付与(1ターン)"},{"name":"天光輪(アメノコウリン)","attr":"特殊","range":"2-4","maxRange":4,"power":5400,"en":34,"debuffs":["攻撃力減少25%"],"eff":"敵に「攻撃力25%減少」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":78013,"mov":4},"u_fazz":{"seriesList":["機動戦士ガンダムZZ"],"url":"https://game8.jp/ggene-eternal/713760","def":10536,"mob":8605,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","エゥーゴ","突破力","ニュータイプ専用機","重撃"],"icon":"https://img.game8.jp/11717824/20180dc0562136f797433a5ca9802598.webp/show","atk":12037,"weapons":[{"name":"ハイ・メガ・キャノン","attr":"ビーム","range":"MAP","maxRange":0,"power":5400,"en":54,"debuffs":["攻撃力減少25%","MAP兵器"],"eff":"絶対命中。敵に「攻撃力25%減少」を付与"},{"name":"ハイパー・ビーム・サーベル","attr":"ビーム","range":"1-2","maxRange":2,"power":4320,"en":22,"debuffs":[],"eff":""},{"name":"ダブル・ビーム・ライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"一斉射撃","attr":"ビーム・物理","range":"2-4","maxRange":4,"power":5400,"en":30,"debuffs":[],"eff":""},{"name":"ハイ・メガ・キャノンEX","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":6720,"en":45,"debuffs":["EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。敵に「ビーム武装POWER35%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":144233,"mov":5},"u_qubeley_zz":{"seriesList":["機動戦士ガンダムZZ"],"url":"https://game8.jp/ggene-eternal/713761","def":8573,"mob":10073,"tags":["宇宙世紀シリーズ","サイコミュ","突破力","ニュータイプ専用機","ライバル","ネオ・ジオン","白色"],"icon":"https://img.game8.jp/11717823/10190950cab8ae73a36a27762306d6eb.webp/show","atk":13311,"weapons":[{"name":"ビーム・サーベル","attr":"物理","range":"1-1","maxRange":1,"power":3960,"en":18,"debuffs":[],"eff":""},{"name":"サイコ・プレッシャー","attr":"特殊","range":"1-3","maxRange":3,"power":5400,"en":30,"debuffs":[],"eff":""},{"name":"ファンネル","attr":"特殊","range":"2-5","maxRange":5,"power":4320,"en":26,"debuffs":[],"eff":"自身の残HPが多いほど武装POWERが上昇(最大15%上昇)"},{"name":"ファンネルEX","attr":"ビーム・特殊","range":"2-5","maxRange":5,"power":6480,"en":45,"debuffs":["EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。敵から遠いほど武装POWERが上昇(最大20%上昇)"}],"terrain":"◯ー◯ー△","hp":101022,"mov":5},"u_hyperion":{"seriesList":["機動戦士ガンダムSEED","機動戦士ガンダムSEED ASTRAY","機動戦士ガンダムSEED X ASTRAY"],"url":"https://game8.jp/ggene-eternal/686444","def":9091,"mob":7359,"tags":["ガンダム","一撃必殺","ライバル","オルタナティブシリーズ","SEEDシリーズ","地球連合軍","試作機","白色","アルティメット"],"icon":"https://img.game8.jp/13091917/9df24cb85ab36156b7c66cd916a0811b.webp/show","atk":9834,"weapons":[{"name":"アルミューレ・リュミエール・ランサー","attr":"ビーム","range":"1-2","maxRange":2,"power":4560,"en":24,"debuffs":[],"eff":""},{"name":"RFW-99ビームマシンガン「ザスタバ・スティグ」","attr":"ビーム","range":"1-3","maxRange":3,"power":3720,"en":20,"debuffs":["攻撃力減少25%"],"eff":"敵に「攻撃力25%減少」を付与(1ターン)"},{"name":"ビームキャノン「フォルファントリー」","attr":"ビーム","range":"2-4","maxRange":4,"power":5040,"en":31,"debuffs":[],"eff":"敵に「機動力35%減少」を付与(1ターン)"},{"name":"ビームキャノン「フォルファントリー」 ULT","attr":"ビーム","range":"2-4","maxRange":4,"power":6000,"en":59,"debuffs":[],"eff":"敵に「機動力35%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":124200,"mov":5},"u_rx78":{"seriesList":["機動戦士ガンダム"],"url":"https://game8.jp/ggene-eternal/683286","def":10040,"mob":8978,"tags":["宇宙世紀シリーズ","ガンダム","主人公","地球連邦軍(宇宙世紀)","堅牢","エース機","疾風迅雷","白色"],"icon":"https://img.game8.jp/11259886/105ce9a943d0797788dcf061ed6b3e93.jpeg/show","atk":10886,"weapons":[{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":3960,"en":18,"debuffs":[],"eff":""},{"name":"ビーム・ライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"ハイパー・バズーカ","attr":"物理","range":"2-4","maxRange":4,"power":4200,"en":24,"debuffs":[],"eff":"敵に「機動力25%減少」を付与(1ターン)"},{"name":"ビーム・サーベルEX","attr":"ビーム・物理","range":"1-4","maxRange":4,"power":6240,"en":42,"debuffs":["攻撃力減少35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵に「攻撃力35%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":151599,"mov":4},"s_v2_ssr":{"seriesList":["機動戦士Vガンダム"],"url":"https://game8.jp/ggene-eternal/821428","def":8171,"mob":9021,"tags":["宇宙世紀シリーズ","ガンダム","主人公","堅牢","リガ・ミリティア","可変機","試作機","空中用","白色","換装","SSR以下","重撃"],"icon":"https://img.game8.jp/13046413/12574985cd4fa796468071e636ef057f.webp/show","atk":11742,"weapons":[{"name":"光の翼","attr":"特殊","range":"MAP","maxRange":0,"power":4320,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中。自身の残りHPが多いほど武装POWERが上昇(最大10%上昇)"},{"name":"ビーム・サーベル","attr":"ビーム","range":"1-2","maxRange":2,"power":4320,"en":23,"debuffs":[],"eff":""},{"name":"光の翼","attr":"特殊","range":"1-3","maxRange":3,"power":5280,"en":33,"debuffs":[],"eff":"戦闘開始時、自身のMPが多いほど武装POWERが上昇(最大15%上昇)"},{"name":"ビーム・ライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":4200,"en":22,"debuffs":[],"eff":""},{"name":"ブーツ","attr":"特殊","range":"1-3","maxRange":3,"power":5040,"en":30,"debuffs":[],"eff":"自身の残りHPが多いほど武装POWERが上昇(最大10%上昇)"}],"terrain":"","hp":85722,"mov":5},"s_apsalus3":{"seriesList":["機動戦士ガンダム","機動戦士ガンダム 第08MS小隊"],"url":"https://game8.jp/ggene-eternal/768027","def":8523,"mob":8975,"tags":["宇宙世紀シリーズ","モビルアーマー","大型機","堅牢","モノアイ","ライバル","ジオン公国軍","空中用","ザク","SSR以下"],"icon":"https://img.game8.jp/12391165/6de12b499eff51ccc0357cfd94acbd84.webp/show","atk":11405,"weapons":[{"name":"大型メガ粒子砲(収束)","attr":"ビーム","range":"MAP","maxRange":0,"power":4320,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"大型メガ粒子砲(ピンポイント・ビーム)","attr":"ビーム","range":"1-3","maxRange":3,"power":5280,"en":33,"debuffs":["防御力減少20%"],"eff":"自身の攻撃時、敵の防御力を20%減少させた状態で攻撃"},{"name":"大型メガ粒子砲(拡散)","attr":"ビーム","range":"2-4","maxRange":4,"power":4080,"en":23,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大10%上昇)"},{"name":"大型メガ粒子砲(収束)","attr":"ビーム","range":"3-5","maxRange":5,"power":4440,"en":24,"debuffs":[],"eff":""}],"terrain":"◯◯ーーー","hp":93925,"mov":4},"u_f91":{"seriesList":["機動戦士ガンダムF91","F91-MSV"],"url":"https://game8.jp/ggene-eternal/793771","def":9546,"mob":10652,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","地球連邦軍(宇宙世紀)","堅牢","試作機","不撓不屈","白色"],"icon":"https://img.game8.jp/12706604/7f7f4334438b2f5984f2a6d81cdced17.webp/show","atk":15185,"weapons":[{"name":"ツイン・ヴェスバー","attr":"ビーム","range":"MAP","maxRange":0,"power":4080,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":20,"debuffs":[],"eff":""},{"name":"改良型V.S.B.R.(連射)","attr":"ビーム","range":"1-3","maxRange":3,"power":4800,"en":26,"debuffs":[],"eff":""},{"name":"改良型V.S.B.R.(斉射)","attr":"ビーム","range":"3-4","maxRange":4,"power":5040,"en":30,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大15%上昇)"},{"name":"ツイン・ヴェスバー EX","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":7080,"en":49,"debuffs":["EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。自身の残HPが多いほど武装POWERが上昇(最大20%上昇)"}],"terrain":"◯◯◯ー△","hp":90792,"mov":5},"u_darilbalde":{"seriesList":["機動戦士ガンダム 水星の魔女"],"url":"https://game8.jp/ggene-eternal/797222","def":9116,"mob":10056,"tags":["電光石火","ライバル","オルタナティブシリーズ","試作機","疾風迅雷","赤色"],"icon":"https://img.game8.jp/12766667/83d0d6e10b1be074c8175d10b2415aa1.webp/show","atk":14019,"weapons":[{"name":"グスァー・イーシュヴァラ","attr":"特殊","range":"MAP","maxRange":0,"power":4080,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"コンポジットアームズ(ガンブレイド)","attr":"ビーム","range":"1-1","maxRange":1,"power":4680,"en":27,"debuffs":[],"eff":"自身のクリティカルダメージが25%上昇"},{"name":"コンポジットアームズ(ビームショットライフル)","attr":"ビーム","range":"2-3","maxRange":3,"power":4440,"en":23,"debuffs":[],"eff":""},{"name":"グスァー・イーシュヴァラ EX","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":7200,"en":49,"debuffs":["EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。自身の残HPが少ないほど武装POWERが上昇(最大17%上昇)"},{"name":"グスァー・イーシュヴァラ","attr":"特殊","range":"3-5","maxRange":5,"power":5040,"en":27,"debuffs":[],"eff":""}],"terrain":"◯◯◯ー△","hp":95664,"mov":5},"u_zanspine":{"seriesList":["機動戦士Vガンダム","G GENERATIONシリーズ"],"url":"https://game8.jp/ggene-eternal/817231","def":9655,"mob":11650,"tags":["宇宙世紀シリーズ","サイコミュ","エース機","一撃必殺","GGENERATIONシリーズ","ザンスカール帝国","重撃"],"icon":"https://img.game8.jp/13044697/4c761c8df90c3f2ee183bf6b12b007bd.webp/show","atk":10096,"weapons":[{"name":"光の翼","attr":"特殊","range":"MAP","maxRange":0,"power":4800,"en":63,"debuffs":["防御力減少25%","MAP兵器"],"eff":"絶対命中。敵に「防御力25%減少」を付与(1ターン)。命中時にチャンスステップを獲得して発動"},{"name":"ビーム・ファン","attr":"ビーム","range":"1-2","maxRange":2,"power":4320,"en":22,"debuffs":[],"eff":""},{"name":"ビーム・ライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"光の翼 EX","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":6480,"en":44,"debuffs":["ビーム被ダメ+35%","EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。敵に「ビーム武装による被ダメージ35%上昇」を付与(1ターン)"},{"name":"ティンクル・ビット","attr":"特殊","range":"3-5","maxRange":5,"power":4920,"en":27,"debuffs":[],"eff":""}],"terrain":"◯◯◯ー△","hp":99524,"mov":5},"u_age1":{"seriesList":["機動戦士ガンダムAGE"],"url":"https://game8.jp/ggene-eternal/764286","def":9031,"mob":10008,"tags":["ガンダム","主人公","堅牢","エース機","オルタナティブシリーズ","地球連邦軍(AGE)","白色","換装","AGEシステム"],"icon":"https://img.game8.jp/12352671/118f31261d61703cfeeb13d18e081ff9.webp/show","atk":13441,"weapons":[{"name":"TITUS","attr":"特殊","range":"MAP","maxRange":0,"power":4920,"en":45,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"SPALLOW","attr":"特殊","range":"1-3","maxRange":3,"power":5520,"en":31,"debuffs":[],"eff":""},{"name":"TITUS","attr":"特殊","range":"1-3","maxRange":3,"power":5760,"en":36,"debuffs":[],"eff":"自身のクリティカルダメージが25%上昇"},{"name":"AGEシステムEX","attr":"ビーム・特殊","range":"1-3","maxRange":3,"power":7320,"en":50,"debuffs":["EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。敵から近いほど武装POWERが上昇(最大17%上昇)"},{"name":"ドッズライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":4440,"en":23,"debuffs":[],"eff":""}],"terrain":"◯ー◯ー◯","hp":100135,"mov":5},"u_epyon_ew_ult":{"seriesList":["新機動戦記ガンダムW"],"url":"https://game8.jp/ggene-eternal/684816","def":7245,"mob":9797,"tags":["ガンダム","指揮官機","一撃必殺","ライバル","オルタナティブシリーズ","Wシリーズ","可変機","ホワイトファング","ゼロシステム","不撓不屈","空中用","赤色","SSR以下"],"icon":"https://img.game8.jp/11271556/34f1918450a0f5d19cbb2d5c5db69969.png/show","atk":10781,"weapons":[{"name":"ビームソード","attr":"ビーム","range":"1-1","maxRange":1,"power":3960,"en":21,"debuffs":[],"eff":"自身の残HPが少ないほど武装POWERが上昇(最大10%上昇)"},{"name":"ヒートロッド","attr":"物理","range":"1-3","maxRange":3,"power":3600,"en":18,"debuffs":[],"eff":""},{"name":"ビームソード(最大出力)","attr":"ビーム","range":"1-3","maxRange":3,"power":5400,"en":34,"debuffs":[],"eff":"敵から近いほど武装POWERが上昇(最大15%上昇)"},{"name":"バスターライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":4200,"en":24,"debuffs":["防御力減少20%"],"eff":"敵に「防御力20%減少」を付与(1ターン)"}],"terrain":"","hp":90430,"mov":5},"s_zeong_ssr":{"seriesList":["機動戦士ガンダム"],"url":"https://game8.jp/ggene-eternal/684785","def":8058,"mob":8954,"tags":["宇宙世紀シリーズ","サイコミュ","堅牢","ニュータイプ専用機","モノアイ","ライバル","ジオン公国軍","疾風迅雷","SSR以下"],"icon":"https://img.game8.jp/11272559/7f9c99d49a9c92bca3935e27d20777ad.png/show","atk":9420,"weapons":[{"name":"頭部メガ粒子砲","attr":"ビーム","range":"2-3","maxRange":3,"power":3600,"en":18,"debuffs":[],"eff":""},{"name":"腕部5連装メガ粒子砲","attr":"ビーム","range":"2-4","maxRange":4,"power":3840,"en":22,"debuffs":["防御力減少25%"],"eff":"敵に「防御力25%減少」を付与(1ターン)"},{"name":"オールレンジ攻撃","attr":"特殊","range":"2-5","maxRange":5,"power":4560,"en":28,"debuffs":["ビーム被ダメ+25%"],"eff":"敵に「ビーム武装による被ダメージ25%上昇」を付与(1ターン)"}],"terrain":"◯ーーーー","hp":90071,"mov":5},"u_barbatos_6":{"seriesList":["機動戦士ガンダム 鉄血のオルフェンズ"],"url":"https://game8.jp/ggene-eternal/683275","def":10584,"mob":8568,"tags":["ガンダム","主人公","エース機","電光石火","オルタナティブシリーズ","鉄華団","阿頼耶識システム","白色","換装","重撃"],"icon":"https://img.game8.jp/11259890/3e32acc2a1d07a664c95e38655823581.jpeg/show","atk":9538,"weapons":[{"name":"太刀","attr":"物理","range":"1-1","maxRange":1,"power":4200,"en":20,"debuffs":[],"eff":""},{"name":"レンチメイス","attr":"物理","range":"1-2","maxRange":2,"power":4800,"en":26,"debuffs":[],"eff":""},{"name":"阿瀬耶識リミッター解除","attr":"物理・特殊","range":"1-2","maxRange":2,"power":5400,"en":32,"debuffs":[],"eff":"敵に「命中率12%減少」を付与(1ターン)"},{"name":"1700mm機関砲","attr":"物理","range":"2-3","maxRange":3,"power":3720,"en":18,"debuffs":[],"eff":""},{"name":"レンチメイスEX","attr":"物理・特殊","range":"1-3","maxRange":3,"power":5600,"en":51,"debuffs":["攻撃力減少35%","EX"],"eff":"絶対命中 / 武装属性ダメージ無効 / 敵に「攻撃力35%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":145479,"mov":5},"s_hyakushiki":{"seriesList":["機動戦士Zガンダム A New Translation","機動戦士ガンダムZZ","機動戦士Zガンダム"],"url":"https://game8.jp/ggene-eternal/746610","def":8916,"mob":9003,"tags":["宇宙世紀シリーズ","ガンダム","堅牢","指揮官機","エゥーゴ","金色","SSR以下"],"icon":"https://img.game8.jp/12041710/07f7315788d29e14fc1f3bdd2c1d263d.webp/show","atk":8489,"weapons":[{"name":"メガ・バズーカ・ランチャー","attr":"ビーム","range":"MAP","maxRange":0,"power":3120,"en":54,"debuffs":["防御力減少20%","MAP兵器"],"eff":"絶対命中 / 敵に「防御力20%減少」を付与(1ターン)"},{"name":"ビームサーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"ビームライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":3960,"en":20,"debuffs":[],"eff":""},{"name":"メガ・バズーカ・ランチャー","attr":"ビーム","range":"3-5","maxRange":5,"power":4440,"en":27,"debuffs":["ビーム被ダメ+30%"],"eff":"敵に「ビーム武装による被ダメージ30%上昇」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":94094,"mov":5},"u_le_cygne":{"seriesList":["機動戦士Zガンダム A New Translation","機動戦士ガンダム エコール・デュ・シエル 天空の学校","機動戦士Zガンダム"],"url":"https://game8.jp/ggene-eternal/683283","def":9055,"mob":10080,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","エゥーゴ","突破力","ニュータイプ","白色"],"icon":"https://img.game8.jp/11259937/b9b3e36fd96dfbaa3651bc6ef2d1d5f3.jpeg/show","atk":10669,"weapons":[{"name":"メガ・ビーム・ランチャー","attr":"ビーム","range":"MAP","maxRange":0,"power":3960,"en":45,"debuffs":["ビーム被ダメ+25%","MAP兵器"],"eff":"絶対命中 / 敵に「ビーム武装による被ダメージ25%上昇」を付与(1ターン)"},{"name":"ツイン・ビーム・トライデント","attr":"ビーム","range":"1-1","maxRange":1,"power":3720,"en":17,"debuffs":[],"eff":""},{"name":"ビーム・ライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"メガ・ビーム・ランチャー","attr":"ビーム","range":"3-5","maxRange":5,"power":4320,"en":22,"debuffs":[],"eff":""},{"name":"ツイン・ビーム・トライデントEX","attr":"ビーム・物理","range":"1-5","maxRange":5,"power":5640,"en":39,"debuffs":["防御力減少35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵に「防御力35%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":100195,"mov":5},"u_sf_2":{"seriesList":["機動戦士ガンダムSEED DESTINY"],"url":"https://game8.jp/ggene-eternal/685060","def":9090,"mob":10060,"tags":["ガンダム","主人公","エース機","一撃必殺","オルタナティブシリーズ","SEEDシリーズ","疾風迅雷","オーブ","白色"],"icon":"https://img.game8.jp/11293212/aa60adea81016bc7cbaaadea0c0bf8a0.png/show","atk":13939,"weapons":[{"name":"MA-M02G シュペールラケルタ・ビームサーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":20,"debuffs":[],"eff":""},{"name":"MA-M21 KF 高エネルギービームライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":3960,"en":19,"debuffs":[],"eff":""},{"name":"EQFU-3X スーパードラグーン機動兵装ウイング(MA-80V ビーム突撃砲)","attr":"特殊","range":"2-4","maxRange":4,"power":5280,"en":32,"debuffs":[],"eff":""},{"name":"MA-M21KF 高エネルギービームライフル EX","attr":"ビーム・特殊","range":"2-5","maxRange":5,"power":6600,"en":45,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵から遠いほど武装POWERが上昇(最大20%上昇)"},{"name":"フルバーストモード","attr":"特殊","range":"3-5","maxRange":5,"power":5520,"en":31,"debuffs":[],"eff":""}],"terrain":"◯◯◯ー△","hp":95760,"mov":5},"s_fazz_ssr":{"seriesList":["機動戦士ガンダムZZ"],"url":"https://game8.jp/ggene-eternal/684796","def":8523,"mob":9025,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","堅牢","エゥーゴ","ニュータイプ専用機","SSR以下"],"icon":"https://img.game8.jp/11371737/db8fb484c2cb225a8db4e36460813aa5.jpeg/show","atk":11326,"weapons":[{"name":"ハイ・メガ・キャノン","attr":"ビーム","range":"MAP","maxRange":0,"power":3840,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"ハイパー・ビーム・サーベル","attr":"ビーム","range":"1-2","maxRange":2,"power":4320,"en":25,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大12%上昇)"},{"name":"ダブル・ビーム・ライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":4200,"en":22,"debuffs":[],"eff":""},{"name":"一斉射撃","attr":"特殊","range":"2-4","maxRange":4,"power":5400,"en":34,"debuffs":[],"eff":"自身のクリティカルダメージが25%上昇"}],"terrain":"◯ー◯ー△","hp":89353,"mov":5},"u_ij":{"seriesList":["機動戦士ガンダムSEED DESTINY"],"url":"https://game8.jp/ggene-eternal/788153","def":8562,"mob":10033,"tags":["ガンダム","エース機","ライバル","オルタナティブシリーズ","SEEDシリーズ","疾風迅雷","オーブ","赤色"],"icon":"https://img.game8.jp/12653254/c4898036bc2b3b2e94506bb5267af8db.webp/show","atk":13336,"weapons":[{"name":"ファトゥム-01","attr":"特殊","range":"MAP","maxRange":0,"power":4680,"en":45,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"MA-M02G シュペールラケルタビームサーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4440,"en":22,"debuffs":[],"eff":""},{"name":"RQM55 シャイニングエッジビームブーメラン","attr":"ビーム","range":"2-3","maxRange":3,"power":4080,"en":20,"debuffs":[],"eff":""},{"name":"ファトゥム-01","attr":"特殊","range":"1-3","maxRange":3,"power":5760,"en":36,"debuffs":[],"eff":"敵から近いほど武装POWERが上昇(最大12%上昇)"},{"name":"MR-Q15Aグリフォン ビームブレイド EX","attr":"ビーム・特殊","range":"1-3","maxRange":3,"power":7440,"en":51,"debuffs":["EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。自身のクリティカルダメージが35%上昇"}],"terrain":"◯◯◯ー△","hp":101164,"mov":5},"u_god":{"seriesList":["機動武闘伝Gガンダム"],"url":"https://game8.jp/ggene-eternal/722431","def":9150,"mob":10166,"tags":["ガンダム","主人公","エース機","突破力","オルタナティブシリーズ","各国代表","モビル・トレース・システム","明鏡止水","白色"],"icon":"https://img.game8.jp/11824417/d1b4c4d618779681a7fdc341898c5666.webp/show","atk":13874,"weapons":[{"name":"ゴッドスラッシュ","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":20,"debuffs":[],"eff":""},{"name":"爆熱ゴッドフィンガー","attr":"特殊","range":"1-2","maxRange":2,"power":4560,"en":24,"debuffs":[],"eff":""},{"name":"シャッフル同盟拳 EX","attr":"物理・特殊","range":"1-3","maxRange":3,"power":8280,"en":55,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵から近いほど武装POWERが上昇(最大20%上昇)"},{"name":"石破天驚拳","attr":"特殊","range":"2-4","maxRange":4,"power":4920,"en":29,"debuffs":[],"eff":"自身の残HPが少ないほど武装POWERが上昇(最大15%上昇)"},{"name":"石破天驚ゴッドフィンガー","attr":"特殊","range":"3-5","maxRange":5,"power":5760,"en":33,"debuffs":[],"eff":""}],"terrain":"◯△◯ー◯","hp":95281,"mov":5},"s_00r":{"seriesList":["機動戦士ガンダム00"],"url":"https://game8.jp/ggene-eternal/775993","def":8066,"mob":9024,"tags":["ガンダム","主人公","エース機","突破力","オルタナティブシリーズ","ソレスタルビーイング","疾風迅雷","白色","SSR以下"],"icon":"https://img.game8.jp/12444068/9afc158c65e7ecfaa1c84241cbb43027.webp/show","atk":13020,"weapons":[{"name":"GNソードIII","attr":"物理","range":"1-2","maxRange":2,"power":4800,"en":27,"debuffs":[],"eff":""},{"name":"TRANS-AM","attr":"特殊","range":"1-3","maxRange":3,"power":5280,"en":33,"debuffs":[],"eff":"自身の残HPが多いほど武装POWERが上昇(最大15%上昇)"},{"name":"GNソードIII・ライフルモード","attr":"ビーム","range":"2-4","maxRange":4,"power":4200,"en":22,"debuffs":[],"eff":""},{"name":"ライザーソード","attr":"特殊","range":"2-5","maxRange":5,"power":6000,"en":38,"debuffs":[],"eff":"戦闘開始時、自身のMPが多いほど武装POWERが上昇(最大10%上昇)"}],"terrain":"◯◯◯ー◯","hp":85124,"mov":5},"u_nu_dff":{"seriesList":["CCA-MSV"],"url":"https://game8.jp/ggene-eternal/786136","def":12174,"mob":8611,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","地球連邦軍(宇宙世紀)","突破力","ニュータイプ専用機","不撓不屈","白色"],"icon":"https://img.game8.jp/12606561/65d3d0d290c017af277ac341a5d914c9.webp/show","atk":9079,"weapons":[{"name":"ダブル・フィン・ファンネル","attr":"特殊","range":"MAP","maxRange":0,"power":4680,"en":45,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4080,"en":19,"debuffs":[],"eff":""},{"name":"ダブル・フィン・ファンネルEX","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":6240,"en":42,"debuffs":["EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。敵に「特殊武装POWER35%減少」を付与(1ターン)"},{"name":"フィン・ファンネル","attr":"特殊","range":"2-5","maxRange":5,"power":4560,"en":25,"debuffs":[],"eff":""},{"name":"ニュー・ハイパー・バズーカ","attr":"物理","range":"3-5","maxRange":5,"power":5160,"en":31,"debuffs":["攻撃力減少25%"],"eff":"敵に「攻撃力25%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":127039,"mov":5},"u_todesritter_1":{"seriesList":["機動戦士ガンダム外伝 ミッシングリンク","機動戦士ガンダム 逆襲のシャア"],"url":"https://game8.jp/ggene-eternal/847872","def":9156,"mob":10087,"tags":["宇宙世紀シリーズ","主人公","サイコミュ","一撃必殺","ネオ・ジオン","試作機","重撃"],"icon":"https://img.game8.jp/13282585/530b1d4cc4d8dedfeccbae8b080e6eb1.webp/show","atk":13628,"weapons":[{"name":"HADES","attr":"特殊","range":"1-2","maxRange":2,"power":5280,"en":32,"debuffs":[],"eff":"自身の残りHPが少ないほど武装POWERが上昇(最大15%上昇)"},{"name":"ハイパー・ナックル・バスター","attr":"ビーム","range":"1-3","maxRange":3,"power":4560,"en":24,"debuffs":[],"eff":""},{"name":"HADES EX","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":7440,"en":51,"debuffs":["EX"],"eff":"絶対命中。武装属性\u0026武装タイプダメージ軽減無効。自身のクリティカルダメージが40%上昇"},{"name":"インコム","attr":"特殊","range":"3-5","maxRange":5,"power":4680,"en":25,"debuffs":[],"eff":""}],"terrain":"◯ー◯ー△","hp":97627,"mov":5},"s_netix":{"seriesList":["機動戦士Zガンダム A New Translation","機動戦士Zガンダム","G GENERATIONシリーズ"],"url":"https://game8.jp/ggene-eternal/812625","def":8558,"mob":8934,"tags":["宇宙世紀シリーズ","ガンダム","サイコミュ","地球連邦軍(宇宙世紀)","電光石火","GGENERATIONシリーズ","試作機","不撓不屈","強敵襲来","SSR以下"],"icon":"https://img.game8.jp/12926957/e735321a57df5713d2cc18521feb7c25.webp/show","atk":13382,"weapons":[{"name":"腕部2連装ビーム・ランチャー","attr":"ビーム","range":"2-4","maxRange":4,"power":4680,"en":27,"debuffs":[],"eff":"戦闘開始時、自身のMPが多いほど武装POWERが上昇(最大10%上昇)"},{"name":"専用マシンガン","attr":"物理","range":"1-3","maxRange":3,"power":3960,"en":20,"debuffs":[],"eff":""},{"name":"有線式大型ビット","attr":"特殊","range":"4-5","maxRange":5,"power":5160,"en":32,"debuffs":["防御力減少20%"],"eff":"自身の攻撃時、敵の防御力を20%減少させた状態で攻撃"}],"terrain":"◯ー◯ー△","hp":85566,"mov":5},"u_second_v":{"seriesList":["機動戦士Vガンダム"],"url":"https://game8.jp/ggene-eternal/821437","def":7819,"mob":8670,"tags":["宇宙世紀シリーズ","ガンダム","主人公","一撃必殺","リガ・ミリティア","可変機","試作機","空中用","白色","アルティメット","重撃"],"icon":"https://img.game8.jp/13047142/11a979b59f0de55c31bfdfe694482c88.webp/show","atk":12805,"weapons":[{"name":"一斉射撃","attr":"特殊","range":"MAP","maxRange":0,"power":4320,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"ビーム・サーベル","attr":"ビーム","range":"1-2","maxRange":2,"power":4320,"en":22,"debuffs":[],"eff":""},{"name":"光の翼","attr":"特殊","range":"2-4","maxRange":4,"power":5400,"en":34,"debuffs":["防御力減少25%"],"eff":"自身の攻撃時、敵の防御力を25%減少させた状態で攻撃"},{"name":"メガ・ビーム・キャノン","attr":"ビーム","range":"3-5","maxRange":5,"power":4680,"en":27,"debuffs":[],"eff":"自身の残りHPが多いほど武装POWERが上昇(最大12%上昇)"}],"terrain":"◯◯◯ー◯","hp":83386,"mov":5},"u_casval":{"seriesList":["機動戦士ガンダム","機動戦士ガンダム ギレンの野望"],"url":"https://game8.jp/ggene-eternal/684782","def":8192,"mob":8589,"tags":["宇宙世紀シリーズ","ガンダム","主人公","電光石火","専用機","ジオン公国軍","赤色","アルティメット"],"icon":"https://img.game8.jp/11422629/1b14430db39b9b0ae15f6de1ed7319f7.jpeg/show","atk":11518,"weapons":[{"name":"キック","attr":"物理","range":"1-2","maxRange":2,"power":4560,"en":26,"debuffs":[],"eff":"自身の残りHPが多いほど武装POWERが上昇(最大12%上昇)"},{"name":"ビーム・ライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":4800,"en":26,"debuffs":[],"eff":""},{"name":"ハイパー・バズーカ","attr":"物理","range":"2-4","maxRange":4,"power":5760,"en":36,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大17%上昇)"},{"name":"ハイパー・バズーカ ULT","attr":"物理","range":"2-4","maxRange":4,"power":6900,"en":59,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大17%上昇)"}],"terrain":"◯ー◯ー△","hp":86400,"mov":5},"s_epyon":{"seriesList":["新機動戦記ガンダムW","新機動戦記ガンダムW Endless Waltz","新機動戦記ガンダムW Endless Waltz 敗者たちの栄光"],"url":"https://game8.jp/ggene-eternal/802945","def":11262,"mob":7208,"tags":["ガンダム","指揮官機","電光石火","ライバル","オルタナティブシリーズ","Wシリーズ","可変機","ホワイトファング","ゼロシステム","疾風迅雷","空中用","赤色","SSR以下"],"icon":"https://img.game8.jp/12838374/e52aef86b74951b3a84c8fe267de3795.webp/show","atk":9941,"weapons":[{"name":"ビームソード","attr":"ビーム","range":"1-1","maxRange":1,"power":4560,"en":24,"debuffs":[],"eff":""},{"name":"ビームソード(最大出力)","attr":"ビーム","range":"1-3","maxRange":3,"power":5640,"en":40,"debuffs":["攻撃力減少30%"],"eff":"先制攻撃。敵に「攻撃力30%減少」を付与(1ターン)"},{"name":"ヒートロッド","attr":"物理","range":"2-4","maxRange":4,"power":4080,"en":23,"debuffs":[],"eff":"敵に「物理武装POWER20%減少」を付与(1ターン)"},{"name":"ヒートロッド","attr":"物理","range":"2-4","maxRange":4,"power":4080,"en":23,"debuffs":[],"eff":"敵に「物理武装POWER20%減少」を付与(1ターン)"}],"terrain":"","hp":104436,"mov":5},"u_bd1":{"seriesList":["機動戦士ガンダム","機動戦士ガンダム外伝 THE BLUE DESTINY"],"url":"https://game8.jp/ggene-eternal/737316","def":9010,"mob":10168,"tags":["宇宙世紀シリーズ","ガンダム","主人公","地球連邦軍(宇宙世紀)","一撃必殺","試作機","ジム","地上用"],"icon":"https://img.game8.jp/11975365/f25e86ee7bcd24c1be60f3d92be5e309.webp/show","atk":13787,"weapons":[{"name":"蒼い死神EX","attr":"物理・特殊","range":"1-3","maxRange":3,"power":7560,"en":52,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵から近いほど武装POWERが上昇(最大17%上昇)"},{"name":"腹部有線ミサイル","attr":"物理","range":"2-3","maxRange":3,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"100mmマシンガン","attr":"物理","range":"1-3","maxRange":3,"power":3720,"en":18,"debuffs":[],"eff":""},{"name":"EXAMシステム","attr":"特殊","range":"1-2","maxRange":2,"power":6000,"en":36,"debuffs":[],"eff":"敵から近いほど武装POWERが上昇(最大12%上昇)"},{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4560,"en":23,"debuffs":[],"eff":""}],"terrain":"△ー◯ー◯","hp":101402,"mov":5},"u_the_o_ex":{"seriesList":["機動戦士Zガンダム A New Translation","機動戦士Zガンダム"],"url":"https://game8.jp/ggene-eternal/687295","def":9557,"mob":10648,"tags":["宇宙世紀シリーズ","サイコミュ","堅牢","ニュータイプ専用機","モノアイ","ライバル","ティターンズ"],"icon":"https://img.game8.jp/11372334/854f4e2bdba8287cf58951383b6144c2.jpeg/show","atk":10584,"weapons":[{"name":"ビーム・ソード","attr":"ビーム","range":"1-1","maxRange":1,"power":4080,"en":19,"debuffs":[],"eff":""},{"name":"サイコ・プレッシャー","attr":"特殊","range":"1-3","maxRange":3,"power":5400,"en":33,"debuffs":["特殊被ダメ+25%"],"eff":"敵に「特殊武装による被ダメージ25%上昇」を付与(1ターン)"},{"name":"専用ビーム・ライフル","attr":"ビーム","range":"2-4","maxRange":4,"power":3960,"en":19,"debuffs":[],"eff":""},{"name":"ビーム・ソード EX","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":6480,"en":44,"debuffs":["ビーム被ダメ+35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵に「ビーム武装による被ダメージ35%上昇」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":0,"mov":5},"u_reborns":{"seriesList":["機動戦士ガンダム00"],"url":"https://game8.jp/ggene-eternal/831707","def":9002,"mob":11654,"tags":["ガンダム","堅牢","指揮官機","ライバル","オルタナティブシリーズ","アロウズ","可変機","不撓不屈","白色"],"icon":"https://img.game8.jp/13102815/c9cd740cc111bfb9884b26f6a4a3570c.webp/show","atk":10651,"weapons":[{"name":"GNキャノン","attr":"ビーム","range":"MAP","maxRange":0,"power":4560,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"TRANS-AM","attr":"特殊","range":"1-3","maxRange":3,"power":5400,"en":30,"debuffs":[],"eff":""},{"name":"GNキャノン(最大出力)","attr":"ビーム","range":"3-5","maxRange":5,"power":4680,"en":25,"debuffs":[],"eff":""},{"name":"GNフィンファング","attr":"特殊","range":"3-5","maxRange":5,"power":5040,"en":30,"debuffs":["特殊被ダメ+25%"],"eff":"敵に「特殊武装による被ダメージ25%上昇」を付与(1ターン)"},{"name":"TRANS-AM EX","attr":"ビーム・特殊","range":"1-5","maxRange":5,"power":6600,"en":46,"debuffs":["ビーム被ダメ+35%","EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。敵に「ビーム武装による被ダメージ35%上昇」を付与(1ターン)"}],"terrain":"◯◯◯ー◯","hp":101073,"mov":5},"u_fa_tb":{"seriesList":["機動戦士ガンダム","機動戦士ガンダムサンダーボルト"],"url":"https://game8.jp/ggene-eternal/705894","def":13381,"mob":8495,"tags":["宇宙世紀シリーズ","ガンダム","主人公","地球連邦軍(宇宙世紀)","エース機","電光石火","ライバル","黒色"],"icon":"https://img.game8.jp/11824423/1ba471abd17d47d1c87827b1c585d045.webp/show","atk":11502,"weapons":[{"name":"一斉射撃","attr":"ビーム・物理","range":"MAP","maxRange":0,"power":4200,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"2連装ビーム・ライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":4080,"en":20,"debuffs":[],"eff":""},{"name":"ロケット・ランチャー","attr":"物理","range":"3-4","maxRange":4,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"大型ビーム砲","attr":"ビーム","range":"3-4","maxRange":4,"power":4800,"en":27,"debuffs":["攻撃力減少25%"],"eff":"敵に「攻撃力25%減少」を付与(1ターン)"},{"name":"一斉射撃 EX","attr":"ビーム・物理","range":"1-4","maxRange":4,"power":5880,"en":42,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵に「物理武装POWER35%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":121874,"mov":4},"s_xi_ssr":{"seriesList":["機動戦士ガンダム 逆襲のシャア","機動戦士ガンダム 閃光のハサウェイ"],"url":"https://game8.jp/ggene-eternal/722457","def":10399,"mob":7687,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","エース機","電光石火","空中用","白色","マフティー","SSR以下","重撃"],"icon":"https://img.game8.jp/12041622/aa370387f4b517f4f2b7bbdf05fbff70.webp/show","atk":7617,"weapons":[{"name":"ビーム・サーベル","attr":"ビーム","range":"1-2","maxRange":2,"power":4560,"en":31,"debuffs":["攻撃力減少25%"],"eff":"敵に「攻撃力25%減少」を付与(1ターン)"},{"name":"ビーム・ライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":4080,"en":21,"debuffs":[],"eff":""},{"name":"ファンネル・ミサイル","attr":"特殊","range":"2-4","maxRange":4,"power":4920,"en":30,"debuffs":[],"eff":"敵に「特殊武装POWER25%減少」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":111613,"mov":5},"u_aquarius":{"seriesList":["新機動戦記ガンダムW","G GENERATIONシリーズ"],"url":"https://game8.jp/ggene-eternal/684787","def":8192,"mob":9018,"tags":["ガンダム","一撃必殺","オルタナティブシリーズ","GGENERATIONシリーズ","Wシリーズ","試作機","OZ","アルティメット"],"icon":"https://img.game8.jp/13091924/e20518150721cc7c6c2f33272e536a36.webp/show","atk":9072,"weapons":[{"name":"ヒートロッド","attr":"物理","range":"1-3","maxRange":3,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"105mmマシンガン","attr":"物理","range":"1-3","maxRange":3,"power":4560,"en":27,"debuffs":["物理被ダメ+35%"],"eff":"敵に「物理武装による被ダメージ35%上昇」を付与(1ターン)"},{"name":"ドーバーガン(BEAM)","attr":"ビーム","range":"3-5","maxRange":5,"power":5400,"en":33,"debuffs":["ビーム被ダメ+25%"],"eff":"敵に「ビーム武装による被ダメージ25%上昇」を付与(1ターン)"},{"name":"ドーバーガン(BEAM))ULT","attr":"ビーム","range":"3-5","maxRange":5,"power":6400,"en":59,"debuffs":["物理被ダメ+35%"],"eff":"敵に「物理武装による被ダメージ35%上昇」を付与(1ターン)"}],"terrain":"◯◯◯ー◯","hp":82737,"mov":5},"u_banshee":{"seriesList":["機動戦士ガンダムUC"],"url":"https://game8.jp/ggene-eternal/707949","def":10648,"mob":8632,"tags":["宇宙世紀シリーズ","ガンダム","サイコミュ","地球連邦軍(宇宙世紀)","NT-D","堅牢","ライバル","試作機","金色"],"icon":"https://img.game8.jp/11662984/e47223e1c9d971f9fb6b8f060c4b62d8.webp/show","atk":8583,"weapons":[{"name":"ビーム・トンファー","attr":"ビーム","range":"1-1","maxRange":1,"power":4560,"en":25,"debuffs":[],"eff":"敵に「ビーム武装の最大射程が1減少」を付与(1ターン)"},{"name":"アームド・アーマーDE","attr":"ビーム","range":"3-4","maxRange":4,"power":4320,"en":22,"debuffs":[],"eff":""},{"name":"ビーム・マグナム","attr":"ビーム","range":"3-4","maxRange":4,"power":5040,"en":27,"debuffs":[],"eff":""},{"name":"リボルビング・ランチャーI","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":6120,"en":41,"debuffs":["攻撃力減少35%"],"eff":"絶対命中。武装属性ダメージ軽減無効。敵に「攻撃力35%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":144015,"mov":5},"u_z3_p2":{"seriesList":["機動戦士Zガンダム A New Translation","機動戦士Zガンダム","GUNDAM EVOLVE"],"url":"https://game8.jp/ggene-eternal/684818","def":7776,"mob":8623,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","エゥーゴ","突破力","ニュータイプ専用機","可変機","空中用","赤色","アルティメット"],"icon":"https://img.game8.jp/11944293/4e403a54be6da7985d7c4cee6568984c.webp/show","atk":9145,"weapons":[{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":20,"debuffs":[],"eff":""},{"name":"サイコ・ニュートライザー(ジャック)","attr":"特殊","range":"3-4","maxRange":4,"power":5400,"en":32,"debuffs":["特殊被ダメ+25%"],"eff":"敵に「特殊武装による被ダメージ25%上昇」を付与(1ターン)"},{"name":"サイコ・ニュートライザー(ファンネル)","attr":"特殊","range":"2-5","maxRange":5,"power":4680,"en":29,"debuffs":["防御力減少35%"],"eff":"敵に「防御力35%減少」を付与(1ターン)"},{"name":"ビーム・ピストル","attr":"ビーム","range":"1-3","maxRange":3,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"サイコ・ニュートライザー(ファンネル) ULT","attr":"特殊","range":"2-5","maxRange":5,"power":5600,"en":57,"debuffs":["防御力減少35%"],"eff":"敵に「防御力35%減少」を付与(1ターン)"}],"terrain":"","hp":85882,"mov":5},"u_overon":{"seriesList":["機動戦士ガンダムZZ","機動戦士ガンダム ヴァルプルギス"],"url":"https://game8.jp/ggene-eternal/853636","def":9667,"mob":11613,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","一撃必殺","エゥーゴ","試作機","疾風迅雷","白色"],"icon":"https://img.game8.jp/13342662/4cfc94042ab17499e7a865821f121136.webp/show","atk":10361,"weapons":[{"name":"拡散メガ粒子砲","attr":"ビーム","range":"MAP","maxRange":0,"power":3840,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"ヒート・シザース付きシールド","attr":"ビーム","range":"1-2","maxRange":2,"power":4560,"en":24,"debuffs":[],"eff":""},{"name":"ビーム・ショットライフル","attr":"ビーム","range":"1-4","maxRange":4,"power":4320,"en":23,"debuffs":[],"eff":""},{"name":"ビーム・サーベル EX","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":6840,"en":46,"debuffs":["特殊被ダメ+35%","EX"],"eff":"絶対命中。武装属性\u0026武装タイプダメージ軽減無効。敵に「特殊武装による被ダメージ35%上昇」を付与(1ターン)"},{"name":"拡散メガ粒子砲","attr":"ビーム","range":"2-5","maxRange":5,"power":5040,"en":31,"debuffs":["防御力減少25%"],"eff":"敵に「防御力25%減少」を付与(1ターン)"}],"terrain":"◯ー◯ー△","hp":99087,"mov":5},"u_x1_kai":{"seriesList":["機動戦士クロスボーン・ガンダム"],"url":"https://game8.jp/ggene-eternal/683278","def":9055,"mob":10040,"tags":["宇宙世紀シリーズ","ガンダム","主人公","堅牢","エース機","宇宙海賊クロスボーン・バンガード","白色"],"icon":"https://img.game8.jp/11259929/7a3d64e9dee5b02a889174243c21400f.jpeg/show","atk":14023,"weapons":[{"name":"ビーム・ザンバー","attr":"ビーム","range":"1-1","maxRange":1,"power":3960,"en":21,"debuffs":[],"eff":"自身のクリティカルダメージが25%上昇"},{"name":"スクリュー・ウェッブ","attr":"物理","range":"1-2","maxRange":2,"power":3600,"en":17,"debuffs":[],"eff":""},{"name":"ザンバスター","attr":"ビーム","range":"1-3","maxRange":3,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"スクリュー・ウェッブEX","attr":"ビーム・物理","range":"1-3","maxRange":3,"power":7200,"en":49,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 自身のクリティカルダメージが35%上昇"}],"terrain":"◯◯◯ー△","hp":95569,"mov":5},"s_barbatos_6_ssr":{"seriesList":["機動戦士ガンダム 鉄血のオルフェンズ"],"url":"https://game8.jp/ggene-eternal/684812","def":8540,"mob":8954,"tags":["ガンダム","主人公","堅牢","オルタナティブシリーズ","鉄華団","阿頼耶識システム","専用機","白色","換装","SSR以下"],"icon":"https://img.game8.jp/11273568/1e5542b85ca61f13f744d02b426bcbd3.png/show","atk":11370,"weapons":[{"name":"太刀","attr":"物理","range":"1-1","maxRange":1,"power":3960,"en":19,"debuffs":[],"eff":""},{"name":"レンチメイス","attr":"物理","range":"1-2","maxRange":2,"power":4800,"en":28,"debuffs":[],"eff":"自身の残HPが少ないほど武装POWERが上昇(最大12%上昇)"},{"name":"阿頼耶識リミッター解除","attr":"特殊","range":"1-2","maxRange":2,"power":6000,"en":37,"debuffs":[],"eff":"敵から近いほど武装POWERが上昇(最大12%上昇)"},{"name":"170mm機関砲","attr":"物理","range":"2-3","maxRange":3,"power":3720,"en":18,"debuffs":[],"eff":""}],"terrain":"◯ー◯ー△","hp":89712,"mov":5},"u_zeong":{"seriesList":["機動戦士ガンダム"],"url":"https://game8.jp/ggene-eternal/721081","def":9534,"mob":10141,"tags":["宇宙世紀シリーズ","サイコミュ","堅牢","モノアイ","ライバル","試作機","ジオン公国軍"],"icon":"https://img.game8.jp/11824459/a6f58ebf73cc3d55cbce1b8110e6a3bb.webp/show","atk":13306,"weapons":[{"name":"頭部メガ粒子砲","attr":"ビーム","range":"3-4","maxRange":4,"power":4680,"en":25,"debuffs":[],"eff":"絶対命中。自身の残HPが少ないほど、武装POWERが上昇(最大17%上昇)"},{"name":"腕部5連装メガ粒子砲","attr":"ビーム","range":"2-4","maxRange":4,"power":4800,"en":26,"debuffs":[],"eff":""},{"name":"オールレンジ攻撃","attr":"特殊","range":"2-5","maxRange":5,"power":4560,"en":27,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大12%上昇)"},{"name":"オールレンジ攻撃EX","attr":"ビーム・特殊","range":"1-5","maxRange":5,"power":6600,"en":46,"debuffs":["EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。自身の残HPが少ないほど武装POWERが上昇(最大17%上昇)"}],"terrain":"◯△ーーー","hp":105501,"mov":5},"s_f91_ssr":{"seriesList":["機動戦士ガンダムF91"],"url":"https://game8.jp/ggene-eternal/794506","def":8061,"mob":10934,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","地球連邦軍(宇宙世紀)","堅牢","試作機","不撓不屈","白色","SSR以下"],"icon":"https://img.game8.jp/12707456/54dc7a29661ad75b5273cdc75c89330a.webp/show","atk":9013,"weapons":[{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"ビーム・ライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":3960,"en":20,"debuffs":[],"eff":""},{"name":"ヴェスバー","attr":"ビーム","range":"3-4","maxRange":4,"power":4800,"en":28,"debuffs":["防御力減少25%"],"eff":"敵に「防御力25%減少」を付与(1ターン)"},{"name":"M.E.P.E.","attr":"特殊","range":"2-5","maxRange":5,"power":5640,"en":36,"debuffs":["特殊被ダメ+25%"],"eff":"敵に「特殊武装による被ダメージ25%上昇」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":80329,"mov":5},"u_virsa":{"seriesList":["機動新世紀ガンダムX"],"url":"https://game8.jp/ggene-eternal/759223","def":10155,"mob":11565,"tags":["ガンダム","突破力","ライバル","オルタナティブシリーズ","専用機","地球連邦軍(X)","赤色","フラッシュシステム"],"icon":"https://img.game8.jp/12254356/b6052b199105e80e18462680c56248e5.webp/show","atk":9985,"weapons":[{"name":"トリプルメガソニック砲","attr":"特殊","range":"MAP","maxRange":0,"power":4320,"en":54,"debuffs":["特殊被ダメ+25%","MAP兵器"],"eff":"絶対命中 / 敵に「特殊武装による被ダメージ25%上昇」を付与(1ターン)"},{"name":"ストライククロー","attr":"物理","range":"1-1","maxRange":1,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"クロービーム砲","attr":"ビーム","range":"1-3","maxRange":3,"power":4320,"en":22,"debuffs":[],"eff":""},{"name":"トリプルメガソニック砲","attr":"特殊","range":"3-5","maxRange":5,"power":4800,"en":26,"debuffs":[],"eff":""},{"name":"サテライトランチャーEX","attr":"ビーム・特殊","range":"1-5","maxRange":5,"power":6120,"en":43,"debuffs":["ビーム被ダメ+35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効。敵に「ビーム武装による被ダメージ35%上昇」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":101052,"mov":5},"u_justice":{"seriesList":["機動戦士ガンダムSEED"],"url":"https://game8.jp/ggene-eternal/685063","def":13304,"mob":8534,"tags":["ガンダム","エース機","一撃必殺","ライバル","オルタナティブシリーズ","三隻同盟","SEEDシリーズ","赤色"],"icon":"https://img.game8.jp/11293210/2346aaa9d757a54e97f3654baa023e01.png/show","atk":8619,"weapons":[{"name":"アンビデクストラス・ハルバード","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":20,"debuffs":[],"eff":""},{"name":"MA-20 ルプスビームライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":4080,"en":20,"debuffs":[],"eff":""},{"name":"ファトゥム-00","attr":"特殊","range":"1-3","maxRange":3,"power":5520,"en":34,"debuffs":[],"eff":"敵に「機動力25%減少」を付与(1ターン)"},{"name":"ファトゥム-00 EX","attr":"ビーム・特殊","range":"1-4","maxRange":4,"power":6360,"en":43,"debuffs":["攻撃力減少35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵に「攻撃力35%減少」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":115920,"mov":5},"u_phoenix":{"seriesList":["G GENERATIONシリーズ"],"url":"https://game8.jp/ggene-eternal/683273","def":10080,"mob":10060,"tags":["宇宙世紀シリーズ","ガンダム","サイコミュ","エース機","突破力","オルタナティブシリーズ","GGENERATIONシリーズ","ナノスキン","空中用","白色"],"icon":"https://img.game8.jp/11259892/7864aeffca0ff5d189515e1e1b8e85d8.jpeg/show","atk":9538,"weapons":[{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":3960,"en":18,"debuffs":[],"eff":""},{"name":"メガ・ビーム・キャノン","attr":"ビーム","range":"2-4","maxRange":4,"power":4800,"en":26,"debuffs":[],"eff":""},{"name":"フェザー・ファンネル","attr":"特殊","range":"2-5","maxRange":5,"power":4680,"en":28,"debuffs":["ビーム被ダメ+25%"],"eff":"敵に「ビーム武装による被ダメージ25%上昇」を付与(1ターン)"},{"name":"バーニング・ファイアEX","attr":"特殊・ビーム","range":"1-5","maxRange":5,"power":5520,"en":38,"debuffs":["物理被ダメ+35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵に「物理武装による被ダメージ35%上昇」を付与(1ターン)"}],"terrain":"◯◯◯ー◯","hp":101404,"mov":5},"s_psycho":{"seriesList":["シリーズ一覧"],"url":"https://game8.jp/ggene-eternal/792891","def":8115,"mob":8895,"tags":["宇宙世紀シリーズ","ガンダム","モビルアーマー","サイコミュ","地球連邦軍(宇宙世紀)","突破力","ニュータイプ専用機","可変機","空中用","黒色","SSR以下"],"icon":"https://img.game8.jp/12670917/7bab66a7f0321a9964fb72e60f7bb062.webp/show","atk":11911,"weapons":[{"name":"拡散メガ粒子砲","attr":"ビーム","range":"MAP","maxRange":0,"power":4200,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"頭部メガ・ビーム砲","attr":"ビーム","range":"1-3","maxRange":3,"power":4080,"en":21,"debuffs":[],"eff":""},{"name":"ビーム砲","attr":"ビーム","range":"2-3","maxRange":3,"power":4560,"en":27,"debuffs":[],"eff":"自身の残HPが少ないほど武装POWERが上昇(最大10%上昇)"},{"name":"拡散メガ粒子砲","attr":"ビーム","range":"1-4","maxRange":4,"power":5160,"en":33,"debuffs":[],"eff":"自身の残HPが多いほど武装POWERが上昇(最大15%上昇)"},{"name":"拡散メガ粒子砲","attr":"ビーム","range":"MAP","maxRange":0,"power":4200,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"拡散メガ粒子砲","attr":"ビーム","range":"1-4","maxRange":4,"power":5160,"en":33,"debuffs":[],"eff":"自身の残HPが多いほど武装POWERが上昇(最大15%上昇)"}],"terrain":"","hp":85311,"mov":4},"s_barbatos_rex_ssr":{"seriesList":["機動戦士ガンダム 鉄血のオルフェンズ"],"url":"https://game8.jp/ggene-eternal/722450","def":8502,"mob":8960,"tags":["ガンダム","主人公","一撃必殺","オルタナティブシリーズ","鉄華団","阿頼耶識システム","専用機","不撓不屈","白色","SSR以下"],"icon":"https://img.game8.jp/11932478/4142b1d37041c0b2be2d670a0bed2ca2.webp/show","atk":12470,"weapons":[{"name":"超大型メイス","attr":"物理","range":"1-2","maxRange":2,"power":4800,"en":27,"debuffs":[],"eff":""},{"name":"腕部200mm砲","attr":"物理","range":"1-3","maxRange":3,"power":3840,"en":19,"debuffs":[],"eff":""},{"name":"テイルブレード","attr":"物理","range":"2-4","maxRange":4,"power":4200,"en":25,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大10%上昇)"},{"name":"阿頼耶識リミッター解除","attr":"物理・特殊","range":"1-3","maxRange":3,"power":6000,"en":37,"debuffs":[],"eff":"自身のクリティカルダメージが10%上昇 / MPが1減少"}],"terrain":"◯ー◯ー△","hp":81404,"mov":5},"u_exia":{"seriesList":["機動戦士ガンダム00"],"url":"https://game8.jp/ggene-eternal/683276","def":8586,"mob":10080,"tags":["ガンダム","主人公","エース機","突破力","オルタナティブシリーズ","ソレスタルビーイング","疾風迅雷"],"icon":"https://img.game8.jp/11259889/dacc68fd680c58b6cf86d48995633f3e.jpeg/show","atk":13304,"weapons":[{"name":"GNソード","attr":"物理","range":"1-1","maxRange":1,"power":3600,"en":16,"debuffs":[],"eff":""},{"name":"セブンソード","attr":"特殊","range":"1-1","maxRange":1,"power":4920,"en":26,"debuffs":[],"eff":""},{"name":"GNソード・ライフルモード","attr":"ビーム","range":"1-3","maxRange":3,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"GNソードEX","attr":"ビーム・物理","range":"1-3","maxRange":3,"power":6720,"en":45,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵から近いほど武装POWERが上昇(最大17%)"},{"name":"TRANS-AM","attr":"ビーム・物理","range":"1-4","maxRange":4,"power":5760,"en":36,"debuffs":[],"eff":"自身の残HPが多いほど武装POWERが上昇(最大12%上昇)"}],"terrain":"◯◯◯ー◯","hp":100598,"mov":5},"u_hi_nu":{"seriesList":["機動戦士ガンダム 逆襲のシャア","CCA-MSV"],"url":"https://game8.jp/ggene-eternal/700243","def":9601,"mob":10110,"tags":["宇宙世紀シリーズ","ガンダム","主人公","サイコミュ","地球連邦軍(宇宙世紀)","電光石火","ニュータイプ専用機","白色"],"icon":"https://img.game8.jp/11516080/491b252657f5c1b1c25ae6b6264efd89.jpeg/show","atk":13443,"weapons":[{"name":"ハイパー・メガ・バズーカ・ランチャー","attr":"ビーム","range":"MAP","maxRange":0,"power":5400,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中"},{"name":"ビーム・サーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":3960,"en":18,"debuffs":[],"eff":""},{"name":"ビーム・ライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"ハイパー・メガ・バズーカ・ランチャー EX","attr":"ビーム・物理","range":"1-4","maxRange":4,"power":7080,"en":49,"debuffs":["EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 敵から遠いほどPOWERが上昇(最大20%上昇)"},{"name":"フィン・ファンネル","attr":"特殊","range":"2-5","maxRange":5,"power":4200,"en":25,"debuffs":[],"eff":"自身のクリティカルダメージが30%上昇"}],"terrain":"◯ー◯ー△","hp":90865,"mov":5},"s_aerial_r":{"seriesList":["機動戦士ガンダム 水星の魔女"],"url":"https://game8.jp/ggene-eternal/684813","def":7641,"mob":8954,"tags":["ガンダム","主人公","一撃必殺","オルタナティブシリーズ","専用機","GUND-ARM","不撓不屈","白色","SSR以下"],"icon":"https://img.game8.jp/11273710/4deb8002bb985ad651a1162632c9eb98.png/show","atk":11349,"weapons":[{"name":"ビームサーベル","attr":"ビーム","range":"1-1","maxRange":1,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"ビームライフル","attr":"ビーム","range":"1-3","maxRange":3,"power":3840,"en":19,"debuffs":[],"eff":""},{"name":"エスカッシャン","attr":"ビーム","range":"2-4","maxRange":4,"power":5040,"en":31,"debuffs":[],"eff":"自身のクリティカルダメージが25%上昇"},{"name":"ガンビットライフル(最大出力)","attr":"ビーム","range":"3-5","maxRange":5,"power":5400,"en":34,"debuffs":[],"eff":"敵から遠いほど武装POWERが上昇(最大12%上昇)"}],"terrain":"◯◯◯ー△","hp":89712,"mov":5},"u_impulse":{"seriesList":["機動戦士ガンダムSEED DESTINY"],"url":"https://game8.jp/ggene-eternal/700242","def":9609,"mob":11625,"tags":["ガンダム","主人公","エース機","電光石火","オルタナティブシリーズ","SEEDシリーズ","ザフト","白色","換装","重撃"],"icon":"https://img.game8.jp/11519155/cfa1e26d672ce7d4101f2b371c1c38c5.jpeg/show","atk":10532,"weapons":[{"name":"MMI-710 エクスカリバーレーザー対艦刀","attr":"ビーム","range":"1-1","maxRange":1,"power":4560,"en":23,"debuffs":[],"eff":""},{"name":"MA-BAR72 高エネルギービームライフル","attr":"ビーム","range":"1-2","maxRange":2,"power":3840,"en":18,"debuffs":[],"eff":""},{"name":"一斉射撃","attr":"特殊","range":"1-5","maxRange":5,"power":5040,"en":32,"debuffs":["特殊被ダメ+25%"],"eff":"敵に「特殊武装による被ダメージ25%上昇」を付与(1ターン)"},{"name":"オールシルエットアタック EX","attr":"ビーム・特殊","range":"1-5","maxRange":5,"power":6600,"en":46,"debuffs":["防御力減少35%","EX"],"eff":"絶対命中 / 武装属性ダメージ軽減無効 / 的に「防御力35%減少」を付与(1ターン)"}],"terrain":"◯◯◯ー△","hp":95281,"mov":5},"u_gottrlatan":{"seriesList":["機動戦士Vガンダム"],"url":"https://game8.jp/ggene-eternal/817230","def":10606,"mob":8577,"tags":["宇宙世紀シリーズ","電光石火","ライバル","試作機","ザンスカール帝国","赤色"],"icon":"https://img.game8.jp/13044699/4d2f1b8b9b20017d7262b910927aed84.webp/show","atk":11586,"weapons":[{"name":"メガ・ビーム・キャノン","attr":"ビーム","range":"MAP","maxRange":0,"power":3960,"en":54,"debuffs":["MAP兵器"],"eff":"絶対命中。敵に「ビーム武装POWER25%減少」を付与(1ターン)"},{"name":"ビーム・トンファー","attr":"ビーム","range":"1-2","maxRange":2,"power":4560,"en":24,"debuffs":[],"eff":""},{"name":"6連マイクロミサイルポッド","attr":"物理","range":"2-4","maxRange":4,"power":4200,"en":21,"debuffs":[],"eff":""},{"name":"ビーム・トンファー EX","attr":"ビーム・物理","range":"1-4","maxRange":4,"power":7200,"en":49,"debuffs":["攻撃力減少35%","EX"],"eff":"絶対命中。武装属性ダメージ軽減無効。敵に「攻撃力35%減少」を付与(1ターン)"},{"name":"メガ・ビーム・キャノン","attr":"ビーム","range":"3-5","maxRange":5,"power":4800,"en":26,"debuffs":[],"eff":""}],"terrain":"◯◯◯ー△","hp":129408,"mov":5}},"stages":{"EXPERT":{"1":{"icon":"https://img.game8.jp/11278813/f6dc52c1b1703c055fb56bd70a9e4775.jpeg/show","url":"https://game8.jp/ggene-eternal/685794","name":"宇宙世紀"},"8":{"icon":"https://img.game8.jp/11672543/f8df1625fcdc0c8fc853a871a71b098f.webp/show","url":"https://game8.jp/ggene-eternal/710421","name":"専用機"},"16":{"icon":"https://img.game8.jp/12180107/9b03d4d8fb5d1eaf2948c471e2ec78a5.webp/show","url":"https://game8.jp/ggene-eternal/754249","name":"水星の魔女"},"32":{"icon":"https://img.game8.jp/13299239/5412127f9834d3175c503aa97e723808.webp/show","url":"https://game8.jp/ggene-eternal/851651","name":"宇宙世紀シリーズ2"},"2":{"icon":"https://img.game8.jp/11278807/caa4a265b30eefd9c8f5203ce8b183a0.jpeg/show","url":"https://game8.jp/ggene-eternal/685808","name":"オルタナティブシリーズ"},"3":{"url":"https://game8.jp/ggene-eternal/686390","icon":"https://img.game8.jp/11294069/d5c87765a0a1e2541a3bdb63d8ae152f.png/show","name":"SEEDシリーズ"},"4":{"url":"https://game8.jp/ggene-eternal/694378","icon":"https://img.game8.jp/11409420/63ad325682c65f00350467a285cc7983.jpeg/show","name":"主人公"},"5":{"url":"https://game8.jp/ggene-eternal/694249","icon":"https://img.game8.jp/11409421/7a8b41fc66a6b371f8ea63742cdb8e02.jpeg/show","name":"ライバル"},"6":{"url":"https://game8.jp/ggene-eternal/704328","icon":"https://img.game8.jp/11515855/0e4f959b416866caf8e97b7b3d2a958b.jpeg/show","name":"逆襲のシャア"},"7":{"url":"https://game8.jp/ggene-eternal/706153","icon":"https://img.game8.jp/11562838/6bd15db3dd2e1ab70bee6b2db2ad7daa.webp/show","name":"1stガンダム"},"9":{"url":"https://game8.jp/ggene-eternal/714336","icon":"https://img.game8.jp/11725872/ab2b0e13dcd3d64cf6dfe87e6e4f5d7b.webp/show","name":"ガンダムZZ"},"10":{"url":"https://game8.jp/ggene-eternal/721269","icon":"https://img.game8.jp/11785516/daa7e6a77caf6d836c5183a677fd1261.webp/show","name":"突破力"},"11":{"url":"https://game8.jp/ggene-eternal/726548","icon":"https://img.game8.jp/11835588/32d332a85937a094572142aaff8acf0c.webp/show","name":"Gガンダム"},"12":{"url":"https://game8.jp/ggene-eternal/727153","icon":"https://img.game8.jp/11838445/32dca940fafd570228740ae1c575f4e4.webp/show","name":"ガンダムUC"},"13":{"url":"https://game8.jp/ggene-eternal/737035","icon":"https://img.game8.jp/11956927/fe1cd787a15109e00b290f54427d21e3.webp/show","name":"鉄血"},"14":{"url":"https://game8.jp/ggene-eternal/737950","icon":"https://img.game8.jp/11983985/23bd8ffbbc50083fc07856c78e533293.webp/show","name":"一撃必殺"},"15":{"url":"https://game8.jp/ggene-eternal/746625","icon":"https://img.game8.jp/12042770/59d693516970f6b835c4608956d7eeb1.webp/show","name":"堅牢"},"17":{"url":"https://game8.jp/ggene-eternal/754350","icon":"https://img.game8.jp/12180109/23de259ac317def48ae545de2579b28d.webp/show","name":"SEED DESTINY"},"18":{"url":"https://game8.jp/ggene-eternal/759584","icon":"https://img.game8.jp/12258296/925be371514252b6d9e8b195143467e3.webp/show","name":"ガンダムX"},"19":{"url":"https://game8.jp/ggene-eternal/762874","icon":"https://img.game8.jp/12322054/fedd50c46836c2fcb17ebaace17425d4.webp/show","name":"ガンダムSEED"},"20":{"url":"https://game8.jp/ggene-eternal/767260","icon":"https://img.game8.jp/12361854/7bb6e7cf03a70f9c307c013b117a4eb3.webp/show","name":"ガンダムAGE"},"21":{"url":"https://game8.jp/ggene-eternal/776891","icon":"https://img.game8.jp/12445962/1f204fb5b90895d14e2f1b8a71047f79.webp/show","name":"ガンダムW"},"22":{"url":"https://game8.jp/ggene-eternal/777010","icon":"https://img.game8.jp/12445966/de0bae6abe8b623dd79b5698d9800262.webp/show","name":"ガンダムOO"},"23":{"url":"https://game8.jp/ggene-eternal/780176","icon":"https://img.game8.jp/12495599/39a7b1246762ba8766e9dba314f5dab5.webp/show","name":"ガンダム/ガンダムパイロット"},"24":{"url":"https://game8.jp/ggene-eternal/783493","icon":"https://img.game8.jp/12548340/0dfab361ecdf5ee0510d52f1d4c70ffa.webp/show","name":"ガンダムNT"},"25":{"url":"https://game8.jp/ggene-eternal/784173","icon":"https://img.game8.jp/12567184/b5c9e00c4c5b38b8c2be8a3cb70c5e31.webp/show","name":"水中用"},"26":{"url":"https://game8.jp/ggene-eternal/794821","icon":"https://img.game8.jp/12713201/77b5ffd8286b71ec3e0a2ef2163f280d.webp/show","name":"ガンダムF91"},"27":{"url":"https://game8.jp/ggene-eternal/803428","icon":"https://img.game8.jp/12820375/6459924b25895ca9ee285de370cd6cf0.webp/show","name":"電光石火"},"28":{"url":"https://game8.jp/ggene-eternal/812671","icon":"https://img.game8.jp/12927425/96810576eb0a74f32e185bd566bc0b02.webp/show","name":"試作機"},"29":{"url":"https://game8.jp/ggene-eternal/822146","icon":"https://img.game8.jp/13066314/f4e08abeea8f570c6f9dd2c3ef244d7b.webp/show","name":"Vガンダム"},"30":{"url":"https://game8.jp/ggene-eternal/822620","icon":"https://img.game8.jp/13076903/efa76df78888b52c433fab46aaa427a1.webp/show","name":"金色/ベテラン"},"31":{"url":"https://game8.jp/ggene-eternal/843814","icon":"https://img.game8.jp/13221408/09d85c2aa0d35683575f5d70856d1f2f.webp/show","name":"オルタナティブ2"}},"HARD":{"11":{"icon":"https://img.game8.jp/11515854/3d99ecec82a6f6ebb8a946e92e571b29.jpeg/show","url":"https://game8.jp/ggene-eternal/703687","name":"逆襲のシャア"},"3":{"icon":"https://img.game8.jp/11278808/0e0162fbbf7e7b877ad59313fa0ed96e.jpeg/show","url":"https://game8.jp/ggene-eternal/686295","name":"1stガンダム"},"20":{"icon":"https://img.game8.jp/11871555/de23f9d23dc48cbc1a581a104b7eea22.webp/show","url":"https://game8.jp/ggene-eternal/733078","name":"黒色/身体強化"},"12":{"icon":"https://img.game8.jp/11672541/895139e86cfc08d8fecfd9b160616bd3.webp/show","url":"https://game8.jp/ggene-eternal/710420","name":"専用機"},"10":{"icon":"https://img.game8.jp/11409180/89ad176ef3c6d59bdd22c2c91cab0963.jpeg/show","url":"https://game8.jp/ggene-eternal/694161","name":"ライバル"},"17":{"icon":"https://img.game8.jp/11871543/46faefa178230d4383a4ee2d05ff2ae0.webp/show","url":"https://game8.jp/ggene-eternal/732492","name":"水中用/ベテラン"},"13":{"icon":"https://img.game8.jp/11785511/2da720629b9d4eda697323205f36bc05.webp/show","url":"https://game8.jp/ggene-eternal/721425","name":"突破力"},"27":{"icon":"https://img.game8.jp/12361285/af287f0829e564384ddc98298a2cd5a8.webp/show","url":"https://game8.jp/ggene-eternal/767238","name":"ガンダムAGE"},"30":{"icon":"https://img.game8.jp/12490905/be295d9a8ce51c248ef3ef0b152f3e83.webp/show","url":"https://game8.jp/ggene-eternal/779887","name":"G GENERATIONシリーズ"},"18":{"icon":"https://img.game8.jp/11871548/257cf60c45db517c5fdce3f730ba9bc5.webp/show","url":"https://game8.jp/ggene-eternal/732673","name":"量産機/民間人"},"36":{"icon":"https://img.game8.jp/13076902/27853f5bbb75fd9597157a30b82e2e53.webp/show","url":"https://game8.jp/ggene-eternal/825421","name":"グフ/ジオン公国軍"},"29":{"icon":"https://img.game8.jp/12487666/0ea86682976d3d8fc44af499aa6f6beb.webp/show","url":"https://game8.jp/ggene-eternal/779607","name":"赤色/マスク"},"23":{"icon":"https://img.game8.jp/12042705/458b0f896790e8ddf991f3fef6b4fc5e.webp/show","url":"https://game8.jp/ggene-eternal/746617","name":"堅牢"},"19":{"icon":"https://img.game8.jp/11871550/41fca02902b549c176ec4da2435494a4.webp/show","url":"https://game8.jp/ggene-eternal/732719","name":"指揮官機/リーダー"},"1":{"icon":"https://img.game8.jp/11278806/6c6363d624df6f29c67e60ffa009bfcb.jpeg/show","url":"https://game8.jp/ggene-eternal/685788","name":"宇宙世紀"},"5":{"icon":"https://img.game8.jp/11278810/f467bf54b09460705bd2d61aba28a3b2.jpeg/show","url":"https://game8.jp/ggene-eternal/686247","name":"ガンダムSEED"},"4":{"icon":"https://img.game8.jp/11278809/3289fdab3ced9704350bca2426bed6a4.jpeg/show","url":"https://game8.jp/ggene-eternal/686526","name":"Zガンダム"},"8":{"icon":"https://img.game8.jp/11294062/51ed36da0a9d93716302affe4da978fc.jpeg/show","url":"https://game8.jp/ggene-eternal/685874","name":"SEEDシリーズ"},"26":{"icon":"https://img.game8.jp/12255967/c4c0637595454293a41ecad07bab6110.webp/show","url":"https://game8.jp/ggene-eternal/759525","name":"ガンダムX"},"14":{"icon":"https://img.game8.jp/11821001/3d24d15098a8cf6b8675e73bb88e6781.webp/show","url":"https://game8.jp/ggene-eternal/724237","name":"Gガンダム"},"22":{"icon":"https://img.game8.jp/11983968/265e3bf9e87f3c0728d0a747e96a0588.webp/show","url":"https://game8.jp/ggene-eternal/737772","name":"一撃必殺"},"28":{"icon":"https://img.game8.jp/12445899/3a5e0c145e79368f5fb4400b2785262d.webp/show","url":"https://game8.jp/ggene-eternal/776048","name":"ガンダムOO"},"25":{"icon":"https://img.game8.jp/12175717/cff4e4a200e95925a87f2d9551dd047c.webp/show","url":"https://game8.jp/ggene-eternal/754144","name":"SEED DESTINY"},"9":{"icon":"https://img.game8.jp/11409179/4e1ab01bee9a7b5d377df7c39072db97.jpeg/show","url":"https://game8.jp/ggene-eternal/694154","name":"主人公"},"33":{"icon":"https://img.game8.jp/12820374/619aba5b26b67c802eaa54f88d62306e.webp/show","url":"https://game8.jp/ggene-eternal/803429","name":"電光石火"},"15":{"icon":"https://img.game8.jp/11854770/617be6e3a68c5aadb6936187afca8113.webp/show","url":"https://game8.jp/ggene-eternal/729306","name":"ガンダムUC"},"34":{"icon":"https://img.game8.jp/12927295/29130cb284ed770c8b7b33d9d71c4732.webp/show","url":"https://game8.jp/ggene-eternal/812814","name":"試作機"},"21":{"icon":"https://img.game8.jp/11956925/b421929559524f1597c0b62112dc4163.webp/show","url":"https://game8.jp/ggene-eternal/736716","name":"鉄血"},"24":{"icon":"https://img.game8.jp/12175715/cc9500295130f4ff613aa05c67fd0561.webp/show","url":"https://game8.jp/ggene-eternal/754160","name":"水星の魔女"},"16":{"icon":"https://img.game8.jp/11871537/6590fc8e5b087d539224294443d51299.webp/show","url":"https://game8.jp/ggene-eternal/732532","name":"空中用/ルーキー"},"35":{"icon":"https://img.game8.jp/13053284/979e4553266837b04335ce738a746bac.webp/show","url":"https://game8.jp/ggene-eternal/822069","name":"Vガンダム"},"32":{"icon":"https://img.game8.jp/12712405/86504e722dc074ac564c6999e1742d7e.webp/show","url":"https://game8.jp/ggene-eternal/794650","name":"ガンダムF91"},"7":{"icon":"https://img.game8.jp/11279085/f0527a66fef6947412de534c23817845.jpeg/show","url":"https://game8.jp/ggene-eternal/686188","name":"ガンダムW"},"2":{"icon":"https://img.game8.jp/11278807/caa4a265b30eefd9c8f5203ce8b183a0.jpeg/show","url":"https://game8.jp/ggene-eternal/685931","name":"オルタナティブシリーズ"},"6":{"icon":"https://img.game8.jp/11278876/90a12da56c152aa58f7bef141fae0c62.jpeg/show","url":"https://game8.jp/ggene-eternal/686878","name":"ガンダムZZ"},"31":{"icon":"https://img.game8.jp/12534516/f440758fcba87b11cadb993fdbb65aa3.webp/show","url":"https://game8.jp/ggene-eternal/783373","name":"ガンダムNT"}}},"pilots":{"p_quess_sp":{"url":"https://game8.jp/ggene-eternal/849407","skills":null,"react":517,"melee":454,"shoot":535,"tags":["宇宙世紀シリーズ","ニュータイプ","ネオ・ジオン","軍人","ルーキー","モノアイパイロット","モビルアーマーパイロット"],"icon":"https://img.game8.jp/13283485/16a5f67706a0d09e7d9ea2c71e6079e7.webp/show","awake":615,"supDef":0,"supAtk":1,"guard":389,"csBonus":0},"p_machu":{"url":"https://game8.jp/ggene-eternal/683882","skills":["アタックバーストLV3","スウェーLV1"],"react":523,"melee":741,"shoot":578,"tags":["宇宙世紀シリーズ","主人公","ニュータイプ","民間人","ルーキー","ガンダムパイロット"],"icon":"https://img.game8.jp/11263733/a890e0702ed00c776c2199b6797f43a1.png/show","awake":556,"supDef":0,"supAtk":0,"guard":456,"csBonus":1},"p_mashiro":{"url":"https://game8.jp/ggene-eternal/853638","skills":["レンジブースト LV1","MPアップ LV4"],"react":569,"melee":580,"shoot":680,"tags":["宇宙世紀シリーズ","主人公","民間人","ルーキー","ガンダムパイロット","モノアイパイロット"],"icon":"https://img.game8.jp/13342663/0a9e00bc4504fa13a0ea8169d346e621.webp/show","awake":722,"supDef":0,"supAtk":1,"guard":490,"csBonus":0},"p_athrun_d":{"url":"https://game8.jp/ggene-eternal/788155","skills":["MPアップLV4","クリティカルブーストLV4"],"react":734,"melee":832,"shoot":662,"tags":["ライバル","オルタナティブシリーズ","SEEDシリーズ","オーブ","軍人","ベテラン","ガンダムパイロット","コーディネイター"],"icon":"https://img.game8.jp/12653263/78d09eec357eefa73daa74c2ac39d218.webp/show","awake":506,"supDef":0,"supAtk":0,"guard":522,"csBonus":0},"p_katejina":{"url":"https://game8.jp/ggene-eternal/818901","skills":["MPアップ LV4","アタックバースト LV4","スウェー LV1"],"react":711,"melee":600,"shoot":664,"tags":["宇宙世紀シリーズ","ライバル","軍人","ルーキー","身体強化"],"icon":"https://img.game8.jp/13044700/bd12858ff60503fe2f5e3651154785e8.webp/show","awake":409,"supDef":1,"supAtk":1,"guard":638,"csBonus":0},"p_kira_d":{"url":"https://game8.jp/ggene-eternal/685053","skills":["アタックバーストLV5","ロックオンLV2","スウェーLV2"],"react":707,"melee":580,"shoot":734,"tags":["主人公","オルタナティブシリーズ","SEEDシリーズ","オーブ","軍人","ベテラン","リーダー","ガンダムパイロット","コーディネイター"],"icon":"https://img.game8.jp/11293211/9edf3e000ce1c9975b798476a95531b4.png/show","awake":816,"supDef":0,"supAtk":0,"guard":498,"csBonus":1},"p_kincade":{"url":"https://game8.jp/ggene-eternal/683910","skills":["アタックバーストLV4","クリティカルブーストLV4","スウェーLV1"],"react":703,"melee":672,"shoot":640,"tags":["宇宙世紀シリーズ","主人公","ニュータイプ","軍人","ベテラン","リーダー","ガンダムパイロット"],"icon":"https://img.game8.jp/11259954/aa8324b784bcb1bd7c678625b2531a09.jpeg/show","awake":650,"supDef":0,"supAtk":0,"guard":593,"csBonus":1},"p_flit":{"url":"https://game8.jp/ggene-eternal/764289","skills":["ハイスピードLV1","スウェーLV1"],"react":600,"melee":823,"shoot":738,"tags":["主人公","オルタナティブシリーズ","軍人","ルーキー","ガンダムパイロット","Xラウンダー"],"icon":"https://img.game8.jp/12352691/24e8eb852db471e75d3b55b96268f07e.webp/show","awake":644,"supDef":0,"supAtk":0,"guard":465,"csBonus":0},"p_bushido":{"url":"https://game8.jp/ggene-eternal/816265","skills":["MPアップ LV4","アタックバースト LV4"],"react":767,"melee":891,"shoot":513,"tags":["ライバル","オルタナティブシリーズ","軍人","ベテラン","マスク"],"icon":"https://img.game8.jp/13010816/a9d8b13a2fa3bca32a4dbf2699e10cf4.webp/show","awake":313,"supDef":0,"supAtk":0,"guard":546,"csBonus":0},"p_meer_d":{"url":"https://game8.jp/ggene-eternal/753836","skills":"ハイスピードLV1","react":534,"melee":443,"shoot":480,"tags":["オルタナティブシリーズ","SEEDシリーズ","ザフト","モノアイパイロット","コーディネイター","歌姫"],"icon":"https://img.game8.jp/12162190/0c754918f205ed52907f15efffb6323b.webp/show","awake":556,"supDef":0,"supAtk":1,"guard":465,"csBonus":0},"p_seabook":{"url":"https://game8.jp/ggene-eternal/722436","skills":["MPアップLV4","HPリペアLV3"],"react":808,"melee":538,"shoot":538,"tags":["宇宙世紀シリーズ","主人公","ニュータイプ","民間人","ガンダムパイロット"],"icon":"https://img.game8.jp/11816203/f2000861c36505bfb5deb397495b9203.webp/show","awake":674,"supDef":1,"supAtk":0,"guard":771,"csBonus":0},"p_fon":{"url":"https://game8.jp/ggene-eternal/816266","skills":["フォースガード LV4","アタックバースト LV4"],"react":642,"melee":736,"shoot":610,"tags":["主人公","オルタナティブシリーズ","ベテラン","ガンダムパイロット","可変機パイロット"],"icon":"https://img.game8.jp/13010813/5ff4de5f8fb18aa09c18e167c7397729.webp/show","awake":314,"supDef":1,"supAtk":0,"guard":705,"csBonus":0},"p_yuu_kajima":{"url":"https://game8.jp/ggene-eternal/737318","skills":["アタックバーストLV4","フォースガードLV4","HPリペアLV3"],"react":620,"melee":848,"shoot":639,"tags":["宇宙世紀シリーズ","主人公","地球連邦軍(宇宙世紀)","軍人","リーダー","ガンダムパイロット"],"icon":"https://img.game8.jp/11974865/daddf28146a6df5ce480ca9da0b5d81c.webp/show","awake":483,"supDef":0,"supAtk":0,"guard":581,"csBonus":0},"p_lane":{"url":"https://game8.jp/ggene-eternal/746482","skills":["アタックバーストLV4","MPアップLV4","フォースガードLV4"],"react":613,"melee":522,"shoot":558,"tags":["宇宙世紀シリーズ","地球連邦軍(宇宙世紀)","ライバル","軍人","ガンダムパイロット","可変機パイロット"],"icon":"https://img.game8.jp/12041595/cf07019b1182f1066dea1189ba47cc88.webp/show","awake":702,"supDef":1,"supAtk":0,"guard":749,"csBonus":0},"p_amuro_def":{"url":"https://game8.jp/ggene-eternal/786139","skills":["ハイスピードLV1","MPアップLV4","フォースガードLV4"],"react":831,"melee":486,"shoot":528,"tags":["宇宙世紀シリーズ","主人公","地球連邦軍(宇宙世紀)","ニュータイプ","軍人","ベテラン","リーダー","ガンダムパイロット"],"icon":"https://img.game8.jp/12606402/6f2405f9370ffa39a325e2b8e05ad29f.webp/show","awake":684,"supDef":1,"supAtk":0,"guard":770,"csBonus":0},"p_lacus":{"url":"https://game8.jp/ggene-eternal/707950","skills":["ENセーブLV4","ハイスピードLV1","MPアップ(範囲)LV3"],"react":649,"melee":579,"shoot":649,"tags":["オルタナティブシリーズ","三隻同盟","SEEDシリーズ","リーダー","コーディネイター","歌姫"],"icon":"https://img.game8.jp/11604767/2a31ee6b97c6a19bcbcb0b19a5f8155c.webp/show","awake":696,"supDef":0,"supAtk":1,"guard":534,"csBonus":0},"p_haman":{"url":"https://game8.jp/ggene-eternal/713763","skills":["アタックバーストLV5","レンジブーストLV1"],"react":706,"melee":652,"shoot":635,"tags":["宇宙世紀シリーズ","ニュータイプ","ライバル","ネオ・ジオン","軍人","ベテラン","リーダー","モノアイパイロット"],"icon":"https://img.game8.jp/11717825/7962eaae5841a94fb4421a07621ffa79.webp/show","awake":812,"supDef":0,"supAtk":0,"guard":533,"csBonus":0},"p_mika_atk":{"url":"https://game8.jp/ggene-eternal/734148","skills":["クリティカルブーストLV5","スウェーLV1"],"react":584,"melee":880,"shoot":517,"tags":["主人公","オルタナティブシリーズ","ガンダムパイロット","身体強化"],"icon":"https://img.game8.jp/11932065/0bcb9424e0a26a81f96c6ba9cc0eea2c.webp/show","awake":563,"supDef":0,"supAtk":0,"guard":507,"csBonus":1},"p_kira_s":{"url":"https://game8.jp/ggene-eternal/685053","skills":["アタックバーストLV5","ロックオンLV2","スウェーLV2"],"react":707,"melee":580,"shoot":734,"tags":["主人公","オルタナティブシリーズ","SEEDシリーズ","オーブ","軍人","ベテラン","リーダー","ガンダムパイロット","コーディネイター"],"icon":"https://img.game8.jp/11293211/9edf3e000ce1c9975b798476a95531b4.png/show","awake":816,"supDef":0,"supAtk":0,"guard":498,"csBonus":1},"p_nyaan":{"url":"https://game8.jp/ggene-eternal/692356","skills":["MPアップLV3","クリティカルブーストLV3"],"react":440,"melee":604,"shoot":504,"tags":["タグ一覧","お役立ち情報","戦闘システム・コツ","バトルの解説","パーティ編成コツ","勝てない時は?","地形適性の效果","空中マップの対策","超強気とは?テンションの上げ方","戦術訓練の攻略と報酬","マップ兵器持ちの機体一覧","デバフの効果一覧と重複の仕様","育成要素","強化要素まとめ","限界突破のやり方","開発おすすめユニット","解体のやり方","武装強化","ユニット強化データの集め方","鹵獲のやり方とおすすめ周回場所","レベル上げの効率的なやり方","オプションパーツの入手方法と使い道","SP化におすすめユニットとやり方","SSRおすすめユニット"],"icon":"https://img.game8.jp/11399017/a777fbbedda0ccdd0fbb9fc03cf0083e.jpeg/show","awake":468,"supDef":0,"supAtk":0,"guard":421,"csBonus":0},"p_scirocco":{"url":"https://game8.jp/ggene-eternal/687297","skills":["レンジブーストLV1","MPアップLV4","ENチャージLV3"],"react":685,"melee":627,"shoot":589,"tags":["宇宙世紀シリーズ","ニュータイプ","ライバル","ティターンズ","軍人","リーダー","モノアイパイロット","可変機パイロット"],"icon":"https://img.game8.jp/11372371/1ae2f6afebc2210b65957bdc20ff5590.jpeg/show","awake":828,"supDef":0,"supAtk":1,"guard":552,"csBonus":0},"p_jamil":{"url":"https://game8.jp/ggene-eternal/833169","skills":"MPアップ LV3","react":518,"melee":515,"shoot":641,"tags":["ニュータイプ","オルタナティブシリーズ","ベテラン","リーダー","ガンダムパイロット"],"icon":"https://img.game8.jp/13104699/bcb68447eeb12cc1e6d902c27977b87c.webp/show","awake":385,"supDef":0,"supAtk":1,"guard":425,"csBonus":0},"p_judau":{"url":"https://game8.jp/ggene-eternal/713762","skills":["ハイスピードLV1","ENセーブLV4","HPリペア"],"react":759,"melee":531,"shoot":568,"tags":["宇宙世紀シリーズ","主人公","エゥーゴ","ニュータイプ","軍人","ルーキー","ガンダムパイロット","可変機パイロット"],"icon":"https://img.game8.jp/11717828/b3a9cf951286adf3cd4066a43bd30282.webp/show","awake":672,"supDef":1,"supAtk":0,"guard":736,"csBonus":0},"p_ramba_sp":{"url":"https://game8.jp/ggene-eternal/780091","skills":"ハイスピードLV1","react":428,"melee":669,"shoot":492,"tags":["宇宙世紀シリーズ","ジオン公国軍","軍人","ベテラン","リーダー","モノアイパイロット"],"icon":"https://img.game8.jp/12495004/7b22eb8ac4da74f00bb700175a5aa161.webp/show","awake":261,"supDef":0,"supAtk":1,"guard":480,"csBonus":0},"p_riddhe":{"url":"https://game8.jp/ggene-eternal/707952","skills":["フォースガードLV5","ロックオンLV1","スウェーLV2"],"react":698,"melee":544,"shoot":544,"tags":["宇宙世紀シリーズ","地球連邦軍(宇宙世紀)","ニュータイプ","軍人","ガンダムパイロット"],"icon":"https://img.game8.jp/11604766/33186e2957cf1f7b5f876c2d191ef501.webp/show","awake":526,"supDef":1,"supAtk":0,"guard":725,"csBonus":0},"p_char_sup":{"url":"https://game8.jp/ggene-eternal/786140","skills":"ハイスピードLV1","react":668,"melee":602,"shoot":741,"tags":["宇宙世紀シリーズ","ニュータイプ","ライバル","ネオ・ジオン","軍人","ベテラン","リーダー","モノアイパイロット"],"icon":"https://img.game8.jp/12606400/a1ca8359b0bc71012585be4173872318.webp/show","awake":823,"supDef":0,"supAtk":1,"guard":507,"csBonus":0},"p_chara_sp":{"url":"https://game8.jp/ggene-eternal/815671","skills":["MPアップ LV3","ハイスピード LV1"],"react":431,"melee":533,"shoot":489,"tags":["宇宙世紀シリーズ","ネオ・ジオン","軍人","リーダー","モノアイパイロット","身体強化"],"icon":"https://img.game8.jp/12994481/9036edd814cb8f81e63efef84441eb81.webp/show","awake":563,"supDef":0,"supAtk":1,"guard":351,"csBonus":0},"p_char_0079":{"url":"https://game8.jp/ggene-eternal/721083","skills":["ハイスピードLV1","スウェーLV1"],"react":649,"melee":613,"shoot":643,"tags":["宇宙世紀シリーズ","ニュータイプ","ライバル","ジオン公国軍","軍人","ベテラン","マスク","リーダー","モノアイパイロット"],"icon":"https://img.game8.jp/11784070/06952fd2f2a752f7748b06554deca3cf.webp/show","awake":856,"supDef":0,"supAtk":0,"guard":521,"csBonus":0},"p_chloe":{"url":"https://game8.jp/ggene-eternal/847874","skills":["クリティカルブーストヘビー LV4","スウェー LV2"],"react":522,"melee":670,"shoot":807,"tags":["宇宙世紀シリーズ","主人公","ネオ・ジオン","軍人","ベテラン","身体強化"],"icon":"https://img.game8.jp/13282584/f87c8fd7ae041081ca31a04c6b703b3a.webp/show","awake":427,"supDef":0,"supAtk":0,"guard":478,"csBonus":0},"p_yzak_d":{"url":"https://game8.jp/ggene-eternal/748347","skills":["アタックバーストLV3","クリティカルブーストLV3"],"react":502,"melee":586,"shoot":606,"tags":["オルタナティブシリーズ","SEEDシリーズ","ザフト","軍人","ルーキー","ガンダムパイロット","コーディネイター"],"icon":"https://img.game8.jp/12077037/07f360eddfa8b49b36fe6f7147a8591b.webp/show","awake":410,"supDef":0,"supAtk":0,"guard":384,"csBonus":1},"p_setsuna":{"url":"https://game8.jp/ggene-eternal/683908","skills":["MPアップLV4","ハイスピードLV1","アタックバーストLV4"],"react":565,"melee":808,"shoot":552,"tags":["主人公","オルタナティブシリーズ","ガンダムパイロット"],"icon":"https://img.game8.jp/11259952/a1f2864e22cd01eac806c68fa58a5a1e.jpeg/show","awake":448,"supDef":0,"supAtk":0,"guard":524,"csBonus":1},"p_nena_sp":{"url":"https://game8.jp/ggene-eternal/833166","skills":["アタックバースト LV3","スウェー LV1"],"react":429,"melee":677,"shoot":603,"tags":["オルタナティブシリーズ","ベテラン","ガンダムパイロット"],"icon":"https://img.game8.jp/13103738/45d366dd808c7a8ee652662a7a469c87.webp/show","awake":254,"supDef":0,"supAtk":0,"guard":381,"csBonus":0},"p_waltfeld":{"url":"https://game8.jp/ggene-eternal/753830","skills":["ロックオンLV1","HPリペアLV2"],"react":726,"melee":500,"shoot":475,"tags":["オルタナティブシリーズ","SEEDシリーズ","オーブ","軍人","ベテラン","コーディネイター"],"icon":"https://img.game8.jp/12162184/c02ba9daa72389def6468e00cc229512.webp/show","awake":496,"supDef":1,"supAtk":0,"guard":747,"csBonus":0},"p_annerose":{"url":"https://game8.jp/ggene-eternal/847873","skills":["ENセーブ LV4","HPリペア LV3"],"react":774,"melee":503,"shoot":592,"tags":["宇宙世紀シリーズ","ニュータイプ","ライバル","ネオ・ジオン","軍人","ベテラン"],"icon":"https://img.game8.jp/13282587/cef04f8389e71cad2968c8ed6a0e5ec5.webp/show","awake":625,"supDef":1,"supAtk":0,"guard":783,"csBonus":0},"p_luna":{"url":"https://game8.jp/ggene-eternal/701807","skills":["ロックオンLV1","ENチャージLV2"],"react":545,"melee":583,"shoot":521,"tags":["オルタナティブシリーズ","SEEDシリーズ","ザフト","軍人","ルーキー","モノアイパイロット","コーディネイター"],"icon":"https://img.game8.jp/11538597/88187fdd3a17e6c49f8777f335a0cd7e.jpeg/show","awake":497,"supDef":0,"supAtk":1,"guard":460,"csBonus":0},"p_amuro_def_cca":{"url":"https://game8.jp/ggene-eternal/786139","skills":["ハイスピードLV1","MPアップLV4","フォースガードLV4"],"react":831,"melee":486,"shoot":528,"tags":["宇宙世紀シリーズ","主人公","地球連邦軍(宇宙世紀)","ニュータイプ","軍人","ベテラン","リーダー","ガンダムパイロット"],"icon":"https://img.game8.jp/12606402/6f2405f9370ffa39a325e2b8e05ad29f.webp/show","awake":684,"supDef":1,"supAtk":0,"guard":770,"csBonus":0},"p_asuna":{"url":"https://game8.jp/ggene-eternal/683915","skills":["MPアップLV4","ロックオンLV1","ENチャージLV3"],"react":705,"melee":578,"shoot":711,"tags":["宇宙世紀シリーズ","主人公","エゥーゴ","ニュータイプ","軍人","ルーキー","ガンダムパイロット"],"icon":"https://img.game8.jp/11259958/ec377239a547f8e142e54c045ad969e1.jpeg/show","awake":717,"supDef":0,"supAtk":1,"guard":561,"csBonus":0},"p_mark":{"url":"https://game8.jp/ggene-eternal/683905","skills":["ハイスピードLV1","ロックオンLV1","ENチャージLV3"],"react":627,"melee":568,"shoot":564,"tags":["ニュータイプ","G GENERATIONシリーズ"],"icon":"https://img.game8.jp/11259950/3ef12578e94213a41eea6f3b80ef7387.jpeg/show","awake":760,"supDef":0,"supAtk":1,"guard":624,"csBonus":0},"p_amuro_sp":{"url":"https://game8.jp/ggene-eternal/701640","skills":["MPアップLV5","アタックバーストLV5","ENチャージLV4"],"react":727,"melee":551,"shoot":634,"tags":["宇宙世紀シリーズ","主人公","地球連邦軍(宇宙世紀)","ニュータイプ","軍人","ベテラン","リーダー","ガンダムパイロット"],"icon":"https://img.game8.jp/11538589/ec4b6a936a4f6ef349ed28f8b3aa6543.jpeg/show","awake":897,"supDef":0,"supAtk":0,"guard":541,"csBonus":1},"p_shinn":{"url":"https://game8.jp/ggene-eternal/751486","skills":["MPアップLV5","アタックバーストLV5","スウェーLV2"],"react":718,"melee":742,"shoot":608,"tags":["主人公","オルタナティブシリーズ","SEEDシリーズ","ザフト","軍人","ガンダムパイロット","コーディネイター"],"icon":"https://img.game8.jp/12161715/469604102a6df1021546fda71f0d5bb4.webp/show","awake":787,"supDef":0,"supAtk":0,"guard":488,"csBonus":0},"p_ribbons":{"url":"https://game8.jp/ggene-eternal/831709","skills":["MPアップ LV4","HPリペアライト LV3"],"react":666,"melee":595,"shoot":859,"tags":["ライバル","オルタナティブシリーズ","ベテラン","リーダー","ガンダムパイロット","身体強化"],"icon":"https://img.game8.jp/13102816/b51f68674941917cb1852d3de8d6511b.webp/show","awake":555,"supDef":0,"supAtk":1,"guard":504,"csBonus":0},"p_audrey":{"url":"https://game8.jp/ggene-eternal/840090","skills":["レンジブースト LV1","MPアップ LV4","レンジブースト(範囲) LV1"],"react":731,"melee":631,"shoot":542,"tags":["宇宙世紀シリーズ","ニュータイプ","ネオ・ジオン","軍人","民間人","リーダー"],"icon":"https://img.game8.jp/13181696/f5afbe4dca6b9f64865e9c2a0e1a2249.webp/show","awake":781,"supDef":0,"supAtk":0,"guard":445,"csBonus":0},"p_shuji":{"url":"https://game8.jp/ggene-eternal/684163","skills":["レンジブーストLV1","ENチャージLV2"],"react":519,"melee":559,"shoot":559,"tags":["宇宙世紀シリーズ","ニュータイプ","民間人","ガンダムパイロット"],"icon":"https://img.game8.jp/11307512/5a536287e5dd18e9d436484eb1e7bda7.jpeg/show","awake":714,"supDef":0,"supAtk":1,"guard":499,"csBonus":0},"p_shagia":{"url":"https://game8.jp/ggene-eternal/759225","skills":["ENセーブLV4","スウェーLV1"],"react":577,"melee":738,"shoot":795,"tags":["ライバル","オルタナティブシリーズ","軍人","ベテラン","リーダー","ガンダムパイロット"],"icon":"https://img.game8.jp/12254360/4ff23ff1e2c31e8c3b6efd750b36e03d.webp/show","awake":584,"supDef":0,"supAtk":1,"guard":589,"csBonus":0},"p_cagalli_d":{"url":"https://game8.jp/ggene-eternal/685051","skills":["アタックバーストLV3","ENチャージLV2"],"react":470,"melee":515,"shoot":610,"tags":["オルタナティブシリーズ","SEEDシリーズ","オーブ","軍人","ルーキー","リーダー","ガンダムパイロット"],"icon":"https://img.game8.jp/11372604/966413e43236f4039fd3c641d628c2a7.jpeg/show","awake":372,"supDef":0,"supAtk":1,"guard":459,"csBonus":0},"p_hathaway":{"url":"https://game8.jp/ggene-eternal/746483","skills":["MPアップLV5","ハイスピードLV1"],"react":607,"melee":626,"shoot":594,"tags":["宇宙世紀シリーズ","主人公","マフティー","リーダー","ガンダムパイロット"],"icon":"https://img.game8.jp/12041594/3dfd8ec8f23e9c59c558c2ed736acd4c.webp/show","awake":832,"supDef":0,"supAtk":0,"guard":524,"csBonus":1},"p_uso":{"url":"https://game8.jp/ggene-eternal/818903","skills":["レンジブースト LV1","アタックバースト LV5"],"react":574,"melee":665,"shoot":743,"tags":["宇宙世紀シリーズ","主人公","ニュータイプ","ルーキー","ガンダムパイロット","可変機パイロット"],"icon":"https://img.game8.jp/13044701/5b20ba0bb6cb018568bf5cddf4a56441.webp/show","awake":568,"supDef":0,"supAtk":0,"guard":495,"csBonus":1},"p_char_atk":{"url":"https://game8.jp/ggene-eternal/786140","skills":"ハイスピードLV1","react":668,"melee":602,"shoot":741,"tags":["宇宙世紀シリーズ","ニュータイプ","ライバル","ネオ・ジオン","軍人","ベテラン","リーダー","モノアイパイロット"],"icon":"https://img.game8.jp/12606400/a1ca8359b0bc71012585be4173872318.webp/show","awake":823,"supDef":0,"supAtk":1,"guard":507,"csBonus":0},"p_fuala":{"url":"https://game8.jp/ggene-eternal/818902","skills":"MPアップ LV5","react":460,"melee":682,"shoot":711,"tags":["宇宙世紀シリーズ","軍人","身体強化"],"icon":"https://img.game8.jp/13044703/a7675c5b679a619a4b08e430824d32cb.webp/show","awake":803,"supDef":0,"supAtk":1,"guard":404,"csBonus":0},"p_char_origin":{"url":"https://game8.jp/ggene-eternal/721083","skills":["ハイスピードLV1","スウェーLV1"],"react":649,"melee":613,"shoot":643,"tags":["宇宙世紀シリーズ","ニュータイプ","ライバル","ジオン公国軍","軍人","ベテラン","マスク","リーダー","モノアイパイロット"],"icon":"https://img.game8.jp/11784070/06952fd2f2a752f7748b06554deca3cf.webp/show","awake":856,"supDef":0,"supAtk":0,"guard":521,"csBonus":0},"p_kamille_ssr":{"url":"https://game8.jp/ggene-eternal/687298","skills":["ハイスピードLV1","クリティカルブーストLV5","HPリペアLV4"],"react":696,"melee":595,"shoot":589,"tags":["宇宙世紀シリーズ","主人公","エゥーゴ","ニュータイプ","軍人","ルーキー","ガンダムパイロット","可変機パイロット"],"icon":"https://img.game8.jp/11381075/772aca663ca056798915cec254466946.jpeg/show","awake":970,"supDef":0,"supAtk":0,"guard":519,"csBonus":0},"p_guel":{"url":"https://game8.jp/ggene-eternal/797224","skills":["ハイスピードLV1","アタックバーストLV4"],"react":569,"melee":847,"shoot":687,"tags":["ライバル","オルタナティブシリーズ","アスティカシア高等専門学園"],"icon":"https://img.game8.jp/12766666/089d57335e6afb73d73af22a51485903.webp/show","awake":429,"supDef":0,"supAtk":0,"guard":646,"csBonus":0},"p_misha":{"url":"https://game8.jp/ggene-eternal/748445","skills":["MPアップLV4","ハイスピードLV1"],"react":622,"melee":682,"shoot":819,"tags":["宇宙世紀シリーズ","ジオン公国軍","軍人","ベテラン","モビルアーマーパイロット"],"icon":"https://img.game8.jp/12076938/d052f601a0b7607e0ee44c805b3c3111.webp/show","awake":473,"supDef":0,"supAtk":0,"guard":574,"csBonus":0},"p_amuro_atk":{"url":"https://game8.jp/ggene-eternal/701640","skills":["MPアップLV5","アタックバーストLV5","ENチャージLV4"],"react":727,"melee":551,"shoot":634,"tags":["宇宙世紀シリーズ","主人公","地球連邦軍(宇宙世紀)","ニュータイプ","軍人","ベテラン","リーダー","ガンダムパイロット"],"icon":"https://img.game8.jp/11538589/ec4b6a936a4f6ef349ed28f8b3aa6543.jpeg/show","awake":897,"supDef":0,"supAtk":0,"guard":541,"csBonus":1},"p_duo":{"url":"https://game8.jp/ggene-eternal/698170","skills":["アタックバーストLV4","クリティカルブーストLV4","HPリペアLV3"],"react":750,"melee":705,"shoot":514,"tags":["オルタナティブシリーズ","ガンダムパイロット"],"icon":"https://img.game8.jp/11472364/b44a84ef4f3ac2826dfba5c1d630bc75.png/show","awake":390,"supDef":1,"supAtk":0,"guard":681,"csBonus":0},"p_mika_def":{"url":"https://game8.jp/ggene-eternal/683907","skills":["フォースガードLV4","アタックバーストLV4","HPリペアLV3"],"react":747,"melee":612,"shoot":477,"tags":["主人公","オルタナティブシリーズ","ガンダムパイロット","身体強化"],"icon":"https://img.game8.jp/11259949/e5134ca0a839ff8ed755ec055a71136b.jpeg/show","awake":538,"supDef":1,"supAtk":0,"guard":658,"csBonus":0},"p_io_ur":{"url":"https://game8.jp/ggene-eternal/783992","skills":["レンジブーストLV1","スウェーLV1"],"react":555,"melee":672,"shoot":811,"tags":["宇宙世紀シリーズ","主人公","地球連邦軍(宇宙世紀)","ライバル","軍人","ベテラン","ガンダムパイロット"],"icon":"https://img.game8.jp/12564773/42fa73e408ea81928a202a28ba1f25d1.webp/show","awake":438,"supDef":0,"supAtk":0,"guard":547,"csBonus":0},"p_athrun_s":{"url":"https://game8.jp/ggene-eternal/685052","skills":["ハイスピードLV1","レンジブーストLV1","HPリペアLV3"],"react":792,"melee":576,"shoot":541,"tags":["ライバル","オルタナティブシリーズ","SEEDシリーズ","ザフト","軍人","ルーキー","リーダー","ガンダムパイロット","可変機パイロット","コーディネイター"],"icon":"https://img.game8.jp/11293209/ad85f8878420d274fcc170fde13bf875.png/show","awake":592,"supDef":1,"supAtk":0,"guard":772,"csBonus":0},"p_dearka_d":{"url":"https://game8.jp/ggene-eternal/753831","skills":"ENセーブLV3","react":535,"melee":547,"shoot":728,"tags":["オルタナティブシリーズ","SEEDシリーズ","軍人","ベテラン","コーディネイター"],"icon":"https://img.game8.jp/12163441/7232cc2bb70acd6889ee6844642ca458.webp/show","awake":577,"supDef":1,"supAtk":1,"guard":535,"csBonus":0},"p_domon":{"url":"https://game8.jp/ggene-eternal/722435","skills":["MPアップLV5","スウェーLV2"],"react":513,"melee":896,"shoot":553,"tags":["主人公","オルタナティブシリーズ","ガンダムパイロット"],"icon":"https://img.game8.jp/11816204/e47629be41456a693939b5b9030c0669.webp/show","awake":449,"supDef":0,"supAtk":0,"guard":502,"csBonus":0}},"supporters":{"sup_claudia":{"targetTag":"機動戦士ガンダム","icon":"https://img.game8.jp/11559240/1e6152e4d6cdc90c7966f6eebb9459be.webp/show","url":"https://game8.jp/ggene-eternal/705912","bonuses":[25,30,33,36],"supportSkill":"HP回復"},"sup_cherilyn":{"targetTag":"ソレスタルビーイング","icon":"https://img.game8.jp/13010815/97f365ec5aaf56264a1c108b5913e35d.webp/show","url":"https://game8.jp/ggene-eternal/816411","bonuses":[30,36,40,44],"supportSkill":"EN回復"},"sup_otto":{"targetTag":"エース機","icon":"https://img.game8.jp/11824546/2fd231d8ebf0127392ba25887165c0fb.webp/show","url":"https://game8.jp/ggene-eternal/723891","bonuses":[30,36,40,44],"supportSkill":"HP回復"},"sup_beecha":{"targetTag":"堅牢","icon":"https://img.game8.jp/11260430/730f95c0e867cea7290068ab82c92af9.jpeg/show","url":"https://game8.jp/ggene-eternal/684170","bonuses":[25,30,33,36],"supportSkill":"HP回復"},"sup_miorine":{"targetTag":"機動戦士ガンダム 水星の魔女","icon":"https://img.game8.jp/11260433/934a725bf90c33e2e8220f19114db884.jpeg/show","url":"https://game8.jp/ggene-eternal/684180","bonuses":[25,30,33,36],"supportSkill":"HP回復"},"sup_kati":{"targetTag":"機動戦士ガンダム00","icon":"https://img.game8.jp/11260179/fff148b95f49540ee5743966dadb39b1.jpeg/show","url":"https://game8.jp/ggene-eternal/684190","bonuses":[18,22,24,26],"supportSkill":"HP回復"},"sup_sumeragi":{"targetTag":"疾風迅雷","icon":"https://img.game8.jp/12447280/54cd9d8afba8d70bdc78ccacf5e7f305.webp/show","url":"https://game8.jp/ggene-eternal/774269","bonuses":[30,36,40,44],"supportSkill":"HP回復/ダメージ軽減"},"sup_orga":{"targetTag":"機動戦士ガンダム 鉄血のオルフェンズ","icon":"https://img.game8.jp/11260177/8971b51af3032e1d4b9ff5b7009219af.jpeg/show","url":"https://game8.jp/ggene-eternal/684178","bonuses":[25,30,33,36],"supportSkill":"HP回復"},"sup_synapse":{"targetTag":"試作機","icon":"https://img.game8.jp/12713238/8a85d2d44262fd97da7e2a2216ae28c7.webp/show","url":"https://game8.jp/ggene-eternal/694068","bonuses":[25,30,33,36],"supportSkill":"HP回復"},"sup_rustal":{"targetTag":"エース機","icon":"https://img.game8.jp/12213427/c874ca43a324fe4a01427bf260557b05.webp/show","url":"https://game8.jp/ggene-eternal/756499","bonuses":[25,30,33,36],"supportSkill":"EN回復"},"sup_waltfeld_ur":{"targetTag":"大型機","icon":"https://img.game8.jp/11260386/d521037d9ccdb8673967a00a66a48037.jpeg/show","url":"https://game8.jp/ggene-eternal/684175","bonuses":[25,30,33,36],"supportSkill":"HP回復"},"sup_beltorchika":{"targetTag":"サイコミュ","icon":"https://img.game8.jp/11381076/4955e46bfc06952f174696c95b176cd4.jpeg/show","url":"https://game8.jp/ggene-eternal/687453","bonuses":[25,30,33,36],"supportSkill":"HP回復"},"sup_murrue":{"targetTag":"機動戦士ガンダムSEED","icon":"https://img.game8.jp/11260201/e9b261a85219675755f4d9358fe030b3.jpeg/show","url":"https://game8.jp/ggene-eternal/684174","bonuses":[25,30,33,36],"supportSkill":"HP回復"},"sup_marina":{"targetTag":"突破力","icon":"https://img.game8.jp/11260404/6c4a8f86896ee1d128f084970ae867dc.jpeg/show","url":"https://game8.jp/ggene-eternal/684177","bonuses":[25,30,33,36],"supportSkill":"HP回復"}}};
+
+// ==================== 🧠 部队级联合平替与伤害验算引擎（v15 核心引擎） ====================
+// 严格基于 Game8 实机抓取的官方全量 Tag / 武装威力射程Debuff / 机师Tag与技能 / 支援舰倍率：
+// 1) 支援舰 ↔ 全队 Tag 整体联动求解（自动对比“换舰重配整队” vs “保舰微调”）
+// 2) 武装效果链完整度审计（防御力減少 / 光束·物理·特殊易伤与主C属性对齐 / 射程5 / MAP）
+// 3) 机师与机体彻底跨类型解耦（攻击机可坐支援机师打双支援/加射程，或坐耐久机师保命，破甲机可坐必闪机师白嫖）
+// 4) 真实面板伤害算术验算（星数倍率 × 真实武装LV × 舰长加成 × 机师五维与爆发 vs 满破平民开发机基准）
+
+window.SquadSubstitutionEngine = (function () {
+  const STAR_MULT = [1.0, 1.2, 1.3, 1.4];
+  const WPN_LV_SCALE = { 1: 0.833, 2: 0.875, 3: 0.917, 4: 0.958, 5: 1.0 };
+
+  // 将 Game8 的官方日文系列名映射到本项目 series 短代码
+  const SERIES_JP_TO_CODE = {
+    "機動戦士ガンダム": "0079",
+    "機動戦士ガンダム THE ORIGIN": "0079",
+    "機動戦士Zガンダム": "Z",
+    "機動戦士ガンダムZZ": "ZZ",
+    "機動戦士ガンダム 逆襲のシャア": "CCA",
+    "機動戦士ガンダム 逆襲のシャア ベルトーチカ・チルドレン": "CCA-BC",
+    "機動戦士ガンダムUC": "UC",
+    "機動戦士ガンダムNT": "NT",
+    "機動戦士ガンダムF91": "F91",
+    "機動戦士クロスボーン・ガンダム": "XBON",
+    "機動戦士Vガンダム": "V",
+    "機動武闘伝Gガンダム": "G",
+    "新機動戦記ガンダムW": "W",
+    "機動新世紀ガンダムX": "X",
+    "機動戦士ガンダムSEED": "SEED",
+    "機動戦士ガンダムSEED DESTINY": "SEED_D",
+    "機動戦士ガンダム00": "00",
+    "機動戦士ガンダムAGE": "AGE",
+    "機動戦士ガンダム 鉄血のオルフェンズ": "IBO",
+    "機動戦士ガンダム 水星の魔女": "WFM",
+    "機動戦士ガンダム サンダーボルト": "TB",
+    "G GENERATION": "GGEN"
+  };
+
+  function norm(s) {
+    return String(s || "").normalize("NFKC").toLowerCase().replace(/[\s　・\-（）\(\)「」【】\[\]/／]/g, "");
+  }
+
+  function enrichStateWithOfficialDb(state) {
+    const db = window.OFFICIAL_GAME8_DB;
+    if (!db || !state) return;
+
+    // 1) 机体：注入官方缩略图、完整全 Tag、三围、移动力、全武装结构化数据
+    for (const u of (state.units || [])) {
+      const rec = db.units && db.units[u.id];
+      if (!rec) continue;
+      if (rec.icon) u.icon = rec.icon;
+      if (rec.url) u.game8Url = rec.url;
+      if (Array.isArray(rec.tags) && rec.tags.length) {
+        const merged = new Set([...(u.tags || []), ...rec.tags]);
+        // 统一简称与官方全称兼容（例如 宇宙世紀 <-> 宇宙世紀シリーズ）
+        if (merged.has("宇宙世紀シリーズ")) merged.add("宇宙世紀");
+        if (merged.has("オルタナティブシリーズ")) merged.add("オルタナティブ");
+        u.tags = Array.from(merged);
+        u.officialTags = rec.tags;
+      }
+      if (Array.isArray(rec.seriesList) && rec.seriesList.length) u.seriesList = rec.seriesList;
+      if (rec.hp) u.hp = rec.hp;
+      if (rec.atk) u.atk = rec.atk;
+      if (rec.def) u.def = rec.def;
+      if (rec.mov) u.mov = rec.mov;
+      if (rec.mob) u.mob = rec.mob;
+      if (rec.terrain) u.terrainSuit = rec.terrain;
+      if (Array.isArray(rec.weapons) && rec.weapons.length) u.weapons = rec.weapons;
+    }
+
+    // 2) 机师：注入官方头像、完整全 Tag（含 ベテラン 等）、真实五维、结构化スキル、CS/支援次数
+    for (const p of (state.pilots || [])) {
+      const rec = db.pilots && db.pilots[p.id];
+      if (!rec) continue;
+      if (rec.icon) p.icon = rec.icon;
+      if (rec.url) p.game8Url = rec.url;
+      if (Array.isArray(rec.tags) && rec.tags.length) p.tags = rec.tags;
+      if (rec.shoot) p.shoot = rec.shoot;
+      if (rec.melee) p.melee = rec.melee;
+      if (rec.awake) p.awake = rec.awake;
+      if (rec.guard) p.guard = rec.guard;
+      if (rec.react) p.react = rec.react;
+      if (Array.isArray(rec.skills) && rec.skills.length) p.skillList = rec.skills;
+      p.csBonus = rec.csBonus || p.csBonus || 0;
+      p.supAtk = rec.supAtk || p.supAtk || (p.role === "支援" ? 1 : 0);
+      p.supDef = rec.supDef || p.supDef || (p.role === "耐久" ? 1 : 0);
+    }
+
+    // 3) 支援舰：注入官方头像、精确官方対象タグ（彻底纠正此前手写错的舰长标签！）、真实0~3★倍率
+    for (const s of (state.supporters || [])) {
+      const rec = db.supporters && db.supporters[s.id];
+      if (!rec) continue;
+      if (rec.icon) s.icon = rec.icon;
+      if (rec.url) s.game8Url = rec.url;
+      if (rec.targetTag) {
+        s.officialTag = rec.targetTag;
+        s.tag = rec.targetTag;
+      }
+      if (rec.supportSkill) s.supportSkill = rec.supportSkill;
+      if (Array.isArray(rec.bonuses) && rec.bonuses.length) s.bonuses = rec.bonuses;
+    }
+
+    // 4) 永恒之路关卡：注入官方缩略图与 Game8 攻略页链接
+    if (db.stages) {
+      for (const st of (state.stages || [])) {
+        const m = String(st.code || "").match(/(HARD|EXPERT)\s*No\.?\s*(\d+)/i);
+        if (!m) continue;
+        const diffKey = m[1].toUpperCase();
+        const numKey = String(Number(m[2]));
+        const sRec = db.stages[diffKey] && db.stages[diffKey][numKey];
+        if (sRec) {
+          if (sRec.icon) st.icon = sRec.icon;
+          if (sRec.url) st.game8Url = sRec.url;
+        }
+      }
+    }
+  }
+
+  // 判断某台机体是否合法参加该关卡
+  function isUnitLegal(unit, stage) {
+    if (!stage || stage.restrictionType === "none" || !stage.restrictionValue) return true;
+    const rv = stage.restrictionValue;
+    if (stage.restrictionType === "series") {
+      if (unit.series === rv) return true;
+      // 同步兼容 Game8 官方多作品归属（例如 オーヴェロン 同时属于 ZZ 和 ヴァルプルギス！）
+      if (Array.isArray(unit.seriesList)) {
+        for (const sJp of unit.seriesList) {
+          if (SERIES_JP_TO_CODE[sJp] === rv) return true;
+        }
+      }
+      return false;
+    }
+    if (stage.restrictionType === "tag") {
+      const tags = unit.tags || [];
+      return tags.some(t => t === rv || t.includes(rv) || rv.includes(t));
+    }
+    return true;
+  }
+
+  // 判断某名机师是否合法参加该关卡（支持作品限制 + 标签限制如「ベテラン」！）
+  function isPilotLegal(pilot, stage) {
+    if (!stage || !stage.pilotRestricted) return true;
+    if (stage.pilotRestrictionTag) {
+      const pTags = pilot.tags || [];
+      return pTags.some(t => t === stage.pilotRestrictionTag || t.includes(stage.pilotRestrictionTag));
+    }
+    if (stage.restrictionType === "series" && stage.restrictionValue) {
+      if (pilot.series === stage.restrictionValue) return true;
+      const pTags = pilot.tags || [];
+      const targetTag = Object.keys(SERIES_JP_TO_CODE).find(k => SERIES_JP_TO_CODE[k] === stage.restrictionValue);
+      if (targetTag && pTags.includes(targetTag)) return true;
+      return false;
+    }
+    return true;
+  }
+
+  // 判断某台机体能否吃到某艘支援舰的攻防血加成
+  function getShipBonusPct(supporter, unit) {
+    if (!supporter) return 0;
+    const target = String(supporter.officialTag || supporter.tag || "").trim();
+    if (!target) return 0;
+    const tags = unit.tags || [];
+    const sList = unit.seriesList || [];
+    const hit = tags.some(t => t === target || t.includes(target) || target.includes(t))
+      || sList.some(s => s === target || s.includes(target) || target.includes(s))
+      || (SERIES_JP_TO_CODE[target] && unit.series === SERIES_JP_TO_CODE[target]);
+    if (!hit) return 0;
+    const stars = Math.max(0, Math.min(3, Number(supporter.stars || 0)));
+    if (Array.isArray(supporter.bonuses) && supporter.bonuses[stars]) return supporter.bonuses[stars];
+    // 默认 UR 25/30/33/36，SSR 18/22/24/26
+    const fallback = supporter.rarity === "UR" ? [25, 30, 33, 36] : [18, 22, 24, 26];
+    return fallback[stars];
+  }
+
+  // 分析一台机体的武装功能画像（最大射程、最高威力、主攻属性、减防%、属性易伤%、MAP）
+  function analyzeUnitWeapons(unit) {
+    const weapons = unit.weapons || [];
+    let bestPower = 4800;
+    let bestAttr = "ビーム";
+    let maxRange = 4;
+    let hasMap = false;
+    let defDownPct = 0;
+    let beamVulnPct = 0;
+    let physVulnPct = 0;
+    let specVulnPct = 0;
+    let atkDownPct = 0;
+    const debuffBadges = [];
+
+    if (weapons.length > 0) {
+      bestPower = 0;
+      maxRange = 0;
+      for (const w of weapons) {
+        if (w.range === "MAP") hasMap = true;
+        if ((w.maxRange || 0) > maxRange) maxRange = w.maxRange;
+        if ((w.power || 0) > bestPower) {
+          bestPower = w.power;
+          bestAttr = w.attr || "ビーム";
+        }
+        for (const d of (w.debuffs || [])) {
+          let m;
+          if ((m = d.match(/防御力減少(\d+)%/))) defDownPct = Math.max(defDownPct, Number(m[1]));
+          else if (d === "防御力減少") defDownPct = Math.max(defDownPct, 25);
+          if ((m = d.match(/ビーム被ダメ\+(\d+)%/))) beamVulnPct = Math.max(beamVulnPct, Number(m[1]));
+          if ((m = d.match(/物理被ダメ\+(\d+)%/))) physVulnPct = Math.max(physVulnPct, Number(m[1]));
+          if ((m = d.match(/特殊被ダメ\+(\d+)%/))) specVulnPct = Math.max(specVulnPct, Number(m[1]));
+          if ((m = d.match(/攻撃力減少(\d+)%/))) atkDownPct = Math.max(atkDownPct, Number(m[1]));
+        }
+      }
+      if (bestPower === 0) bestPower = 4800;
+      if (maxRange === 0) maxRange = 4;
+    }
+
+    if (defDownPct) debuffBadges.push(`防御-${defDownPct}%`);
+    if (beamVulnPct) debuffBadges.push(`ビーム被ダメ+${beamVulnPct}%`);
+    if (physVulnPct) debuffBadges.push(`物理被ダメ+${physVulnPct}%`);
+    if (specVulnPct) debuffBadges.push(`特殊被ダメ+${specVulnPct}%`);
+    if (atkDownPct) debuffBadges.push(`攻撃-${atkDownPct}%`);
+    if (hasMap) debuffBadges.push("MAP");
+    if (maxRange >= 5) debuffBadges.push(`射程${maxRange}`);
+
+    return {
+      bestPower,
+      bestAttr,
+      maxRange,
+      hasMap,
+      defDownPct,
+      beamVulnPct,
+      physVulnPct,
+      specVulnPct,
+      atkDownPct,
+      debuffBadges
+    };
+  }
+
+  // 解析机师技能画像（彻底跨类型解耦！）
+  function analyzePilotKit(pilot) {
+    const sk = (pilot.skillList || []).join(" ") + " " + String(pilot.skills || "");
+    const hasSway = /スウェー|必闪/.test(sk);
+    const hasRangeBoost = /レンジブースト|射程\+1/.test(sk);
+    const hasHighSpeed = /ハイスピード|移动\+1/.test(sk);
+    const hasEnSave = /ENセーブ|ENチャージ/.test(sk);
+    const hasMpUp = /MPアップ/.test(sk);
+    const hasForceGuard = /フォースガード|ダメージ軽減/.test(sk);
+    let atkBurstPct = 0;
+    const abM = sk.match(/アタックバーストLV(\d)/i);
+    if (abM) atkBurstPct = [0, 10, 15, 18, 20, 25][Number(abM[1])] || 15;
+    else if (/アタックバースト/.test(sk)) atkBurstPct = 15;
+
+    const csBonus = Number(pilot.csBonus || (pilot.role === "攻击" && pilot.rarity === "UR" ? 1 : 0));
+    const supAtk = Number(pilot.supAtk || (pilot.role === "支援" ? (pilot.rarity === "UR" ? 2 : 1) : 0));
+    const supDef = Number(pilot.supDef || (pilot.role === "耐久" ? (pilot.rarity === "UR" ? 2 : 1) : 0));
+    const offStat = Math.max(pilot.shoot || 550, pilot.melee || 550, pilot.awake || 550) * ((pilot.lv || 80) / 100);
+
+    const badges = [];
+    if (atkBurstPct) badges.push(`攻+${atkBurstPct}%`);
+    if (hasSway) badges.push("スウェー");
+    if (hasRangeBoost) badges.push("射程+1");
+    if (hasHighSpeed) badges.push("移動+1");
+    if (csBonus > 0) badges.push(`CS+${csBonus}`);
+    if (supAtk > 0) badges.push(`援攻×${supAtk}`);
+    if (supDef > 0) badges.push(`援防×${supDef}`);
+    if (hasMpUp) badges.push("MP↑");
+    if (hasEnSave) badges.push("EN↑");
+
+    return {
+      hasSway, hasRangeBoost, hasHighSpeed, hasEnSave, hasMpUp, hasForceGuard,
+      atkBurstPct, csBonus, supAtk, supDef, offStat, badges
+    };
+  }
+
+  // 计算真实单发有效伤害指数（与一台 LV90 3★ 武装LV4 满舰30%加成的标准无课金开发SSR基准对比！）
+  // 标准开发 SSR 基准：ATK 9800 * 1.4(3★) * 0.9(LV90) * 1.3(舰) * 1.65(机师) * (5000*0.958/5000) ≈ 25,400
+  const F2P_DEV_SSR_BASELINE = 25400;
+
+  function computeCombatOutput(unit, pilot, supporter) {
+    const wp = analyzeUnitWeapons(unit);
+    const pk = pilot ? analyzePilotKit(pilot) : { offStat: 500, atkBurstPct: 0, hasRangeBoost: false, hasHighSpeed: false, hasSway: false, csBonus: 0, supAtk: 0, supDef: 0, badges: [] };
+    const baseAtk = unit.atk || (unit.rarity === "UR" ? 11200 : (unit.rarity === "ULT" ? 10500 : 9400));
+    const lvScale = Math.max(0.25, (unit.lv || 1) / 100);
+    const starMult = STAR_MULT[Math.max(0, Math.min(3, unit.stars || 0))];
+    const shipBonusPct = getShipBonusPct(supporter, unit);
+    const wpnLv = (unit.weaponLv >= 1 && unit.weaponLv <= 5) ? unit.weaponLv : 3;
+    const wpnScale = WPN_LV_SCALE[wpnLv] || 0.917;
+
+    const effectivePower = wp.bestPower * wpnScale;
+    const rawDmgIndex = baseAtk * lvScale * starMult * (1 + shipBonusPct / 100) * (1 + pk.offStat / 1000) * (effectivePower / 5000) * (1 + pk.atkBurstPct / 100);
+    const vsF2pPct = Math.round(((rawDmgIndex - F2P_DEV_SSR_BASELINE) / F2P_DEV_SSR_BASELINE) * 100);
+    const effRange = wp.maxRange + (pk.hasRangeBoost ? 1 : 0);
+    const effMov = (unit.mov || 5) + (pk.hasHighSpeed ? 1 : 0);
+
+    return {
+      rawDmgIndex: Math.round(rawDmgIndex),
+      vsF2pPct,
+      shipBonusPct,
+      effRange,
+      effMov,
+      wp,
+      pk
+    };
+  }
+
+  // ==================== 核心：部队级联合优化器（支援舰 + 5机 + 跨类型5机师 + 武装效果链闭环） ====================
+  function solveSquadPlans(state, stage, options = {}) {
+    const tacticMode = options.tacticMode || "balanced"; // balanced | boss_nuke | survive_10 | outrange
+    const squadSize = options.squadSize || 5;
+    const excludeUnitIds = new Set(options.excludeUnitIds || []);
+
+    const legalUnits = (state.units || []).filter(u => !excludeUnitIds.has(u.id) && isUnitLegal(u, stage));
+    const legalPilots = (state.pilots || []).filter(p => isPilotLegal(p, stage));
+    const supporters = (state.supporters || []).slice();
+
+    // 为每一艘已持有支援舰计算该舰下的最优 5 机 + 5 跨系机师联合方案！
+    const plans = [];
+
+    for (const sup of supporters) {
+      const scoredUnits = legalUnits.map(u => {
+        const shipPct = getShipBonusPct(sup, u);
+        const wp = analyzeUnitWeapons(u);
+        const baseOut = computeCombatOutput(u, null, sup);
+        // 综合战力：吃舰长加成权重极高！
+        const unitScore = baseOut.rawDmgIndex / 400
+          + (shipPct > 0 ? 45 + shipPct : 0)
+          + (wp.defDownPct * 0.9)
+          + (Math.max(wp.beamVulnPct, wp.physVulnPct, wp.specVulnPct) * 0.7)
+          + (wp.maxRange >= 5 ? 16 : 0)
+          + (wp.hasMap ? 12 : 0)
+          + (u.role === "耐久" && tacticMode === "survive_10" ? 22 : 0);
+        return { unit: u, shipPct, wp, baseOut, unitScore };
+      }).sort((a, b) => b.unitScore - a.unitScore);
+
+      // 智能 5 机选编（不是无脑按单机分抓前 5，而是主动凑齐「主C + 减防破甲 + 同属性易伤 + 抗线/补刀」！）
+      const picked = [];
+      const usedU = new Set();
+
+      const pickFirst = (pred) => {
+        const hit = scoredUnits.find(x => !usedU.has(x.unit.id) && pred(x));
+        if (hit) { picked.push(hit); usedU.add(hit.unit.id); }
+        return hit;
+      };
+
+      // 1号位：最高输出主C（优先吃舰加成）
+      const carry = pickFirst(x => x.shipPct > 0 && x.unit.role === "攻击") || pickFirst(x => x.unit.role === "攻击") || pickFirst(() => true);
+      const carryAttr = carry ? carry.wp.bestAttr : "ビーム";
+      const wantsBeam = /ビーム/.test(carryAttr);
+      const wantsPhys = /物理/.test(carryAttr) && !wantsBeam;
+      const wantsSpec = /特殊/.test(carryAttr) && !wantsBeam && !wantsPhys;
+
+      // 2号位：防御力減少破甲手（优先吃舰加成）
+      if (picked.length < squadSize) {
+        pickFirst(x => x.shipPct > 0 && x.wp.defDownPct >= 25)
+          || pickFirst(x => x.wp.defDownPct >= 25)
+          || pickFirst(x => x.shipPct > 0 && x.unit.role === "支援");
+      }
+
+      // 3号位：与主C属性对齐的易伤手（主C打光束→找ビーム被ダメ上昇！打物理→找物理被ダメ上昇！）
+      if (picked.length < squadSize) {
+        const vulnPred = x => (wantsBeam && x.wp.beamVulnPct >= 20) || (wantsPhys && x.wp.physVulnPct >= 20) || (wantsSpec && x.wp.specVulnPct >= 20);
+        pickFirst(x => x.shipPct > 0 && vulnPred(x))
+          || pickFirst(vulnPred)
+          || pickFirst(x => x.shipPct > 0 && x.unit.role === "攻击");
+      }
+
+      // 4号位：耐久护卫或射程5白嫖/MAP手
+      if (picked.length < squadSize) {
+        if (tacticMode === "survive_10") {
+          pickFirst(x => x.shipPct > 0 && x.unit.role === "耐久") || pickFirst(x => x.unit.role === "耐久");
+        } else if (tacticMode === "outrange") {
+          pickFirst(x => x.shipPct > 0 && x.wp.maxRange >= 5) || pickFirst(x => x.wp.maxRange >= 5);
+        } else {
+          pickFirst(x => x.shipPct > 0 && (x.unit.role === "耐久" || x.wp.hasMap || x.wp.maxRange >= 5));
+        }
+      }
+
+      // 补满剩余空位（优先吃满本舰加成）
+      while (picked.length < squadSize) {
+        const next = pickFirst(x => x.shipPct > 0) || pickFirst(() => true);
+        if (!next) break;
+      }
+
+      // 跨类型机师精准配对（彻底解耦攻击/支援/耐久，按战术定位动态跨系配对！）
+      const usedP = new Set();
+      const slots = picked.map((item, idx) => {
+        const u = item.unit;
+        const wp = item.wp;
+        const isCarry = idx === 0;
+        const isDebuffer = idx === 1 || wp.defDownPct >= 25 || wp.beamVulnPct >= 25 || wp.physVulnPct >= 25;
+        const isTankSlot = u.role === "耐久" || (tacticMode === "survive_10" && idx === 3);
+
+        // 为该格打分所有合法剩余机师（允许并鼓励高价值跨系乘组！）
+        let bestP = null;
+        let bestPScore = -999;
+        let crossReason = "";
+
+        for (const p of legalPilots) {
+          if (usedP.has(p.id)) continue;
+          const pk = analyzePilotKit(p);
+          let sc = pk.offStat / 25 + (p.rarity === "UR" ? 18 : 8);
+          let reason = "";
+
+          if (isCarry) {
+            if (tacticMode === "boss_nuke" && pk.supAtk >= 2 && u.role === "攻击") {
+              // 顶级跨系神配：3★ 高面板攻击机 + 双支援UR支援机师（每回合多蹭2次顶配面板支援！）
+              sc += 42 + (pk.hasRangeBoost ? 14 : 0);
+              reason = "⚡跨系核爆配：高白值主C坐双支援机师，借支援攻撃×2把总伤拉爆！";
+            } else if (tacticMode === "outrange" && pk.hasRangeBoost && wp.maxRange === 4) {
+              sc += 45;
+              reason = "⚡跨系射程配：靠「レンジブースト」把射程4抬到射程5无伤白嫖！";
+            } else {
+              sc += pk.atkBurstPct * 1.4 + pk.csBonus * 26 + (pk.hasSway ? 14 : 0);
+              if (p.role === u.role) sc += 8;
+            }
+          } else if (isDebuffer) {
+            // 破甲手极其看重：スウェー（先手白嫖不暴毙）或 支援攻撃（顺带补刀）或 レンジブースト
+            sc += (pk.hasSway ? 26 : 0) + pk.supAtk * 18 + (pk.hasRangeBoost ? 18 : 0) + pk.atkBurstPct * 0.5;
+            if (u.role === "支援" && p.role === "攻击" && pk.hasSway) {
+              reason = "⚡跨系先手配：破甲支援机坐带「スウェー」攻击机师，0战损先手上Debuff！";
+            } else if (u.role === "攻击" && p.role === "支援" && pk.supAtk >= 1) {
+              reason = "⚡跨系补刀配：攻击机坐支援机师，既吃高白值又提供支援攻撃×" + pk.supAtk + "！";
+            }
+          } else if (isTankSlot) {
+            sc += pk.supDef * 28 + (pk.hasForceGuard ? 18 : 0) + (p.guard || 400) / 30;
+            if (u.role !== "耐久" && p.role === "耐久" && pk.supDef >= 1) {
+              reason = "⚡跨系保命配：高星机体坐耐久机师提供支援防御×" + pk.supDef + "保10机存活！";
+            }
+          } else {
+            sc += pk.supAtk * 15 + pk.csBonus * 16 + (pk.hasSway ? 14 : 0) + pk.atkBurstPct * 0.8 + (pk.hasRangeBoost ? 10 : 0);
+            if (u.role === "攻击" && p.role === "支援" && pk.supAtk >= 2) {
+              reason = "⚡跨系联动：攻击机坐双支援机师，最大化集火段数！";
+            }
+          }
+
+          if (sc > bestPScore) {
+            bestPScore = sc;
+            bestP = p;
+            crossReason = reason;
+          }
+        }
+
+        if (bestP) usedP.add(bestP.id);
+        const combat = computeCombatOutput(u, bestP, sup);
+        return {
+          slotNum: idx + 1,
+          roleLabel: isCarry ? "主C核心" : (isDebuffer ? "破甲/易伤" : (isTankSlot ? "护卫/抗线" : "联动补刀")),
+          unit: u,
+          pilot: bestP,
+          combat,
+          crossReason
+        };
+      });
+
+      // 全队武装效果链 & 舰长覆盖率审计！
+      const buffedCount = slots.filter(s => s.combat.shipBonusPct > 0).length;
+      const maxDefDown = Math.max(0, ...slots.map(s => s.combat.wp.defDownPct));
+      const maxBeamVuln = Math.max(0, ...slots.map(s => s.combat.wp.beamVulnPct));
+      const maxPhysVuln = Math.max(0, ...slots.map(s => s.combat.wp.physVulnPct));
+      const maxSpecVuln = Math.max(0, ...slots.map(s => s.combat.wp.specVulnPct));
+      const maxTeamRange = Math.max(0, ...slots.map(s => s.combat.effRange));
+      const hasMap = slots.some(s => s.combat.wp.hasMap);
+      const totalSupAtk = slots.reduce((acc, s) => acc + (s.combat.pk.supAtk || 0), 0);
+      const totalSupDef = slots.reduce((acc, s) => acc + (s.combat.pk.supDef || 0), 0);
+      const swayCount = slots.filter(s => s.combat.pk.hasSway).length;
+
+      // 估算全队综合破甲/易伤放大倍率
+      const alignedVuln = wantsBeam ? maxBeamVuln : (wantsPhys ? maxPhysVuln : (wantsSpec ? maxSpecVuln : Math.max(maxBeamVuln, maxPhysVuln, maxSpecVuln)));
+      const debuffMult = (1 + maxDefDown / 100) * (1 + alignedVuln / 100);
+      const totalTeamDmg = Math.round(slots.reduce((acc, s) => acc + s.combat.rawDmgIndex, 0) * debuffMult);
+
+      const warnings = [];
+      if (slots.length < squadSize) {
+        warnings.push(`合法已登记机体不足：仅 ${slots.length}/${squadSize} 台（剩余 ${squadSize - slots.length} 格需靠开发/活动机补位！）`);
+      }
+      if (buffedCount < slots.length && slots.length > 0) {
+        warnings.push(`舰长覆盖缺口：仅 ${buffedCount}/${slots.length} 台吃到「${sup.officialTag || sup.tag}」加成，其余 ${slots.length - buffedCount} 台裸吃 0% 加成`);
+      }
+      if (maxDefDown < 25) warnings.push("缺少高额「防御力減少 25%~35%」武装，BOSS 破甲可能不足");
+      if (wantsBeam && maxBeamVuln < 20) warnings.push(`主C主攻「${carryAttr}」，但全队缺少「ビーム被ダメ上昇」易伤联动`);
+      if (wantsPhys && maxPhysVuln < 20) warnings.push(`主C主攻「${carryAttr}」，但全队缺少「物理被ダメ上昇」易伤联动`);
+      if (tacticMode === "outrange" && maxTeamRange < 5) warnings.push("全队最高有效射程不足 5 格，可能吃 BOSS 反击");
+      if (tacticMode === "survive_10" && totalSupDef < 2) warnings.push("全队支援防御次数偏少（<2次），冲 10 机存活建议至少给前排配 1 名双援防耐久机师");
+
+      const planScore = Math.round(
+        (totalTeamDmg / 1500)
+        + buffedCount * 28
+        + (maxDefDown >= 25 ? 25 : 0)
+        + (alignedVuln >= 25 ? 22 : 0)
+        + Math.min(totalSupAtk, 6) * 5
+        + Math.min(totalSupDef, 4) * (tacticMode === "survive_10" ? 12 : 4)
+        + (swayCount > 0 ? 10 : 0)
+      );
+
+      plans.push({
+        supporter: sup,
+        shipTag: sup.officialTag || sup.tag,
+        shipPct: Array.isArray(sup.bonuses) && sup.bonuses[sup.stars || 0] ? sup.bonuses[sup.stars || 0] : 25,
+        buffedCount,
+        slots,
+        audit: {
+          carryAttr, maxDefDown, maxBeamVuln, maxPhysVuln, maxSpecVuln, alignedVuln,
+          debuffMult: Number(debuffMult.toFixed(2)),
+          maxTeamRange, hasMap, totalSupAtk, totalSupDef, swayCount, totalTeamDmg
+        },
+        warnings,
+        planScore
+      });
+    }
+
+    plans.sort((a, b) => b.planScore - a.planScore);
+    return {
+      stage,
+      legalUnitCount: legalUnits.length,
+      legalPilotCount: legalPilots.length,
+      plans: plans.slice(0, 4) // 返回 Top 4 支援舰整队方案供横向对比！
+    };
+  }
+
+  // 把选定的部队级联合平替方案序列化成给 AI 的精确逐手排轴上下文（锁定10机与跨系机师，禁止AI乱换人！）
+  function buildAiPromptFromPlan(plan, stage) {
+    const lines = [
+      `【已由真实官方数值引擎锁定本关合法替换方案——严禁AI擅自更改阵容与机师！】`,
+      `- 关卡：${stage.code} ${stage.name}（限制：${stage.restrictionValue || "无"}${stage.pilotRestrictionTag ? " / 机师:" + stage.pilotRestrictionTag : ""}）`,
+      `- 锁定支援舰：${plan.supporter.name}（${plan.supporter.stars}★ · 対象「${plan.shipTag}」全属性 +${plan.shipPct}% · 吃满 ${plan.buffedCount}/${plan.slots.length} 台）`,
+      `- 全队武装链：防御力減少 ${plan.audit.maxDefDown}% | 主C属性「${plan.audit.carryAttr}」易伤 +${plan.audit.alignedVuln}% | 综合破甲倍率 ×${plan.audit.debuffMult} | 最高射程 ${plan.audit.maxTeamRange} | 援攻×${plan.audit.totalSupAtk} / 援防×${plan.audit.totalSupDef}`,
+      `- 锁定编队：`
+    ];
+    for (const s of plan.slots) {
+      lines.push(`  ${s.slotNum}番(${s.roleLabel})：${s.unit.name}(LV${s.unit.lv} ${s.unit.stars}★ 武装LV${s.unit.weaponLv || 3} 舰+${s.combat.shipBonusPct}% 射程${s.combat.effRange} 相对开发机${s.combat.vsF2pPct >= 0 ? "+" : ""}${s.combat.vsF2pPct}%) + 机师：${s.pilot ? s.pilot.name + "[" + s.combat.pk.badges.join("/") + "]" : "待补位"}${s.crossReason ? " [" + s.crossReason + "]" : ""}`);
+    }
+    if (plan.warnings.length) {
+      lines.push(`- 需在逐手走位中弥补的缺口：${plan.warnings.join("；")}`);
+    }
+    return lines.join("\n");
+  }
+
+  return {
+    enrichStateWithOfficialDb,
+    isUnitLegal,
+    isPilotLegal,
+    getShipBonusPct,
+    analyzeUnitWeapons,
+    analyzePilotKit,
+    computeCombatOutput,
+    solveSquadPlans,
+    buildAiPromptFromPlan
+  };
+})();
+
 
 window.INITIAL_GAME_DATA = {
   meta: {
@@ -6441,9 +7079,12 @@ window.CloudSync = (function () {
   }
 
   let state = loadState();
+  if (window.SquadSubstitutionEngine) window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
   let activeTab = "dashboard";
   let stageFilter = "all";
   let selectedStageId = "H17";
+  let subTacticMode = "balanced";
+  let subShipPlanIdx = 0;
   let boxSubTab = "units";
   let boxSearch = "";
 
@@ -7069,17 +7710,118 @@ window.CloudSync = (function () {
       const ms = stage.missions || [];
       const remMissions = ms.filter(m => !m.done).length;
       const mBadge = ms.length ? ` · 剩${remMissions}成就` : "";
+      const thumbHtml = stage.icon
+        ? `<img class="g8-stage-thumb" src="${stage.icon}" referrerpolicy="no-referrer" loading="lazy" alt="${stage.code}" />`
+        : "";
       return `
       <div class="stage-item ${stage.id === active.stage.id ? "active" : ""} status-${stage.status}" data-select-stage="${stage.id}">
-        <div class="stage-item-top">
-          <strong>${stage.code}</strong>
-          <span class="readiness-pill ${ev.statusClass}">${stage.status === "done" ? "全达成" : (stage.status === "cleared" ? "已首通" : (stage.status === "locked" ? "🔒锁定" : ev.readiness + "%"))}</span>
+        <div class="g8-stage-row">
+          ${thumbHtml}
+          <div style="flex:1; min-width:0;">
+            <div class="stage-item-top">
+              <strong>${stage.code}</strong>
+              <span class="readiness-pill ${ev.statusClass}">${stage.status === "done" ? "全达成" : (stage.status === "cleared" ? "已首通" : (stage.status === "locked" ? "🔒锁定" : ev.readiness + "%"))}</span>
+            </div>
+            <div class="stage-item-name">${stage.name}</div>
+            <div class="muted small">${stage.terrain} · ${stage.restrictionType === "series" ? (SERIES_LABELS[stage.restrictionValue] || stage.restrictionValue) : stage.restrictionValue}${mBadge}</div>
+          </div>
         </div>
-        <div class="stage-item-name">${stage.name}</div>
-        <div class="muted small">${stage.terrain} · ${stage.restrictionType === "series" ? (SERIES_LABELS[stage.restrictionValue] || stage.restrictionValue) : stage.restrictionValue}${mBadge}</div>
       </div>
     `;
     }).join("");
+
+    // ==================== v15 部队级联合平替与伤害验算面板（支援舰耦合 + 武装链审计 + 跨类型机师！） ====================
+    let subEngineHtml = "";
+    if (window.SquadSubstitutionEngine) {
+      const solved = window.SquadSubstitutionEngine.solveSquadPlans(state, active.stage, {
+        tacticMode: subTacticMode,
+        squadSize: 5
+      });
+      if (subShipPlanIdx >= solved.plans.length) subShipPlanIdx = 0;
+      const curPlan = solved.plans[subShipPlanIdx] || null;
+      const tacticBtns = [
+        ["balanced", "⚖️ 综合均衡"],
+        ["boss_nuke", "💥 BOSS核爆(跨系主C+双援攻)"],
+        ["survive_10", "🛡️ 10机存活(跨系援防)"],
+        ["outrange", "🎯 射程5白嫖(跨系射程+1)"]
+      ].map(([k, lbl]) => `<button class="btn btn-xs ${subTacticMode === k ? "btn-primary" : "btn-ghost"}" data-sub-tactic="${k}">${lbl}</button>`).join("");
+
+      const shipTabsHtml = solved.plans.map((pl, idx) => `
+        <button type="button" class="ship-plan-tab ${idx === subShipPlanIdx ? "active" : ""}" data-sub-ship-idx="${idx}">
+          ${pl.supporter.icon ? `<img class="g8-thumb g8-thumb-sm" src="${pl.supporter.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${idx === 0 ? "🏆 " : ""}${pl.supporter.name}</div>
+            <div class="muted small">${pl.shipTag} <strong>+${pl.shipPct}%</strong> · 吃满 <strong style="color:${pl.buffedCount >= 4 ? "#6ee7b7" : "#fde68a"};">${pl.buffedCount}/${pl.slots.length}</strong>台</div>
+          </div>
+        </button>
+      `).join("");
+
+      const planBodyHtml = curPlan && curPlan.slots.length > 0 ? `
+        <div class="audit-strip">
+          <span>🛡️ 防御力減少: <strong style="color:${curPlan.audit.maxDefDown >= 25 ? "#6ee7b7" : "#f87171"};">${curPlan.audit.maxDefDown}%</strong></span>
+          <span>⚡ 主C(${curPlan.audit.carryAttr})易伤对齐: <strong style="color:${curPlan.audit.alignedVuln >= 20 ? "#6ee7b7" : "#fde68a"};">+${curPlan.audit.alignedVuln}%</strong></span>
+          <span>📈 破甲综合倍率: <strong style="color:#7dd3fc;">×${curPlan.audit.debuffMult}</strong></span>
+          <span>🎯 最大射程: <strong>${curPlan.audit.maxTeamRange}</strong>${curPlan.audit.hasMap ? " · 含MAP" : ""}</span>
+          <span>⚔️ 援攻×${curPlan.audit.totalSupAtk} · 援防×${curPlan.audit.totalSupDef} · スウェー×${curPlan.audit.swayCount}</span>
+        </div>
+        ${curPlan.warnings.length ? `<div class="muted small" style="color:#fde68a; margin-bottom:10px; line-height:1.5;">⚠️ <strong>替换缺口诊断：</strong>${curPlan.warnings.join(" ｜ ")}</div>` : `<div class="muted small" style="color:#6ee7b7; margin-bottom:10px;">✅ 舰长覆盖 + 破甲链 + 跨系机师均已闭环，可直接上场！</div>`}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>位置</th><th>合法替换机体（含官方武装效果）</th><th>舰加成</th><th>跨类型最优机师（含技能）</th><th>相对满破开发机伤害</th></tr></thead>
+            <tbody>
+              ${curPlan.slots.map(s => `
+                <tr>
+                  <td><strong>#${s.slotNum}</strong><div class="muted small">${s.roleLabel}</div></td>
+                  <td>
+                    <div class="g8-cell">
+                      ${s.unit.icon ? `<img class="g8-thumb" src="${s.unit.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                      <div>
+                        <strong>${s.unit.name}</strong> ${roleBadge(s.unit.role)}
+                        <div class="muted small">LV${s.unit.lv} <span class="star-gold">${starsText(s.unit.stars)}</span> · 武装LV${s.unit.weaponLv || "?"} · 射程${s.combat.effRange}</div>
+                        <div>${s.combat.wp.debuffBadges.map(b => `<span class="wpn-pill debuff">${b}</span>`).join("")}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>${s.combat.shipBonusPct > 0 ? `<span class="dmg-pos">+${s.combat.shipBonusPct}%</span>` : `<span class="dmg-neg">0% 裸吃</span>`}</td>
+                  <td>
+                    ${s.pilot ? `
+                      <div class="g8-cell">
+                        ${s.pilot.icon ? `<img class="g8-thumb g8-thumb-sm" src="${s.pilot.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                        <div>
+                          <strong>${s.pilot.name}</strong> ${roleBadge(s.pilot.role)} <span class="muted small">LV${s.pilot.lv}</span>
+                          <div>${s.combat.pk.badges.map(b => `<span class="wpn-pill skill">${b}</span>`).join("")}</div>
+                          ${s.crossReason ? `<span class="cross-badge">${s.crossReason}</span>` : ""}
+                        </div>
+                      </div>
+                    ` : `<span class="muted small">当前合法机师不足，需补位</span>`}
+                  </td>
+                  <td>
+                    <span class="${s.combat.vsF2pPct >= 0 ? "dmg-pos" : "dmg-neg"}">${s.combat.vsF2pPct >= 0 ? "+" : ""}${s.combat.vsF2pPct}%</span>
+                    <div class="muted small">${s.combat.vsF2pPct >= 15 ? "稳超无课金攻略机" : (s.combat.vsF2pPct >= -5 ? "持平可用" : "略低·需补破甲/升武装")}</div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="action-footer" style="margin-top:10px; justify-content:space-between; align-items:center;">
+          <span class="muted small">当前本关合法库存：<strong>${solved.legalUnitCount}</strong> 台机体 / <strong>${solved.legalPilotCount}</strong> 名机师（已含 Game8 全量 Tag & 武装数据）</span>
+          <button type="button" class="btn btn-sm btn-accent" data-lock-sub-plan="${active.stage.id}">🚀 锁定此替换阵容 → 交给 AI 写逐手走位</button>
+        </div>
+      ` : `<p class="muted small">当前已登记库中暂无满足「${active.stage.restrictionValue || "本关限制"}」出击资格的机体（合法机体 0 台 / 合法机师 ${solved.legalPilotCount} 名，例如你的 LV100 ベテラン 机师均可直接上场！），请按下方 Game8 开发机补位阵容先做出核心开发机。</p>`;
+
+      subEngineHtml = `
+        <div class="sub-engine-box">
+          <div class="panel-head" style="margin-bottom:8px; padding-bottom:6px;">
+            <strong style="font-size:14.5px; color:#7dd3fc;">🔄 部队级联合平替与伤害验算（切支援舰自动重算整队 + 跨系机师）</strong>
+            <div class="btn-group">${tacticBtns}</div>
+          </div>
+          <div class="muted small">点击下方你持有的任意支援舰，立即对比「换舰重配整队吃满 30~44% 加成」vs「保舰微调」的武装破甲链与真实伤害：</div>
+          <div class="ship-plan-tabs">${shipTabsHtml}</div>
+          ${planBodyHtml}
+        </div>
+      `;
+    }
 
     const pairRows = active.eval.pairs.map((p, idx) => `
       <tr>
@@ -7263,6 +8005,8 @@ window.CloudSync = (function () {
 
           ${weaponCheckHtml}
 
+          ${subEngineHtml}
+
           ${active.stage.damageCalc && active.stage.damageCalc.length ? `
             <div class="calc-box">
               <strong style="font-size:14px; color:#7dd3fc;">📐 伤害与斩杀线算术推演（回合预算 & 确杀计算）</strong>
@@ -7360,19 +8104,32 @@ window.CloudSync = (function () {
       bodyHtml = `
         <div class="table-wrap">
           <table>
-            <thead><tr><th>机体名称</th><th>稀有度</th><th>类型</th><th>系列</th><th>标签</th><th>等级</th><th>突破</th><th>核心武装</th><th>操作</th></tr></thead>
+            <thead><tr><th>机体（官方图鉴）</th><th>稀有度</th><th>类型</th><th>白值 / 武装特效</th><th>官方全 Tag</th><th>等级</th><th>突破</th><th>核心武装</th><th>操作</th></tr></thead>
             <tbody>
-              ${list.map(u => `
+              ${list.map(u => {
+                const wp = window.SquadSubstitutionEngine ? window.SquadSubstitutionEngine.analyzeUnitWeapons(u) : { debuffBadges: [] };
+                return `
                 <tr>
-                  <td><strong>${u.name}</strong>${u.isNew ? ' <span class="pill pill-new">NEW</span>' : ""}${u.highlight ? `<div class="muted small">${u.highlight}</div>` : ""}</td>
+                  <td>
+                    <div class="g8-cell">
+                      ${u.icon ? `<img class="g8-thumb" src="${u.icon}" referrerpolicy="no-referrer" loading="lazy" alt="${u.name}" />` : ""}
+                      <div>
+                        <strong>${u.name}</strong>${u.isNew ? ' <span class="pill pill-new">NEW</span>' : ""}
+                        <div class="muted small">${SERIES_LABELS[u.series] || u.series}${u.highlight ? " · " + u.highlight : ""}</div>
+                      </div>
+                    </div>
+                  </td>
                   <td>
                     <select data-unit-rarity="${u.id}" style="padding:2px 4px; font-size:12px;">
                       ${["UR", "ULT", "SSR_SP", "SSR"].map(r => `<option value="${r}" ${u.rarity === r ? "selected" : ""}>${r}</option>`).join("")}
                     </select>
                   </td>
                   <td>${roleBadge(u.role)}</td>
-                  <td>${SERIES_LABELS[u.series] || u.series}</td>
-                  <td class="small">${(u.tags || []).join(" / ")}</td>
+                  <td class="small">
+                    ${u.atk ? `<div>ATK <strong>${u.atk}</strong> · 移${u.mov || 5}</div>` : ""}
+                    <div>${wp.debuffBadges.map(b => `<span class="wpn-pill debuff">${b}</span>`).join("") || `<span class="muted">-</span>`}</div>
+                  </td>
+                  <td class="small" style="max-width:220px;">${(u.tags || []).join(" / ")}</td>
                   <td>
                     <input type="number" min="1" max="100" value="${u.lv}" class="lv-input" data-unit-lv="${u.id}" />
                     ${u.lv < 100 ? `<button class="btn btn-xs btn-primary" data-max-unit="${u.id}">满级</button>` : ""}
@@ -7391,60 +8148,86 @@ window.CloudSync = (function () {
                   </td>
                   <td><button class="btn btn-xs btn-danger" data-del-unit="${u.id}">删</button></td>
                 </tr>
-              `).join("")}
+              `;
+              }).join("")}
             </tbody>
           </table>
         </div>
       `;
     } else if (boxSubTab === "pilots") {
       const list = state.pilots.filter(p =>
-        !q || p.name.toLowerCase().includes(q) || (SERIES_LABELS[p.series] || p.series).toLowerCase().includes(q) || (p.skills || "").toLowerCase().includes(q)
+        !q || p.name.toLowerCase().includes(q) || (SERIES_LABELS[p.series] || p.series).toLowerCase().includes(q) || (p.skills || "").toLowerCase().includes(q) || (p.tags || []).some(t => t.toLowerCase().includes(q))
       );
       bodyHtml = `
         <div class="table-wrap">
           <table>
-            <thead><tr><th>驾驶员</th><th>稀有度</th><th>类型</th><th>所属作品</th><th>等级</th><th>核心技能 / 备注</th><th>操作</th></tr></thead>
+            <thead><tr><th>驾驶员（官方头像）</th><th>稀有度</th><th>类型</th><th>等级</th><th>官方スキル / 援攻援防</th><th>官方全 Tag（含ベテラン）</th><th>操作</th></tr></thead>
             <tbody>
-              ${list.map(p => `
+              ${list.map(p => {
+                const pk = window.SquadSubstitutionEngine ? window.SquadSubstitutionEngine.analyzePilotKit(p) : { badges: [] };
+                return `
                 <tr>
-                  <td><strong>${p.name}</strong></td>
+                  <td>
+                    <div class="g8-cell">
+                      ${p.icon ? `<img class="g8-thumb" src="${p.icon}" referrerpolicy="no-referrer" loading="lazy" alt="${p.name}" />` : ""}
+                      <div>
+                        <strong>${p.name}</strong>
+                        <div class="muted small">${SERIES_LABELS[p.series] || p.series}${p.awake ? ` · 射${p.shoot}/格${p.melee}/覚${p.awake}` : ""}</div>
+                      </div>
+                    </div>
+                  </td>
                   <td>${p.rarity}</td>
                   <td>${roleBadge(p.role)}</td>
-                  <td>${SERIES_LABELS[p.series] || p.series}</td>
                   <td>
                     <input type="number" min="1" max="100" value="${p.lv}" class="lv-input" data-pilot-lv="${p.id}" />
                     ${p.lv < 100 ? `<button class="btn btn-xs btn-primary" data-max-pilot="${p.id}">满级</button>` : ""}
                   </td>
-                  <td class="small muted">${p.skills || "-"}</td>
+                  <td class="small">
+                    <div>${pk.badges.map(b => `<span class="wpn-pill skill">${b}</span>`).join("")}</div>
+                    ${p.skills ? `<div class="muted small" style="margin-top:2px;">${p.skills}</div>` : ""}
+                  </td>
+                  <td class="small" style="max-width:210px;">${(p.tags || []).map(t => t === "ベテラン" ? `<span class="wpn-pill vet">ベテラン</span>` : t).join(" / ") || "-"}</td>
                   <td><button class="btn btn-xs btn-danger" data-del-pilot="${p.id}">删</button></td>
                 </tr>
-              `).join("")}
+              `;
+              }).join("")}
             </tbody>
           </table>
         </div>
       `;
     } else {
-      const list = state.supporters.filter(s => !q || s.name.toLowerCase().includes(q) || s.tag.toLowerCase().includes(q));
+      const list = state.supporters.filter(s => !q || s.name.toLowerCase().includes(q) || (s.officialTag || s.tag || "").toLowerCase().includes(q));
       bodyHtml = `
         <div class="table-wrap">
           <table>
-            <thead><tr><th>支援舰 / 支援人员</th><th>稀有度</th><th>适用标签</th><th>等级</th><th>突破</th><th>用途备注</th><th>操作</th></tr></thead>
+            <thead><tr><th>支援舰 / 支援人员</th><th>稀有度</th><th>官方対象タグ & 倍率</th><th>等级</th><th>突破</th><th>技能 / 备注</th><th>操作</th></tr></thead>
             <tbody>
-              ${list.map(s => `
+              ${list.map(s => {
+                const curPct = Array.isArray(s.bonuses) && s.bonuses[s.stars || 0] ? `+${s.bonuses[s.stars || 0]}%` : "";
+                return `
                 <tr>
-                  <td><strong>${s.name}</strong></td>
+                  <td>
+                    <div class="g8-cell">
+                      ${s.icon ? `<img class="g8-thumb" src="${s.icon}" referrerpolicy="no-referrer" loading="lazy" alt="${s.name}" />` : ""}
+                      <strong>${s.name}</strong>
+                    </div>
+                  </td>
                   <td>${s.rarity}</td>
-                  <td><span class="chip">${s.tag}</span></td>
+                  <td>
+                    <span class="chip">${s.officialTag || s.tag} ${curPct}</span>
+                    ${Array.isArray(s.bonuses) && s.bonuses.length ? `<div class="muted small" style="margin-top:2px;">0~3★: ${s.bonuses.join("%/")}%</div>` : ""}
+                  </td>
                   <td><input type="number" min="1" max="100" value="${s.lv}" class="lv-input" data-sup-lv="${s.id}" /></td>
                   <td>
                     <span class="star-gold">${starsText(s.stars)}</span>
                     <button class="btn btn-xs btn-ghost" data-sup-star-minus="${s.id}">-</button>
                     <button class="btn btn-xs btn-ghost" data-sup-star-plus="${s.id}">+</button>
                   </td>
-                  <td class="small muted">${s.note}</td>
+                  <td class="small muted">${s.supportSkill ? `<span class="wpn-pill skill">${s.supportSkill}</span> ` : ""}${s.note || ""}</td>
                   <td><button class="btn btn-xs btn-danger" data-del-sup="${s.id}">删</button></td>
                 </tr>
-              `).join("")}
+              `;
+              }).join("")}
             </tbody>
           </table>
         </div>
@@ -7864,6 +8647,7 @@ window.CloudSync = (function () {
   }
 
   function renderAll() {
+    if (window.SquadSubstitutionEngine) window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
     renderHeader();
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== `view-${activeTab}`));
@@ -8154,6 +8938,37 @@ window.CloudSync = (function () {
     }
     if (e.target.id === "btn-add-stage") {
       openLiveGuideModal(null);
+      return;
+    }
+
+    const subTacticBtn = e.target.closest("[data-sub-tactic]");
+    if (subTacticBtn) {
+      subTacticMode = subTacticBtn.dataset.subTactic;
+      subShipPlanIdx = 0;
+      renderStages();
+      return;
+    }
+
+    const subShipTab = e.target.closest("[data-sub-ship-idx]");
+    if (subShipTab) {
+      subShipPlanIdx = Number(subShipTab.dataset.subShipIdx) || 0;
+      renderStages();
+      return;
+    }
+
+    const lockSubBtn = e.target.closest("[data-lock-sub-plan]");
+    if (lockSubBtn && window.SquadSubstitutionEngine) {
+      const st = state.stages.find(s => s.id === lockSubBtn.dataset.lockSubPlan);
+      if (st) {
+        const solved = window.SquadSubstitutionEngine.solveSquadPlans(state, st, { tacticMode: subTacticMode, squadSize: 5 });
+        const plan = solved.plans[subShipPlanIdx] || solved.plans[0];
+        openLiveGuideModal(st);
+        const notesEl = document.getElementById("lg-notes");
+        if (notesEl && plan) {
+          notesEl.value = window.SquadSubstitutionEngine.buildAiPromptFromPlan(plan, st);
+        }
+        showToast("🚀 已将这套 100% 合法的替换方案锁入攻略生成器，直接点生成即可出逐手走位！");
+      }
       return;
     }
 
