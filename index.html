@@ -2096,14 +2096,34 @@ window.INITIAL_GAME_DATA = {
     // --- 剩余 5 个未通 HARD（含解锁对应 EXPERT 的前置） ---
     {
       id: "H17", code: "HARD No.17", diff: "HARD", name: "水中用／ベテラン（解锁 EX26）",
-      restrictionType: "tag", restrictionValue: "水中用", pilotRestricted: false,
-      terrain: "水中/地上", status: "todo", phase: 1, recommendedSupporter: "クローディア・ペール / スメラギ・李・ノリエガ(1★)",
-      coreMechanics: "尚未通关！标签「水中用」限制（不限机师），2PP 有增援，切忌无脑 Auto 冲锋；通关后解锁 EXPERT No.26『水中用』！",
+      restrictionType: "tag", restrictionValue: "水中用", pilotRestricted: true, pilotRestrictionTag: "ベテラン",
+      terrain: "水陸", status: "todo", phase: 1, recommendedSupporter: "ハヤト・コバヤシ＆アウドムラ / ゼノン・ティーゲル / クローディア・ペール",
+      coreMechanics: "【Game8实查 100% 合法规则】推奨戦闘力 160,000 · 水陸 · 3ターン以内全滅。ユニット厳格限定「水中用」タグ（强袭自由/沙扎比等无此标签机体均无法出战！）；キャラクター厳格限定「ベテラン」タグ。2PP 敌军增援 + 南侧ゾゴック支援防御/ジュアッグ支援攻撃，注意防敌方 MAP 兵器与 EN 耗尽；通关后解锁 EXPERT No.26『水中用』！",
       missions: [],
+      deployment: [
+        { slot: "1部隊-1番（开发主力）", unit: "アビスガンダム（開発SSR/SR·水中用）", pilot: "ガイア / 叢雲劾（ベテラン）", op: "攻撃力アップ系OP", weaponFocus: "射程4主力武装 LV3~4（低成本易满破）" },
+        { slot: "1部隊-2番（开发主力）", unit: "アビスガンダム #2（開発·水中用）", pilot: "マ・クベ（ベテラン）", op: "攻撃力アップ系OP", weaponFocus: "射程4主力武装 LV3" },
+        { slot: "1部隊-3番（开发主力）", unit: "アビスガンダム #3（開発·水中用）", pilot: "ワッツ・ステップニー（ベテラン）", op: "攻撃力アップ系OP", weaponFocus: "射程4主力武装 LV3" },
+        { slot: "1部隊-4番（开发补位）", unit: "ゼー・ズール（開発·水中用）", pilot: "キラル・メキレル（ベテラン）", op: "HP/防御系OP", weaponFocus: "近战/反击武装 LV1~2" },
+        { slot: "1部隊-5番（开发补位）", unit: "ゼー・ズール #2（開発·水中用）", pilot: "任意ベテラン機師", op: "HP/防御系OP", weaponFocus: "LV1 即可" },
+        { slot: "2部隊-6番（绝对核心）", unit: "シャンブロ（UC開発SSR·水中用）", pilot: "アムロ・レイ(Z) / アナベル・ガトー（ベテラン）", op: "リミッター解除(宇宙世紀) / 攻撃力OP", weaponFocus: "🔴 射程5リフレクター・ビット & 大口径メガ粒子砲(MAP) LV4~5" },
+        { slot: "2部隊-7番（破防核心）", unit: "ベアッガイ（抽卡·水中用；无则换第2台シャンブロ）", pilot: "ヨンム・カークス（ベテラン）", op: "機動力アップ系OP", weaponFocus: "防御力減少武装 LV3~4（移动力5极顺手）" },
+        { slot: "2部隊-8番（开发补位）", unit: "ゼー・ズール #3（開発·水中用）", pilot: "オルテガ（ベテラン）", op: "HP系OP", weaponFocus: "LV1 即可" },
+        { slot: "2部隊-9番（开发补位）", unit: "ゼー・ズール #4（開発·水中用）", pilot: "アナベル・ガトー（ベテラン）", op: "攻撃系OP", weaponFocus: "LV1 即可" },
+        { slot: "2部隊-10番（开发补位）", unit: "ゼー・ズール #5（開発·水中用）", pilot: "ケリィ・レズナー（ベテラン）", op: "HP系OP", weaponFocus: "LV1 即可" }
+      ],
+      skipWeapons: [
+        "本关仅为 HARD（推奨戦闘力 16万），敌方单体 HP 偏低，SR/开发补位机（ゼー・ズール 等）武装全部保持 LV1 即可，绝不浪费强化素材！",
+        "只需优先做出并拉高 1 台 UC 开发 SSR『シャンブロ』即可同时为后续解锁的 EXPERT No.26『水中用』铺路！"
+      ],
       steps: [
-        "主力开发推荐：『シャンブロ』（大口径メガ粒子砲 MAP + 射程5リフレクター・ビット）与水泳部高练开发机。",
-        "开局注意将水中适性机体沉入水中吃地形加成，防 2PP 增援与南侧ゾゴック支援防御，逐个点杀过关即解锁 EX26。"
-      ]
+        "【出击前提】全员必须带「水中用」标签（你仓库内非水中用 UR 均不能参战），机师必须带「ベテラン」标签。",
+        "【核心养成】从 UC 开发路线做 1 台『シャンブロ』（射程5白嫖 + 广范围 MAP 炮），其余空位用低成本『アビスガンダム』『ゼー・ズール』与已抽到的『ベアッガイ』填满 10 格即可过关。",
+        "【T1】利用低血量杂兵触发 チャンスステップ 调整站位，把『シャンブロ』和主力推入水中吃地形加成，优先点杀带 MAP 兵器的高血敌人。",
+        "【T2 增援】2PP 敌军增援出现（带支援防御/支援攻撃），注意用支援防御保护残血输出，不要把多台我军扎堆在敌方 MAP 炮范围内。",
+        "【EN 管理】SR 水泳部机体耗蓝快，记得开 ENセーブ / ENチャージ 保证反击阶段不断电，3 回合内稳过解锁 EX26！"
+      ],
+      sources: [{ title: "Game8: 水中用／ベテラン（ハード）攻略", url: "https://game8.jp/ggene-eternal/732492" }]
     },
     {
       id: "H31", code: "HARD No.31", diff: "HARD", name: "機動戦士ガンダムNT（已解锁 EX25）",
@@ -3345,6 +3365,36 @@ window.INITIAL_GAME_DATA = {
         "note": "AGE主力扫荡目标，缺 3 张"
     }
 ]
+};
+
+// 官方永恒之路全量权威编号字典（Game8 官方 36 HARD + 33 EXPERT 精确顺序 + 解锁前置关系，绝不靠AI看图猜名！）
+window.ETERNAL_ROAD_OFFICIAL_MAP = {
+  HARD: {
+    1: "宇宙世紀シリーズ", 2: "オルタナティブシリーズ", 3: "機動戦士ガンダム", 4: "機動戦士Zガンダム",
+    5: "機動戦士ガンダムSEED", 6: "機動戦士ガンダムZZ", 7: "新機動戦記ガンダムW", 8: "SEEDシリーズ",
+    9: "主人公", 10: "ライバル", 11: "機動戦士ガンダム 逆襲のシャア", 12: "専用機",
+    13: "突破力", 14: "機動武闘伝Gガンダム", 15: "機動戦士ガンダムUC", 16: "空中用／ルーキー",
+    17: "水中用／ベテラン", 18: "量産機／民間人", 19: "指揮官機／リーダー", 20: "黒色／身体強化",
+    21: "機動戦士ガンダム 鉄血のオルフェンズ", 22: "一撃必殺", 23: "堅牢", 24: "機動戦士ガンダム 水星の魔女",
+    25: "機動戦士ガンダムSEED DESTINY", 26: "機動新世紀ガンダムX", 27: "機動戦士ガンダムAGE", 28: "機動戦士ガンダム00",
+    29: "赤色／マスク", 30: "G GENERATIONシリーズ", 31: "機動戦士ガンダムNT", 32: "機動戦士ガンダムF91",
+    33: "電光石火", 34: "試作機", 35: "機動戦士Vガンダム", 36: "グフ／ジオン公国軍"
+  },
+  EXPERT: {
+    1: "宇宙世紀シリーズ", 2: "オルタナティブシリーズ", 3: "SEEDシリーズ", 4: "主人公",
+    5: "ライバル", 6: "機動戦士ガンダム 逆襲のシャア", 7: "機動戦士ガンダム", 8: "機動戦士Zガンダム",
+    9: "専用機", 10: "機動戦士ガンダムZZ", 11: "突破力", 12: "機動武闘伝Gガンダム",
+    13: "機動戦士ガンダムUC", 14: "機動戦士ガンダム 鉄血のオルフェンズ", 15: "一撃必殺", 16: "堅牢",
+    17: "機動戦士ガンダム 水星の魔女", 18: "機動戦士ガンダムSEED DESTINY", 19: "機動新世紀ガンダムX", 20: "機動戦士ガンダムSEED",
+    21: "機動戦士ガンダムAGE", 22: "新機動戦記ガンダムW", 23: "機動戦士ガンダム00", 24: "ガンダム／ガンダムパイロット",
+    25: "機動戦士ガンダムNT", 26: "水中用", 27: "機動戦士ガンダムF91", 28: "電光石火",
+    29: "試作機", 30: "機動戦士Vガンダム", 31: "金色／ベテラン", 32: "オルタナティブシリーズ2",
+    33: "宇宙世紀シリーズ2"
+  },
+  // EXPERT 解锁前置（EXPERT 编号 -> 需要先通关的 HARD 编号）
+  UNLOCK_REQUIRES_HARD: {
+    12: 14, 17: 24, 21: 27, 25: 31, 26: 17, 27: 32
+  }
 };
 
 // 常见热门 UR / 强力开发 SSR 预设图鉴（供下拉一键选填，免手打日文与标签）
@@ -5283,11 +5333,14 @@ window.PlannerUpdater = (function () {
           applied++;
         }
       } else if (item.kind === "stage_add") {
+        const mCode = String(item.payload.code || "").match(/(HARD|EXPERT)\s*No\.?\s*(\d+)/i);
+        const mapDict = window.ETERNAL_ROAD_OFFICIAL_MAP || {};
+        const officialName = (mCode && mapDict[mCode[1].toUpperCase()] && mapDict[mCode[1].toUpperCase()][Number(mCode[2])]) || item.payload.name;
         state.stages.push({
           id: "AUTO_" + Date.now() + "_" + Math.floor(Math.random() * 999),
           code: item.payload.code,
           diff: item.payload.diff,
-          name: item.payload.name,
+          name: officialName,
           restrictionType: "none",
           restrictionValue: "待补充",
           pilotRestricted: false,
@@ -5295,7 +5348,7 @@ window.PlannerUpdater = (function () {
           status: item.payload.status,
           phase: 3,
           recommendedSupporter: "点右上角联网更新攻略自动匹配",
-          coreMechanics: "由录屏自动建档，点右上角『🌐 联网更新本关攻略』可生成完整逐手轴。",
+          coreMechanics: "由录屏自动建档（已按官方 94 关权威字典自动校准日文原名），点右上角『🌐 联网更新本关攻略』可生成完整逐手轴。",
           missions: [],
           steps: ["点右上角『🌐 联网更新本关攻略』生成逐手算术脚本。"]
         });
@@ -5381,20 +5434,70 @@ window.PlannerUpdater = (function () {
         : `🧠 正在用 ${model}（0 元免 Search Grounding）分析攻略数据并结合你的 Box 演算逐手剧本...`);
     }
 
-    // 整理用户当前真实 Box 摘要（含星数与武装等级）给 AI
-    const boxUnitsText = state.units
-      .filter(u => u.rarity === "UR" || u.rarity === "ULT" || u.lv >= 85)
-      .slice(0, 75)
-      .map(u => `${u.name}[${u.rarity}/${u.role}/作品:${u.series}/LV${u.lv}/${u.stars}★${u.weaponLv ? "/武装LV" + u.weaponLv : ""}/标签:${(u.tags || []).join(",")}]`)
-      .join("；");
+    // ==================== 严格出击资格预过滤 + 同款最高星优先排序（根治非法机体 & 推1★不推3★！） ====================
+    const matchedStage = findStageByQuery(state, stageCode) || state.stages.find(s => normalizeText(s.name) === normalizeText(stageName)) || null;
+    let effRestrType = matchedStage ? matchedStage.restrictionType : "none";
+    let effRestrVal = matchedStage ? matchedStage.restrictionValue : "";
+    let effPilotRestr = matchedStage ? Boolean(matchedStage.pilotRestricted) : false;
+    let effPilotTag = matchedStage ? (matchedStage.pilotRestrictionTag || "") : "";
 
-    const boxPilotsText = state.pilots
-      .filter(p => p.rarity === "UR" || p.lv >= 85)
-      .slice(0, 45)
-      .map(p => `${p.name}[${p.rarity}/${p.role}/作品:${p.series}/LV${p.lv}]`)
-      .join("；");
+    // 若用户手动填了出击限制提示，补充识别常见标签限制
+    const hintAll = `${stageName || ""} ${restrictionHint || ""}`;
+    if (effRestrType === "none") {
+      for (const knownTag of ["水中用", "空中用", "試作機", "専用機", "突破力", "一撃必殺", "堅牢", "ライバル", "主人公", "金色", "電光石火", "宇宙世紀", "オルタナティブ"]) {
+        if (hintAll.includes(knownTag)) { effRestrType = "tag"; effRestrVal = knownTag; break; }
+      }
+    }
+
+    function isUnitLegalForGuide(u) {
+      if (effRestrType === "series" && effRestrVal) return u.series === effRestrVal;
+      if (effRestrType === "tag" && effRestrVal) return (u.tags || []).includes(effRestrVal);
+      return true;
+    }
+
+    function baseUnitKey(name) {
+      return String(name || "").replace(/\s*#\d+\s*$/, "").trim();
+    }
+
+    const rScore = r => ({ UR: 4, ULT: 3.5, SSR_SP: 3, SSR: 2 }[r] || 1);
+    const sortPower = (a, b) => ((b.stars || 0) - (a.stars || 0)) || ((b.weaponLv || 0) - (a.weaponLv || 0)) || ((b.lv || 0) - (a.lv || 0)) || (rScore(b.rarity) - rScore(a.rarity));
+
+    const legalPool = state.units
+      .filter(u => isUnitLegalForGuide(u) && (u.rarity === "UR" || u.rarity === "ULT" || u.lv >= 80 || effRestrType !== "none"))
+      .sort(sortPower);
+
+    // 标出同款多机中的最高星主力（例如 #1 3★ 武装LV5 绝对优先于 #2 1★ 武装LV3）
+    const bestByBase = new Map();
+    for (const u of legalPool) {
+      const bk = baseUnitKey(u.name);
+      if (!bestByBase.has(bk)) bestByBase.set(bk, u);
+    }
+
+    const boxUnitsText = legalPool.length > 0
+      ? legalPool
+          .slice(0, 65)
+          .map(u => {
+            const bk = baseUnitKey(u.name);
+            const isDupBest = bestByBase.get(bk) === u && legalPool.filter(x => baseUnitKey(x.name) === bk).length > 1;
+            const isDupWeaker = bestByBase.get(bk) !== u;
+            const dupTag = isDupBest ? "/★同款最高星必优先选此台" : (isDupWeaker ? "/⚠️低星二号机·仅双出时才用" : "");
+            return `${u.name}[${u.rarity}/${u.role}/作品:${u.series}/LV${u.lv}/${u.stars}★${u.weaponLv ? "/武装LV" + u.weaponLv : ""}${dupTag}/标签:${(u.tags || []).join(",")}]`;
+          })
+          .join("；")
+      : `（当前玩家已登记主力库中符合「${effRestrVal || "本关限制"}」出击资格的机体为 0 台！严禁塞入任何不带「${effRestrVal}」的非法 UR，必须全部按攻略站原文推荐可开发/活动/抽卡的合法「${effRestrVal}」机体！）`;
+
+    const legalPilotsPool = state.pilots
+      .filter(p => (effPilotRestr && effRestrType === "series" && effRestrVal) ? p.series === effRestrVal : true)
+      .filter(p => p.rarity === "UR" || p.lv >= 85 || effPilotRestr)
+      .sort((a, b) => (rScore(b.rarity) - rScore(a.rarity)) || ((b.lv || 0) - (a.lv || 0)));
+
+    const boxPilotsText = effPilotTag
+      ? `（本关机师限定「${effPilotTag}」标签！请只推荐符合「${effPilotTag}」标签的合法机师，可结合玩家已有满级机师或攻略站推荐的「${effPilotTag}」机师）`
+      : (legalPilotsPool.slice(0, 45).map(p => `${p.name}[${p.rarity}/${p.role}/作品:${p.series}/LV${p.lv}]`).join("；") || "同系列合法机师补位");
 
     const boxSupsText = state.supporters
+      .slice()
+      .sort((a, b) => ((b.stars || 0) - (a.stars || 0)) || ((b.lv || 0) - (a.lv || 0)))
       .map(s => `${s.name}[${s.rarity}/LV${s.lv}/${s.stars}★/${s.tag}]`)
       .join("；");
 
@@ -5402,22 +5505,27 @@ window.PlannerUpdater = (function () {
       ? `请先使用 Google Search 实时检索日文攻略站（Game8、Altema、AppMedia、Wikiwiki）及中文社区（巴哈姆特、B站）关于以下关卡的真实敌方数据（BOSS/精英HP、支援攻击/支援防御次数、MAP兵器范围、增援或第三军规律、回合限制、出击限制）：`
       : `当前处于【免 Google Search Grounding · 攻略原文/截图解析模式】，严禁尝试联网搜索！请严格基于下方已自动抓取/粘贴的日服攻略站原文、附带实机战场截图以及你已知的游戏机制，结合玩家真实 Box 定制攻略（若原文未给具体敌人数值，请明确标出「待实机核实」而不是胡编）：`;
 
+    const legalityRuleLine = effRestrType !== "none"
+      ? `0. 【出击资格最高铁律——违反即彻底废稿！】本关严格限定「${effRestrType === "series" ? "作品:" + effRestrVal : "标签:" + effRestrVal}」${effPilotTag ? ` + 机师限定「${effPilotTag}」标签` : ""}！绝对禁止推荐任何不满足该限制的机体（哪怕玩家有 3★ ストライクフリーダム / サザビー 等强力 UR 也绝对不能违规上场！）；若玩家合法库存不足 10 台，空缺位必须全部推荐 100% 满足该限制的开发/活动/抽卡机体（如水中用必推 シャンブロ / アビスガンダム / ゼー・ズール / ベアッガイ 等）并注明「(开发补位)」！同时，如果玩家同款机体有多台（如 #1 3★ 满武装 与 #2 1★），单出时必须无条件优先选最高星 #1，绝不允许跳过 3★ 去选 1★！`
+      : `0. 【同款最高星铁律】若玩家同款机体有多台（如 #1 3★ 与 #2 1★），单出时必须无条件优先使用最高星、最高武装的 #1 版本，只有双出时才同时上 #2！`;
+
     const promptText = [
       `你是《SDガンダム ジージェネレーション エターナル（SD高达G世代永恒）》顶级战术演算专家。`,
       sourceDirective,
       `- 目标关卡：${stageCode || ""} ${stageName}`,
       `- 难度/类型：${diff || "EXPERT"}`,
-      restrictionHint ? `- 已知出击限制提示：${restrictionHint}` : "",
+      restrictionHint ? `- 已知出击限制提示：${restrictionHint}` : (effRestrVal ? `- 已知出击限制：${effRestrVal}${effPilotTag ? " / 机师:" + effPilotTag : ""}` : ""),
       extraNotes ? `- 玩家补充现状/卡点：${extraNotes}` : "",
       referenceText ? `\n【日服攻略站 / 玩家提供的参考原文】\n${referenceText.slice(0, 18000)}\n` : "",
       screenshots.length ? `- 玩家同时附上了 ${screenshots.length} 张游戏实机战场/敌军截图，请严格以截图中的敌方站位、HP 与限制为准进行精确演算！` : "",
       "",
-      `【玩家当前真实 Box（严禁推荐玩家没有的UR抽卡机！若需开发SSR请明确标注「开发补位」；注意区分初代SEED与SEED_D、外传与ZZ本篇等作品限制）】`,
-      `- 机体：${boxUnitsText}`,
-      `- 驾驶员：${boxPilotsText}`,
+      `【本关 100% 合法可出战的玩家已有 Box（已按星数/武装从高到低预过滤；绝不推荐玩家没有的 UR 抽卡机，也绝不塞入不满足限制的非法机体！）】`,
+      `- 合法机体：${boxUnitsText}`,
+      `- 合法驾驶员：${boxPilotsText}`,
       `- 支援舰：${boxSupsText}`,
       "",
       `【强制输出铁律（违反任何一条均不合格！）】`,
+      legalityRuleLine,
       `1. 严禁出现「工具人」「副手」「副坦」「某输出」等模糊词！必须先在 deployment 中把 1部隊(1番~5番) 与 2部隊(6番~10番) 全部 10 台具体机体 + 10 名具体驾驶员 + 具体 OPパーツ + 核心武装全部排死；后面 turnScripts 每一手都必须直接点名具体编位、机体名和机师名（如「10番 ザクウォーリア(ライブ仕様) / イザーク・ジュール」）。`,
       `2. 玩家玩的是【日文版】：攻略解说文字用简体中文，但所有游戏内专有名词——包括【ユニット名（机体名）、キャラクター名（驾驶员名）、サポーター名（支援舰名）、敵ユニット名、スキル名（如 スウェー / アタックバースト / ロックオン / レンジブースト / ハイスピード / MPアップ / クリティカルブースト）、武装名（如 EX武装 / MAP兵器 / 防御力減少武装 / ビーム被ダメージ上昇武装）、OPパーツ名（如 攻撃力+12% / 機動力+200 / HP+8% 系OP）、タグ名】——必须 100% 使用日文原名！绝不要用中文简称（不要写“强自/无正/脉冲/晓/命运/必闪”等）。`,
       `3. damageCalc：列出关键敌人的实查 HP、回合时间分配预算、减防/易伤/爆发叠加倍率，以及每一手集火的分段伤害算术推演（写清合计多少万 ≥ 目标 HP 达成确杀）。`,
@@ -5558,19 +5666,65 @@ window.PlannerUpdater = (function () {
       };
     }
 
+    // ==================== 生成后双硬校验：1) 自动把跳过高星选的 #2 低星换成最高星 #1；2) 标红拦截任何非法越界机体！ ====================
+    const validatedDeployment = Array.isArray(parsed.deployment) ? parsed.deployment.map(d => ({ ...d })) : [];
+    const validatedTurns = Array.isArray(parsed.turnScripts) ? JSON.parse(JSON.stringify(parsed.turnScripts)) : [];
+    const illegalCaught = [];
+
+    // 校验 1：若队伍中出现 #2（低星同款）而同款最高星 #1 未上场，代码自动升级为最高星 #1！
+    const deployedNamesNorm = validatedDeployment.map(d => normalizeText(d.unit));
+    for (const d of validatedDeployment) {
+      const uStr = String(d.unit || "");
+      const mDup = uStr.match(/^(.*?)\s*#2(.*)$/);
+      if (mDup) {
+        const baseName = mDup[1].trim();
+        const bestUnit = state.units
+          .filter(u => baseUnitKey(u.name) === baseName)
+          .sort(sortPower)[0];
+        if (bestUnit && bestUnit.name.includes("#1") && !deployedNamesNorm.some(n => n.includes(normalizeText(bestUnit.name)))) {
+          const oldUnitText = d.unit;
+          d.unit = `${bestUnit.name}（已自动校准为最高星 ${bestUnit.stars}★）`;
+          for (const tb of validatedTurns) {
+            for (const act of (tb.actions || [])) {
+              if (act.actor && act.actor.includes(oldUnitText)) {
+                act.actor = act.actor.replace(oldUnitText, bestUnit.name);
+              }
+            }
+          }
+        }
+      }
+      // 校验 2：如果该机体在我们 Box 中存在，核实它是否满足本关出击限制！
+      if (effRestrType !== "none" && effRestrVal) {
+        const boxMatch = state.units.find(u => {
+          const nu = normalizeText(baseUnitKey(u.name));
+          const nd = normalizeText(baseUnitKey(d.unit));
+          return nu.length >= 5 && (nd === nu || nd.includes(nu));
+        });
+        if (boxMatch && !isUnitLegalForGuide(boxMatch)) {
+          d.illegalWarning = `⛔ 违规警报：${boxMatch.name} 不满足本关「${effRestrVal}」出击限制，无法参战！请换为带「${effRestrVal}」的开发机。`;
+          illegalCaught.push(boxMatch.name);
+        }
+      }
+    }
+
+    const illegalHeader = illegalCaught.length
+      ? `⚠️【自动合规拦截】AI 仍试图放入 ${illegalCaught.length} 台不满足「${effRestrVal}」出击条件的机体（${illegalCaught.join("、")}），已在下方排位表中标红拦截，请替换为带「${effRestrVal}」标签的开发机！\n`
+      : "";
+
     return {
       code: parsed.code || stageCode || "新关卡",
       name: parsed.name || stageName,
       diff: ["HARD", "EXPERT"].includes(parsed.diff) ? parsed.diff : (diff === "HARD" ? "HARD" : "EXPERT"),
       terrain: parsed.terrain || "宇宙",
-      restrictionType: ["series", "tag"].includes(parsed.restrictionType) ? parsed.restrictionType : "none",
-      restrictionValue: parsed.restrictionValue || "",
-      pilotRestricted: Boolean(parsed.pilotRestricted),
+      restrictionType: effRestrType !== "none" ? effRestrType : (["series", "tag"].includes(parsed.restrictionType) ? parsed.restrictionType : "none"),
+      restrictionValue: effRestrVal || parsed.restrictionValue || "",
+      pilotRestricted: effPilotRestr || Boolean(parsed.pilotRestricted),
+      pilotRestrictionTag: effPilotTag || "",
       recommendedSupporter: parsed.recommendedSupporter || "按标签选最高星UR舰",
-      coreMechanics: parsed.coreMechanics || "已联网核实最新机制",
-      deployment: Array.isArray(parsed.deployment) ? parsed.deployment : [],
+      coreMechanics: illegalHeader + (parsed.coreMechanics || "已联网核实最新机制"),
+      deployment: validatedDeployment,
       damageCalc: Array.isArray(parsed.damageCalc) ? parsed.damageCalc : [],
-      turnScripts: Array.isArray(parsed.turnScripts) ? parsed.turnScripts : [],
+      turnScripts: validatedTurns,
       steps: Array.isArray(parsed.steps) && parsed.steps.length ? parsed.steps : [rawText],
       skipWeapons: Array.isArray(parsed.skipWeapons) ? parsed.skipWeapons : [],
       lowWeaponFallback: Array.isArray(parsed.lowWeaponFallback) ? parsed.lowWeaponFallback : [],
@@ -6242,8 +6396,8 @@ window.CloudSync = (function () {
     parsed.supporters = (parsed.supporters || []).filter(s => !["N", "R", "SR"].includes(String(s.rarity || "").toUpperCase()));
     if (parsed.supporters.length !== beforeS) mutated = true;
 
-    // 2) 一次性修正永恒之路 7 处错标（只执行一次，不覆盖玩家之后新打通的进度）
-    if ((parsed.meta.erFixVersion || 0) < 13) {
+    // 2) 一次性修正永恒之路 7 处错标 + 覆盖清除 H17 上此前误生成的非法(非水中用)攻略
+    if ((parsed.meta.erFixVersion || 0) < 14) {
       const initStageMap = new Map(window.INITIAL_GAME_DATA.stages.map(s => [s.id, s]));
       const fixIds = ["H17", "H31", "E7", "E8", "E12", "E20", "E25", "E26"];
       for (const id of fixIds) {
@@ -6255,18 +6409,31 @@ window.CloudSync = (function () {
           cur.restrictionType = tpl.restrictionType;
           cur.restrictionValue = tpl.restrictionValue;
           cur.pilotRestricted = tpl.pilotRestricted;
+          if (tpl.pilotRestrictionTag) cur.pilotRestrictionTag = tpl.pilotRestrictionTag;
           cur.terrain = tpl.terrain;
-          cur.status = tpl.status;
-          cur.phase = tpl.phase;
-          if (!cur.updatedAt) {
+          if ((parsed.meta.erFixVersion || 0) < 13) {
+            cur.status = tpl.status;
+            cur.phase = tpl.phase;
+          }
+          // 强制用 100% 合法的 Game8 水中用／ベテラン 攻略替换掉 H17 上此前误生成的非法攻略
+          if (id === "H17" || !cur.updatedAt) {
+            cur.recommendedSupporter = tpl.recommendedSupporter;
             cur.coreMechanics = tpl.coreMechanics;
+            cur.deployment = deepClone(tpl.deployment || []);
+            cur.skipWeapons = deepClone(tpl.skipWeapons || []);
             cur.steps = deepClone(tpl.steps || []);
+            cur.sources = deepClone(tpl.sources || []);
+            if (id === "H17") {
+              delete cur.updatedAt;
+              delete cur.damageCalc;
+              delete cur.turnScripts;
+            }
           }
         } else {
           parsed.stages.push(deepClone(tpl));
         }
       }
-      parsed.meta.erFixVersion = 13;
+      parsed.meta.erFixVersion = 14;
       mutated = true;
     }
 
@@ -6886,7 +7053,7 @@ window.CloudSync = (function () {
     const container = document.getElementById("view-stages");
     const evaluated = state.stages.map(s => ({ stage: s, eval: evaluateStage(s) }));
     const filtered = evaluated.filter(({ stage, eval: ev }) => {
-      if (stageFilter === "HARD") return stage.diff === "HARD";
+      if (stageFilter === "HARD") return stage.diff === "HARD" && (stage.status === "todo" || stage.status === "locked");
       if (stageFilter === "EXPERT_TODO") return stage.diff === "EXPERT" && (stage.status === "todo" || stage.status === "locked");
       if (stageFilter === "EXPERT_MISSIONS") return stage.diff === "EXPERT" && stage.status === "cleared";
       if (stageFilter === "done") return stage.status === "done";
@@ -6987,24 +7154,58 @@ window.CloudSync = (function () {
 
     const B = window.ZONE_BANNERS || {};
     const clearedCnt = getClearedCount();
+    const remHardCount = state.stages.filter(s => s.diff === "HARD" && (s.status === "todo" || s.status === "locked")).length;
+    const remExpertCount = state.stages.filter(s => s.diff === "EXPERT" && (s.status === "todo" || s.status === "locked")).length;
+    const hardClearedCnt = 36 - remHardCount;
+    const expertClearedCnt = 33 - remExpertCount;
+    const computedTotalCleared = 25 + hardClearedCnt + expertClearedCnt;
+    const parityDiff = computedTotalCleared - clearedCnt;
+
+    // 前置解锁因果自动校验（若前置 HARD 未通，对应 EXPERT 不应处于已通状态；若前置 HARD 已通，对应 EXPERT 不应锁定）
+    const lockConflicts = [];
+    const reqMap = (window.ETERNAL_ROAD_OFFICIAL_MAP && window.ETERNAL_ROAD_OFFICIAL_MAP.UNLOCK_REQUIRES_HARD) || {};
+    for (const [exNum, hNum] of Object.entries(reqMap)) {
+      const hSt = state.stages.find(s => s.diff === "HARD" && new RegExp(`No\\.?${hNum}\\b`).test(s.code));
+      const exSt = state.stages.find(s => s.diff === "EXPERT" && new RegExp(`No\\.?${exNum}\\b`).test(s.code));
+      if (!exSt) continue;
+      const hardCleared = !hSt || hSt.status === "done" || hSt.status === "cleared";
+      if (!hardCleared && (exSt.status === "done" || exSt.status === "cleared")) {
+        lockConflicts.push(`EXPERT No.${exNum} 标为已通，但前置 HARD No.${hNum} 未通`);
+      } else if (hardCleared && exSt.status === "locked") {
+        lockConflicts.push(`HARD No.${hNum} 已通，但 EXPERT No.${exNum} 仍标锁定`);
+      }
+    }
+
+    const parityOk = parityDiff === 0 && lockConflicts.length === 0;
+    const parityBarHtml = `
+      <div class="callout" style="margin-bottom:12px; padding:9px 12px; font-size:12.5px; border-color:${parityOk ? "rgba(52,211,153,0.45)" : "rgba(248,113,113,0.65)"}; background:${parityOk ? "rgba(6,95,70,0.18)" : "rgba(127,29,29,0.28)"};">
+        ${parityOk
+          ? `<strong style="color:#6ee7b7;">✅ 94 关财务对账通过：</strong>NORMAL 25/25 + HARD ${hardClearedCnt}/36（剩 ${remHardCount} 关）+ EXPERT ${expertClearedCnt}/33（剩 ${remExpertCount} 关）= <strong>${computedTotalCleared} / 94</strong>（与总进度一致，解锁前置零冲突）`
+          : `<strong style="color:#fca5a5;">⚠️ 94 关对账发现出入：</strong>列表合计 ${computedTotalCleared} 关（25N+${hardClearedCnt}H+${expertClearedCnt}E）vs 顶部总进度 ${clearedCnt}/94${parityDiff !== 0 ? `（差 ${parityDiff > 0 ? "+" : ""}${parityDiff} 关）` : ""}${lockConflicts.length ? ` · 因果冲突：${lockConflicts.join("；")}` : ""}`
+        }
+      </div>
+    `;
+
     container.innerHTML = `
       <div class="zone-hero" style="background-image:url('${B.eternal_road || ""}')">
         <div>
           <div class="zone-hero-kicker">ETERNAL ROAD // ENDGAME TACTICAL ARCHIVE</div>
           <div class="zone-hero-title">🔥 エターナルロード（永恒之路）</div>
-          <div class="zone-hero-desc">当前实机校准进度 <strong>${clearedCnt} / 94</strong>（NORMAL 全通 · 剩 6 关 HARD · 剩 19 关未首通 EXPERT），支持单关成就勾选、武装红绿灯与 AI 联网生成日文逐手指令书。</div>
+          <div class="zone-hero-desc">当前实机校准进度 <strong>${clearedCnt} / 94</strong>（NORMAL 25/25 · 剩 ${remHardCount} 关 HARD · 剩 ${remExpertCount} 关未首通 EXPERT），内置官方 94 关权威字典与自动对账防错。</div>
         </div>
         <div class="zone-hero-right">
           <button class="btn btn-sm btn-accent" id="btn-add-stage">🌐 + 联网新建永恒之路攻略</button>
         </div>
       </div>
 
+      ${parityBarHtml}
+
       <div class="toolbar">
         <div class="btn-group">
           ${[
             ["all", "全部关卡"],
-            ["HARD", "剩余 HARD (6)"],
-            ["EXPERT_TODO", "未首通 EXPERT (19)"],
+            ["HARD", `剩余 HARD (${remHardCount})`],
+            ["EXPERT_TODO", `未首通 EXPERT (${remExpertCount})`],
             ["EXPERT_MISSIONS", "已首通待补成就"],
             ["done", "全成就毕业"]
           ].map(([k, label]) => `<button class="btn btn-sm ${stageFilter === k ? "btn-primary" : "btn-ghost"}" data-stage-filter="${k}">${label}</button>`).join("")}
@@ -7033,7 +7234,7 @@ window.CloudSync = (function () {
           </div>
 
           <div class="info-strip">
-            <span><strong>限制：</strong>${active.stage.restrictionType === "series" ? (SERIES_LABELS[active.stage.restrictionValue] || active.stage.restrictionValue) + " 作品" : (active.stage.restrictionType === "tag" ? "「" + active.stage.restrictionValue + "」标签" : (active.stage.restrictionValue || "无限制"))}（${active.stage.pilotRestricted ? "机师亦受限" : "机师完全自由！"}）</span>
+            <span><strong>限制：</strong>${active.stage.restrictionType === "series" ? (SERIES_LABELS[active.stage.restrictionValue] || active.stage.restrictionValue) + " 作品" : (active.stage.restrictionType === "tag" ? "「" + active.stage.restrictionValue + "」标签" : (active.stage.restrictionValue || "无限制"))}（${active.stage.pilotRestricted ? (active.stage.pilotRestrictionTag ? `机师限定「${active.stage.pilotRestrictionTag}」标签` : "机师亦受限") : "机师完全自由！"}）</span>
             <span><strong>地形：</strong>${active.stage.terrain}</span>
             <span><strong>推荐支援舰：</strong>${active.stage.recommendedSupporter}</span>
           </div>
@@ -7078,9 +7279,9 @@ window.CloudSync = (function () {
                 <thead><tr><th>编位</th><th>机体</th><th>驾驶员</th><th>推荐 OP</th><th>核心武装设定</th></tr></thead>
                 <tbody>
                   ${active.stage.deployment.map(d => `
-                    <tr>
+                    <tr${d.illegalWarning ? ' style="background:rgba(127,29,29,0.28);"' : ""}>
                       <td><strong>${d.slot}</strong></td>
-                      <td><strong>${d.unit}</strong></td>
+                      <td><strong>${d.unit}</strong>${d.illegalWarning ? `<div style="color:#fca5a5; font-size:11.5px; margin-top:3px;">${d.illegalWarning}</div>` : ""}</td>
                       <td>${d.pilot}</td>
                       <td class="small muted">${d.op || "-"}</td>
                       <td class="small tag-wpn">${d.weaponFocus || "-"}</td>
