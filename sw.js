@@ -1,5 +1,5 @@
-// Network-First Service Worker: 保证每次打开优先拉取 GitHub Pages 最新版本，断网时回退本地缓存
-const CACHE_NAME = "gundam-eternal-planner-v18";
+﻿// Network-First Service Worker: 淇濊瘉姣忔鎵撳紑浼樺厛鎷夊彇 GitHub Pages 鏈€鏂扮増鏈紝鏂綉鏃跺洖閫€鏈湴缂撳瓨
+const CACHE_NAME = "gundam-eternal-planner-v18.1";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -17,7 +17,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // 外部 API 请求（GitHub Gist / Gemini API）直接走网络，绝不缓存
+  // 澶栭儴 API 璇锋眰锛圙itHub Gist / Gemini API锛夌洿鎺ヨ蛋缃戠粶锛岀粷涓嶇紦瀛?
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
