@@ -287,8 +287,10 @@ body {
   gap: 18px;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1080px) {
   .grid-2, .grid-3, .split-layout { grid-template-columns: 1fr !important; }
+  .stage-list { display: none !important; }
+  .mobile-stage-picker { display: flex !important; gap: 6px; align-items: center; }
   .nav-tabs { display: flex; }
 }
 
@@ -1188,17 +1190,30 @@ tbody tr:last-child td { border-bottom: none; }
   font-size: 12px;
   color: #cbd5e1;
 }
-.mobile-stage-picker { display: none; margin-bottom: 10px; }
+.mobile-stage-picker { display: none; margin-bottom: 8px; }
+.stage-compact-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: linear-gradient(120deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.85));
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+body.in-stage-workbench .quick-bar { display: none; }
 @media (max-width: 780px) {
   .app-shell { padding: 8px 8px 36px; }
-  .topbar { padding: 8px 10px; gap: 6px; }
+  .topbar { padding: 8px 10px; gap: 6px; margin-bottom: 8px; }
   .brand h1 { font-size: 14px; }
   .brand .subtitle { display: none; }
   .stats-strip { gap: 6px; }
   .progress-box { min-width: 118px; }
   .quick-bar { padding: 7px 9px; margin-bottom: 8px; }
   .quick-examples { display: none; }
-  .nav-tabs { gap: 4px; padding: 4px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+  .nav-tabs { gap: 4px; padding: 4px; margin-bottom: 8px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
   .tab-btn { font-size: 12px; padding: 6px 9px; white-space: nowrap; }
   .split-layout { grid-template-columns: 1fr; }
   .stage-list { display: none; }
@@ -3297,8 +3312,8 @@ window.SquadSubstitutionEngine = (function () {
         if (!rv) return false;
         if (stage.restrictionType === "tag") return cs.targetTag.includes(rv) || rv.includes(cs.targetTag);
         if (stage.restrictionType === "series") {
-          const code = SERIES_JP_TO_CODE[cs.targetTag];
-          return code === rv || cs.targetTag.includes(rv);
+          const code = SERIES_JP_TO_CODE[String(cs.targetTag || "").trim()];
+          return code === rv;
         }
         return false;
       })
@@ -3627,32 +3642,199 @@ window.INITIAL_GAME_DATA = {
     // --- 剩余 5 个未通 HARD（含解锁对应 EXPERT 的前置） ---
     {
       id: "H17", code: "HARD No.17", diff: "HARD", name: "水中用／ベテラン（解锁 EX26）",
+      templateVersion: 18,
       restrictionType: "tag", restrictionValue: "水中用", pilotRestricted: true, pilotRestrictionTag: "ベテラン",
-      terrain: "水陸", status: "todo", phase: 1, recommendedSupporter: "ハヤト・コバヤシ＆アウドムラ / ゼノン・ティーゲル / クローディア・ペール",
-      coreMechanics: "【Game8实查 100% 合法规则】推奨戦闘力 160,000 · 水陸 · 3ターン以内全滅。ユニット厳格限定「水中用」タグ（强袭自由/沙扎比等无此标签机体均无法出战！）；キャラクター厳格限定「ベテラン」タグ。2PP 敌军增援 + 南侧ゾゴック支援防御/ジュアッグ支援攻撃，注意防敌方 MAP 兵器与 EN 耗尽；通关后解锁 EXPERT No.26『水中用』！",
+      terrain: "水陸", status: "todo", phase: 1, recommendedSupporter: "アンドリュー・バルトフェルド(大型機+33%) + マリナ・イスマイール(突破力) / ハヤト・コバヤシ",
+      coreMechanics: "【Game8实查 100% 合法规则】推奨戦闘力 160,000 · 水陸 · 3ターン以内全滅。ユニット厳格限定「水中用」タグ；キャラクター厳格限定「ベテラン」タグ（你库里已有 26 名满级ベテラン机师可直接顶格上场！）。T1 利用低血杂兵触发 CS 进水抢点并先秒带 MAP 兵器敌人；T2 南侧敌军增援含支援防御与支援攻撃，切忌扎堆吃 MAP 炮，开 ENチャージ/ENセーブ 反击清场，3 回合内稳过解锁 EX26！",
       missions: [],
       deployment: [
-        { slot: "1部隊-1番（开发主力）", unit: "アビスガンダム（開発SSR/SR·水中用）", pilot: "ガイア / 叢雲劾（ベテラン）", op: "攻撃力アップ系OP", weaponFocus: "射程4主力武装 LV3~4（低成本易满破）" },
-        { slot: "1部隊-2番（开发主力）", unit: "アビスガンダム #2（開発·水中用）", pilot: "マ・クベ（ベテラン）", op: "攻撃力アップ系OP", weaponFocus: "射程4主力武装 LV3" },
-        { slot: "1部隊-3番（开发主力）", unit: "アビスガンダム #3（開発·水中用）", pilot: "ワッツ・ステップニー（ベテラン）", op: "攻撃力アップ系OP", weaponFocus: "射程4主力武装 LV3" },
-        { slot: "1部隊-4番（开发补位）", unit: "ゼー・ズール（開発·水中用）", pilot: "キラル・メキレル（ベテラン）", op: "HP/防御系OP", weaponFocus: "近战/反击武装 LV1~2" },
-        { slot: "1部隊-5番（开发补位）", unit: "ゼー・ズール #2（開発·水中用）", pilot: "任意ベテラン機師", op: "HP/防御系OP", weaponFocus: "LV1 即可" },
-        { slot: "2部隊-6番（绝对核心）", unit: "シャンブロ（UC開発SSR·水中用）", pilot: "アムロ・レイ(Z) / アナベル・ガトー（ベテラン）", op: "リミッター解除(宇宙世紀) / 攻撃力OP", weaponFocus: "🔴 射程5リフレクター・ビット & 大口径メガ粒子砲(MAP) LV4~5" },
-        { slot: "2部隊-7番（破防核心）", unit: "ベアッガイ（抽卡·水中用；无则换第2台シャンブロ）", pilot: "ヨンム・カークス（ベテラン）", op: "機動力アップ系OP", weaponFocus: "防御力減少武装 LV3~4（移动力5极顺手）" },
-        { slot: "2部隊-8番（开发补位）", unit: "ゼー・ズール #3（開発·水中用）", pilot: "オルテガ（ベテラン）", op: "HP系OP", weaponFocus: "LV1 即可" },
-        { slot: "2部隊-9番（开发补位）", unit: "ゼー・ズール #4（開発·水中用）", pilot: "アナベル・ガトー（ベテラン）", op: "攻撃系OP", weaponFocus: "LV1 即可" },
-        { slot: "2部隊-10番（开发补位）", unit: "ゼー・ズール #5（開発·水中用）", pilot: "ケリィ・レズナー（ベテラン）", op: "HP系OP", weaponFocus: "LV1 即可" }
+        { slot: "1部隊-1番（推进主攻）", unit: "アビスガンダム（開発SR·水中用）", pilot: "キラ・ヤマト（你已有UR LV100 · ベテラン）", op: "攻撃力アップ系OP", weaponFocus: "射程4主力武装 LV3~4（开スウェー+CS+1连动）" },
+        { slot: "1部隊-2番（推进连动）", unit: "アビスガンダム #2（開発SR·水中用）", pilot: "キンケドゥ・ナウ（你已有UR LV100 · ベテラン）", op: "攻撃力アップ系OP", weaponFocus: "射程4主力武装 LV3（CS+1连杀杂兵）" },
+        { slot: "1部隊-3番（射程+1白嫖）", unit: "アビスガンダム #3（開発SR·水中用）", pilot: "イオ・フレミング（你已有UR LV100 · ベテラン）", op: "攻撃力アップ系OP", weaponFocus: "レンジブースト+1 射程5安全点杀" },
+        { slot: "1部隊-4番（援防保核）", unit: "ゼー・ズール（開発SR·水中用）", pilot: "アムロ・レイ(耐久)（你已有UR LV100 · ベテラン）", op: "HP/防御系OP", weaponFocus: "LV1 即可（フォースガード+支援防御护核）" },
+        { slot: "1部隊-5番（省蓝援攻）", unit: "ゼー・ズール #2（開発SR·水中用）", pilot: "シャギア・フロスト（你已有SSR LV100 · ベテラン）", op: "EN/HP系OP", weaponFocus: "LV1 即可（ENセーブLV4+支援攻撃）" },
+        { slot: "2部隊-6番（绝对核心）", unit: "シャンブロ（UC開発SSR·水中用·大型機）", pilot: "アムロ・レイ(攻撃)（你已有UR LV100 · ベテラン）", op: "リミッター解除(宇宙世紀) / 攻撃力OP", weaponFocus: "🔴 射程5 リフレクター・ビット & 大口径メガ粒子砲(MAP) LV4~5（配バルトフェルド大型機+33%）" },
+        { slot: "2部隊-7番（破防/副核）", unit: "ベアッガイ（抽卡SSR·水中用；无则换アトラスガンダム或第2台シャンブロ）", pilot: "ハマーン・カーン（你已有UR LV100 · ベテラン）", op: "機動力/攻撃力OP", weaponFocus: "防御力減少武装 LV3~4 + レンジブースト射程+1" },
+        { slot: "2部隊-8番（大型援防盾）", unit: "ドッゴーラ（V開発SSR·水中用·大型機）", pilot: "アンネローゼ・ローゼンハイン（你已有SSR LV100 · ベテラン）", op: "HP/防御系OP", weaponFocus: "吃バルトフェルド大型機+33% · 支援防御+ENセーブ" },
+        { slot: "2部隊-9番（高速援攻）", unit: "ゼー・ズール #3（開発SR·水中用）", pilot: "シャア・アズナブル(支援)（你已有UR LV100 · ベテラン）", op: "機動力OP", weaponFocus: "LV1 即可（ハイスピード+支援攻撃补刀）" },
+        { slot: "2部隊-10番（补刀支援）", unit: "ゼー・ズール #4（開発SR·水中用）", pilot: "リボンズ・アルマーク（你已有UR LV100 · ベテラン）", op: "HP/攻撃OP", weaponFocus: "LV1 即可（MPアップ+支援攻撃）" }
+      ],
+      damageCalc: [
+        "【核心伤害验算】2部隊『シャンブロ（開発SSR LV90）』自带『大型機』标签，吃你现有『アンドリュー・バルトフェルド(2★ 大型機+33%)』+ LV100 UR『アムロ・レイ(アタックバーストLV5)』，单发『リフレクター・ビット』即可稳定 1 击确杀本关 HARD（推奨戦闘力 16万）绝大多数水泳部敌机。",
+        "【1部隊清杂验算】本关杂兵血量偏低，LV70~80 开发 SR『アビスガンダム』坐你满级 UR『キラ・ヤマト』/『キンケドゥ・ナウ』，开『アタックバースト』即可 1 击击破杂兵稳定触发 チャンスステップ（每回合 2 动），无需浪费 SSR 武装素材。",
+        "【EN 续航底线】SR 机体反击耗蓝较快，务必给『アムロ・レイ(攻撃)』开『ENチャージLV4』、给『シャギア』『アンネローゼ』开『ENセーブLV4』，保证敌方回合反击不断电。"
+      ],
+      turnScripts: [
+        {
+          turn: "Turn 1（全军下水吃地形加成 · 趁低血杂兵刷 CS 抢占中路 · 优先点杀带 MAP 兵器敌机）",
+          actions: [
+            {
+              order: "1手",
+              actor: "2部隊-6番 シャンブロ / アムロ・レイ(攻撃)",
+              move: "直入水域中心偏下卡位（吃水中適性◯加成，拉开与队友间距避免 T2 扎堆）",
+              skills: "アタックバーストLV5 + MPアップLV5",
+              weapon: "リフレクター・ビット（射程5）",
+              target: "中路前方残血/低血水泳部杂兵（触发 CS+1 再动）",
+              supportSetting: "【第 1 动关支援省蓝】击破触发 チャンスステップ 后继续前压，第 2 动直接点杀带 MAP 兵器的高血敌机（拉上 2部隊-9/10番 支援攻撃确保 1 击确杀！）"
+            },
+            {
+              order: "2手",
+              actor: "2部隊-7番 ベアッガイ(或第2台シャンブロ) / ハマーン・カーン",
+              move: "跟进至『シャンブロ』斜侧 2 格水域（绝不与主力站成直线防 MAP 炮）",
+              skills: "レンジブーストLV1 + アタックバーストLV5",
+              weapon: "防御力減少武装（吃射程+1 远程白嫖）",
+              target: "下路高血量中枢敌机 / MAP 兵器持有敌机",
+              supportSetting: "先挂上防御力減少デバフ，配合 2部隊 支援攻撃收掉最厚目标，避免敌方 1EP 放出 MAP 炮。"
+            },
+            {
+              order: "3手",
+              actor: "2部隊-8番 ドッゴーラ / アンネローゼ・ローゼンハイン",
+              move: "贴近『シャンブロ』和『ベアッガイ』中间 1~2 格（把两名主攻手同时罩进支援防御范围）",
+              skills: "ENセーブLV4",
+              weapon: "射程4 主力武装（或待机保盾）",
+              target: "顺手削血近身敌机（若无法击破可待机保留满血反击）",
+              supportSetting: "开启支援防御，1EP 专门替『シャンブロ』与残血输出硬吃敌方反击/支援攻撃。"
+            },
+            {
+              order: "4手",
+              actor: "1部隊-1番 アビスガンダム / キラ・ヤマト",
+              move: "上路直冲水域，优先找 1 击能秒的低血水泳部杂兵垫刀",
+              skills: "アタックバーストLV5 + スウェーLV2",
+              weapon: "射程4 主力武装",
+              target: "上路前排低血杂兵 → 触发 CS+1 再动收割第 2 台敌机",
+              supportSetting: "靠『スウェーLV2』100% 必闪白嫖高伤敌人，2 动把上路前锋清空并推进至中路边缘。"
+            },
+            {
+              order: "5手",
+              actor: "1部隊-2番 アビスガンダム #2 / キンケドゥ・ナウ",
+              move: "沿上路另一侧进水，与 1番机 形成夹角",
+              skills: "アタックバーストLV4 + スウェーLV1",
+              weapon: "射程4 主力武装",
+              target: "上路残余低血杂兵 → 触发 CS+1 压低上路精英血线",
+              supportSetting: "配合 1部隊-5番『シャギア』支援攻撃直接确杀上路高血目标。"
+            },
+            {
+              order: "6手",
+              actor: "1部隊-3~5番（イオ / アムロ耐久 / シャギア）& 2部隊-9~10番（シャア支援 / リボンズ）",
+              move: "『アムロ(耐久)』前顶护住 1部隊 主力；『イオ』开レンジブースト远距离补刀；『シャア支援』『リボンズ』保持在『シャンブロ』支援范围内",
+              skills: "レンジブーストLV1（イオ） / フォースガードLV4（アムロ耐久） / ENセーブLV4（シャギア）",
+              weapon: "射程4~5 远程武装收残血（无目标则待机留支援次数给 1EP 反击）",
+              target: "清理 T1 残血杂兵，结束 1PP 进入 1EP 反击阶段",
+              supportSetting: "1EP 全队吃水地形加成反击残敌，『アムロ(耐久)』与『ドッゴーラ』各交援防保住全员血线。"
+            }
+          ]
+        },
+        {
+          turn: "Turn 2（2PP 南侧敌军增援出现 · 避开 MAP 炮扎堆 · 『シャンブロ』MAP 炮一网打尽 + 反击清场）",
+          actions: [
+            {
+              order: "1手",
+              actor: "2部隊-9番 ゼー・ズール #3 / シャア・アズナブル(支援)",
+              move: "开『ハイスピードLV1』抢先探位，吸引增援『ゾゴック』先交出支援防御",
+              skills: "ハイスピードLV1",
+              weapon: "低 EN 远程武装（破盾用）",
+              target: "南侧增援中被『ゾゴック』保护的『ジュアッグ』或 MAP 敌机",
+              supportSetting: "【关闭我方支援攻撃】仅用这一手骗光敌方『ゾゴック』的支援防御次数，为后面主核秒杀扫清障碍！"
+            },
+            {
+              order: "2手",
+              actor: "2部隊-6番 シャンブロ / アムロ・レイ(攻撃)",
+              move: "调整角度，让南侧刚刷出的增援群落入『大口径メガ粒子砲(MAP)』覆盖区（注意蓝量，先补蓝！）",
+              skills: "ENチャージLV4（关键！防反击断电）",
+              weapon: "大口径メガ粒子砲(MAP) → 若击破触发 CS+1 再用 リフレクター・ビット 点杀残血",
+              target: "南侧增援密集敌群（优先把带 MAP 兵器的敌机和『ジュアッグ』压进斩杀线）",
+              supportSetting: "MAP 炮无视敌方支援防御直接群伤！打完立刻触发 CS 或接队友支援清掉最危险的 MAP 敌机。"
+            },
+            {
+              order: "3手",
+              actor: "2部隊-7番 ベアッガイ / ハマーン・カーン",
+              move: "移动至增援侧面（切记与『シャンブロ』分散站位，防敌方残存 MAP 炮一次打多台）",
+              skills: "レンジブーストLV1（若冷却好）",
+              weapon: "防御力減少武装",
+              target: "残血的南侧增援头目 / MAP 兵器敌机",
+              supportSetting: "拉上『リボンズ』支援攻撃直接收割掉带 MAP 兵器的增援敌机！"
+            },
+            {
+              order: "4手",
+              actor: "1部隊-1番 アビスガンダム / キラ・ヤマト",
+              move: "从上路全速南下支援增援战区（利用残血杂兵 CS+1 二段跳进南区）",
+              skills: "スウェーLV2（若未用）",
+              weapon: "射程4 主力武装",
+              target: "中下路残血敌机 → CS+1 补刀增援『ジュアッグ』",
+              supportSetting: "『ジュアッグ』带支援攻撃，优先在 2PP 干掉它，2EP 敌方火力瞬间减半。"
+            },
+            {
+              order: "5手",
+              actor: "1部隊-2~3番 アビスガンダム #2/#3（キンケドゥ / イオ）",
+              move: "同步南下散开阵型，保持 1~2 格安全间距",
+              skills: "ENセーブ / ロックオン（若有）",
+              weapon: "射程4~5 远程武装",
+              target: "集火击杀剩余带支援防御的『ゾゴック』或高血增援",
+              supportSetting: "配合『シャギア』支援攻撃收割残敌，确保 2EP 场上不再有满血 MAP 炮敌机。"
+            },
+            {
+              order: "6手",
+              actor: "2部隊-8番 ドッゴーラ（アンネローゼ）& 1部隊-4番 ゼー・ズール（アムロ耐久）",
+              move: "双盾前顶卡在主力前侧 1 格，开启『HPリペア』回血并留足 EN",
+              skills: "HPリペアLV3（アンネローゼ） / フォースガードLV4（アムロ耐久）",
+              weapon: "待机保支援防御次数（有残血可顺手收）",
+              target: "2EP 反击阶段靠全队满 EN 反击收割绝大部分增援",
+              supportSetting: "敌方 2EP 主动撞上来会被我方全员水中反击打残，留最后 2~3 台残血进 T3。"
+            }
+          ]
+        },
+        {
+          turn: "Turn 3（最终回合收割全灭 · 3 回合内稳过解锁 EXPERT No.26『水中用』！）",
+          actions: [
+            {
+              order: "1手",
+              actor: "2部隊-7番 ベアッガイ / ハマーン・カーン",
+              move: "贴近场上血量最高的最后 1 台敌机",
+              skills: "可用攻击/命中技能全开",
+              weapon: "防御力減少武装",
+              target: "场上剩余血量最高敌机",
+              supportSetting: "先挂防御力減少，确保后续主核一发带走不留丝血。"
+            },
+            {
+              order: "2手",
+              actor: "2部隊-6番 シャンブロ / アムロ・レイ(攻撃)",
+              move: "推进至射程 5 内（检查 EN 是否足够，不够开舰长回复）",
+              skills: "アタックバースト（若有）",
+              weapon: "リフレクター・ビット（射程5）",
+              target: "刚挂上减防的最高血残敌 → 击破触发 CS+1 收第 2 台残敌",
+              supportSetting: "全队开启支援攻撃集火，一波带走最厚目标！"
+            },
+            {
+              order: "3手",
+              actor: "1部隊-1~3番 アビスガンダム（キラ / キンケドゥ / イオ）",
+              move: "全员前压包围剩余丝血敌机",
+              skills: "全技能交光",
+              weapon: "最高威力武装",
+              target: "逐一点名清理最后 1~2 台残敌",
+              supportSetting: "确保 T3 结束前场上敌军归零（3 回合限制）！"
+            },
+            {
+              order: "4手",
+              actor: "2部隊-8~10番（ドッゴーラ / シャア支援 / リボンズ）补刀兜底",
+              move: "补刀任何残余丝血目标",
+              skills: "ハイスピード / 支援攻撃全开",
+              weapon: "射程内最高威力武装",
+              target: "收掉最后 1 台敌机 → STAGE CLEAR！",
+              supportSetting: "通关后立刻自动解锁『EXPERT No.26 水中用』，回到本工具右上角改状态为「全达成 ✅」即可！"
+            }
+          ]
+        }
       ],
       skipWeapons: [
-        "本关仅为 HARD（推奨戦闘力 16万），敌方单体 HP 偏低，SR/开发补位机（ゼー・ズール 等）武装全部保持 LV1 即可，绝不浪费强化素材！",
-        "只需优先做出并拉高 1 台 UC 开发 SSR『シャンブロ』即可同时为后续解锁的 EXPERT No.26『水中用』铺路！"
+        "本关仅为 HARD（推奨戦闘力 16万），敌方单体 HP 偏低，开发 SR『ゼー・ズール』4 台武装全部保持 LV1 即可，绝不浪费强化素材！",
+        "只需优先做出并拉高 1 台 UC 开发 SSR『シャンブロ』（+ V 开发 SSR『ドッゴーラ』），不仅轻松碾压本关，还能直接复用去打解锁后的 EXPERT No.26『水中用』！"
       ],
       steps: [
-        "【出击前提】全员必须带「水中用」标签（你仓库内非水中用 UR 均不能参战），机师必须带「ベテラン」标签。",
-        "【核心养成】从 UC 开发路线做 1 台『シャンブロ』（射程5白嫖 + 广范围 MAP 炮），其余空位用低成本『アビスガンダム』『ゼー・ズール』与已抽到的『ベアッガイ』填满 10 格即可过关。",
-        "【T1】利用低血量杂兵触发 チャンスステップ 调整站位，把『シャンブロ』和主力推入水中吃地形加成，优先点杀带 MAP 兵器的高血敌人。",
-        "【T2 增援】2PP 敌军增援出现（带支援防御/支援攻撃），注意用支援防御保护残血输出，不要把多台我军扎堆在敌方 MAP 炮范围内。",
-        "【EN 管理】SR 水泳部机体耗蓝快，记得开 ENセーブ / ENチャージ 保证反击阶段不断电，3 回合内稳过解锁 EX26！"
+        "【出击前提】全员必须带「水中用」标签，机师必须带「ベテラン」标签（你库里已有 26 名满级 UR/SSR ベテラン 机师可直接顶格上场！）。",
+        "【核心养成】UC 开发『シャンブロ』+ V 开发『ドッゴーラ』（双双吃你 2★『アンドリュー・バルトフェルド』大型機+33%），其余用开发 SR『アビスガンダム』『ゼー・ズール』填满 10 格。",
+        "【T1】全军下水吃地形加成，利用低血杂兵触发 CS 抢中路并优先秒杀带 MAP 兵器敌机。",
+        "【T2】2PP 南侧增援出现，先用支援机骗掉『ゾゴック』援防，『シャンブロ』开 ENチャージ 放 MAP 炮群伤 + 散开阵型防 MAP 炮。",
+        "【T3】挂减防集火清完剩余残敌，3 回合内稳过解锁 EXPERT No.26！"
       ],
       sources: [{ title: "Game8: 水中用／ベテラン（ハード）攻略", url: "https://game8.jp/ggene-eternal/732492" }]
     },
@@ -8197,7 +8379,8 @@ window.CloudSync = (function () {
           parsed.stages.forEach(s => {
             const tpl = initMap.get(s.id);
             if (tpl) {
-              const needsTplUpgrade = (tpl.templateVersion || 0) > (s.templateVersion || 0) && !s.updatedAt;
+              const brokenTurnScript = tpl.turnScripts && tpl.turnScripts.length >= 2 && (!s.turnScripts || !s.turnScripts.length || (s.turnScripts[0] && (s.turnScripts[0].actions || []).length <= 1));
+              const needsTplUpgrade = ((tpl.templateVersion || 0) > (s.templateVersion || 0)) && (!s.updatedAt || brokenTurnScript);
               if (needsTplUpgrade) {
                 s.name = tpl.name;
                 s.recommendedSupporter = tpl.recommendedSupporter;
@@ -8825,18 +9008,75 @@ window.CloudSync = (function () {
     `;
   }
 
-  // 辅助：为逐手跟打卡自动匹配机体缩略图
+  // 辅助：内置高频未拥有开发机官方缩略图兜底 + 全服图鉴动态解析（保证每张配对卡 & 步进跟打卡 100% 带机体/机师头像！）
+  const DEV_ICON_FALLBACK = {
+    "シャンブロ": "https://img.game8.jp/11817038/fae4828191f4e34d76b8631ecbb77ea5.webp/show",
+    "アビスガンダム": "https://img.game8.jp/12567249/f0f308a3be55ae118624142250a85982.webp/show",
+    "ゼーズール": "https://img.game8.jp/12567239/5061e385d288082b561ebeae65edef97.webp/show",
+    "ベアッガイ": "https://img.game8.jp/11264884/8814aef40ccbf1ddcd371eb4b5b6e751.jpeg/show",
+    "ドッゴーラ": "https://img.game8.jp/13046429/25e8fcadc4d7c84c26cfd823dc28f717.webp/show",
+    "アトラスガンダム": "https://img.game8.jp/12565173/7006754a2c045ebf35f6d6de593f103b.webp/show"
+  };
+
+  function normIconKey(s) {
+    return String(s || "").normalize("NFKC").toLowerCase().replace(/[\s　・\-（）\(\)「」【】\[\]/／#0-9番部隊]/g, "");
+  }
+
+  function resolveUnitThumb(unitName) {
+    const raw = String(unitName || "");
+    if (!raw) return "";
+    const cleanHead = raw.replace(/[（(][^）)]*[）)]/g, "").replace(/#\d+/g, "").split(/[\/／|｜或]/)[0].trim();
+    const na = normIconKey(cleanHead || raw);
+    for (const u of (state.units || [])) {
+      if (!u.icon) continue;
+      const nu = normIconKey(u.name);
+      if (nu.length >= 3 && (na.includes(nu.slice(0, Math.min(nu.length, 8))) || nu.includes(na.slice(0, Math.min(na.length, 8))))) return u.icon;
+    }
+    for (const [k, url] of Object.entries(DEV_ICON_FALLBACK)) {
+      if (na.includes(normIconKey(k))) return url;
+    }
+    if (window.SquadSubstitutionEngine && window.SquadSubstitutionEngine.findCatalogUnit) {
+      const cu = window.SquadSubstitutionEngine.findCatalogUnit(cleanHead || raw);
+      if (cu && cu.icon) return cu.icon;
+    }
+    return "";
+  }
+
+  function resolvePilotThumb(pilotName) {
+    const raw = String(pilotName || "");
+    if (!raw) return "";
+    const cleanHead = raw.replace(/[（(][^）)]*[）)]/g, "").split(/[\/／|｜或]/)[0].trim();
+    const np = normIconKey(cleanHead || raw);
+    for (const p of (state.pilots || [])) {
+      if (!p.icon) continue;
+      const pn = normIconKey(p.name);
+      if (pn.length >= 3 && (np.includes(pn.slice(0, Math.min(pn.length, 6))) || pn.includes(np.slice(0, Math.min(np.length, 6))))) return p.icon;
+    }
+    if (window.SquadSubstitutionEngine && window.SquadSubstitutionEngine.findCatalogPilot) {
+      const cp = window.SquadSubstitutionEngine.findCatalogPilot(cleanHead || raw);
+      if (cp && cp.icon) return cp.icon;
+    }
+    return "";
+  }
+
+  // 辅助：为逐手跟打卡自动匹配机体缩略图（支持已有 UR 及未拥有开发机！）
   function findIconForActorText(actorText) {
     const raw = String(actorText || "");
     if (!raw) return "";
-    const normStr = s => String(s || "").normalize("NFKC").toLowerCase().replace(/[\s　・\-（）\(\)「」【】\[\]/／#0-9番部隊]/g, "");
-    const na = normStr(raw);
-    for (const u of (state.units || [])) {
-      if (!u.icon) continue;
-      const nu = normStr(u.name);
-      if (nu.length >= 4 && na.includes(nu.slice(0, Math.min(nu.length, 8)))) return u.icon;
-    }
-    return "";
+    const unitPart = raw.split("/")[0].replace(/^\d+部隊-\d+(?:~\d+)?番\s*/, "").trim();
+    return resolveUnitThumb(unitPart) || resolveUnitThumb(raw);
+  }
+
+  function scrollStageDetailIntoView() {
+    requestAnimationFrame(() => {
+      const el = document.querySelector("#view-stages .stage-detail");
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top > 120 || rect.top < -40) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    });
   }
 
   function renderStages() {
@@ -9078,20 +9318,35 @@ window.CloudSync = (function () {
       ["outrange", "🎯 射程5"]
     ].map(([k, lbl]) => `<button class="btn btn-xs ${subTacticMode === k ? "btn-primary" : "btn-ghost"}" data-sub-tactic="${k}">${lbl}</button>`).join("");
 
-    // 若本关暂无合法已登记机体（如 H17 水中用）且有 Game8 实查开发补位阵容，则直接展示合法开发阵容卡！
+    // 若本关暂无合法已登记机体（如 H17 水中用）且有 Game8 实查开发补位阵容，则直接展示带机体+机师缩略图的合法开发阵容卡！
     const devFallbackCards = (dual && dual.legalUnitCount === 0 && st.deployment && st.deployment.length) ? `
       <div class="sub-engine-box">
         <div class="panel-head" style="margin-bottom:6px; padding-bottom:6px;">
-          <strong style="font-size:13.5px; color:#7dd3fc;">🧩 本关 100% 合法实查通关阵容（你的 ${dual.legalPilotCount} 名满级合法机师可直接上场！）</strong>
+          <strong style="font-size:13.5px; color:#7dd3fc;">🧩 本关 100% 合法实查通关配队（已自动配好你的 ${dual.legalPilotCount} 名满级合法机师！）</strong>
         </div>
         <div class="squad-cards-grid">
-          ${st.deployment.map(d => `
+          ${st.deployment.map(d => {
+            const uIcon = resolveUnitThumb(d.unit);
+            const pIcon = resolvePilotThumb(d.pilot);
+            return `
             <div class="slot-card status-dev_needed">
               <div class="slot-card-top"><strong>${d.slot}</strong><span class="muted small">${d.op || ""}</span></div>
-              <div><strong>${d.unit}</strong></div>
-              <div class="muted small">机师：${d.pilot} · 武装：${d.weaponFocus || "-"}</div>
+              <div class="g8-cell">
+                ${uIcon ? `<img class="g8-thumb" src="${uIcon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:700; font-size:13px;">${d.unit}</div>
+                  <div class="muted small">武装：${d.weaponFocus || "-"}</div>
+                </div>
+              </div>
+              <div class="slot-card-pilot">
+                ${pIcon ? `<img class="g8-thumb g8-thumb-sm" src="${pIcon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                <div style="min-width:0; flex:1;">
+                  <div class="muted small" style="color:#e2e8f0;">机师：<strong>${d.pilot}</strong></div>
+                </div>
+              </div>
             </div>
-          `).join("")}
+          `;
+          }).join("")}
         </div>
       </div>
     ` : "";
@@ -9302,18 +9557,11 @@ window.CloudSync = (function () {
     const mobileOptions = filtered.map(({ stage }) => `<option value="${stage.id}" ${stage.id === st.id ? "selected" : ""}>${stage.code} · ${stage.name} (${stage.status === "done" ? "✅全达成" : (stage.status === "cleared" ? "首通" : (stage.status === "locked" ? "🔒锁" : "未通"))})</option>`).join("");
 
     container.innerHTML = `
-      <div class="zone-hero" style="background-image:url('${B.eternal_road || ""}')">
-        <div>
-          <div class="zone-hero-kicker">ETERNAL ROAD // 3-STEP COPY-GUIDE WORKBENCH</div>
-          <div class="zone-hero-title">🔥 エターナルロード（${clearedCnt}/94）</div>
-          <div class="zone-hero-desc">剩 <strong>${remHardCount}</strong> HARD · 剩 <strong>${remExpertCount}</strong> 未首通 EXPERT · 专为折叠屏双开打造的 3 步抄作业作战台。</div>
+      <div class="stage-compact-hero">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:14px; color:#f8fafc;">🔥 エターナルロード（${clearedCnt}/94）</strong>
+          <span class="muted small">剩 ${remHardCount} HARD · ${remExpertCount} 未首通 EX</span>
         </div>
-        <div class="zone-hero-right">
-          <button class="btn btn-sm btn-accent" id="btn-add-stage">🌐 + 新建攻略</button>
-        </div>
-      </div>
-
-      <div class="toolbar">
         <div class="btn-group">
           ${[
             ["all", "全部"],
@@ -9322,11 +9570,13 @@ window.CloudSync = (function () {
             ["EXPERT_MISSIONS", "待补成就"],
             ["done", "全毕业"]
           ].map(([k, label]) => `<button class="btn btn-xs ${stageFilter === k ? "btn-primary" : "btn-ghost"}" data-stage-filter="${k}">${label}</button>`).join("")}
+          <button class="btn btn-xs btn-accent" id="btn-add-stage">🌐 +新建</button>
         </div>
       </div>
 
-      <!-- Fold 8 折叠屏双开专用：顶部 1 行极速切关，绝不占满 3 屏！ -->
+      <!-- Fold 8 折叠/展开 & 平板专用：顶部 1 行极速切关，进入立刻看到本关配队与跟打，绝不用拉到底！ -->
       <div class="mobile-stage-picker">
+        <span class="muted small" style="white-space:nowrap;">切关：</span>
         <select id="mobile-stage-select" style="flex:1; font-weight:600;">${mobileOptions}</select>
       </div>
 
@@ -9923,6 +10173,7 @@ window.CloudSync = (function () {
 
   function renderAll() {
     if (window.SquadSubstitutionEngine) window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
+    document.body.classList.toggle("in-stage-workbench", activeTab === "stages");
     renderHeader();
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== `view-${activeTab}`));
@@ -9957,7 +10208,11 @@ window.CloudSync = (function () {
       selectedStageId = jumpStage.dataset.jumpStage;
       activeTab = "stages";
       stageFilter = "all";
+      sq1ShipPlanIdx = 0;
+      sq2ShipPlanIdx = 0;
+      playTurnIdx = 0;
       renderAll();
+      scrollStageDetailIntoView();
       return;
     }
 
@@ -10035,6 +10290,7 @@ window.CloudSync = (function () {
       sq2ShipPlanIdx = 0;
       playTurnIdx = 0;
       renderAll();
+      scrollStageDetailIntoView();
       return;
     }
 
@@ -11872,6 +12128,22 @@ window.CloudSync = (function () {
     if (!parsed.towerStages) parsed.towerStages = deepClone(window.INITIAL_GAME_DATA.towerStages || []);
     if (!parsed.storyDevTargets) parsed.storyDevTargets = deepClone(window.INITIAL_GAME_DATA.storyDevTargets || []);
     if (!parsed.liveEventsMeta) parsed.liveEventsMeta = deepClone(window.INITIAL_GAME_DATA.liveEventsMeta);
+    const initStageMap = new Map((window.INITIAL_GAME_DATA.stages || []).map(s => [s.id, s]));
+    for (const s of (parsed.stages || [])) {
+      const tpl = initStageMap.get(s.id);
+      if (!tpl) continue;
+      const brokenTurnScript = tpl.turnScripts && tpl.turnScripts.length >= 2 && (!s.turnScripts || !s.turnScripts.length || (s.turnScripts[0] && (s.turnScripts[0].actions || []).length <= 1));
+      if (((tpl.templateVersion || 0) > (s.templateVersion || 0)) && (!s.updatedAt || brokenTurnScript)) {
+        s.recommendedSupporter = tpl.recommendedSupporter;
+        s.coreMechanics = tpl.coreMechanics;
+        s.deployment = deepClone(tpl.deployment || []);
+        s.damageCalc = deepClone(tpl.damageCalc || []);
+        s.turnScripts = deepClone(tpl.turnScripts || []);
+        s.skipWeapons = deepClone(tpl.skipWeapons || []);
+        s.steps = deepClone(tpl.steps || []);
+        s.templateVersion = tpl.templateVersion;
+      }
+    }
     const healed = applyV13AutoCorrection(parsed);
     parsed.__healedV13 = healed;
     return parsed;

@@ -1,5 +1,5 @@
 // Network-First Service Worker: 保证每次打开优先拉取 GitHub Pages 最新版本，断网时回退本地缓存
-const CACHE_NAME = "gundam-eternal-planner-v17.2";
+const CACHE_NAME = "gundam-eternal-planner-v18";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
