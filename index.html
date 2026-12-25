@@ -4430,7 +4430,7 @@ window.INITIAL_GAME_DATA = {
   meta: {
     playerName: "指挥官",
     lastUpdated: "2026-12-25",
-    snapshotVersion: "2026-12-25-v27",
+    snapshotVersion: "2026-12-25-v28",
     unitBoxUsed: 1533,
     unitBoxMax: 1650,
     supporterBoxUsed: 42,
@@ -4642,8 +4642,7 @@ window.INITIAL_GAME_DATA = {
     { id: "sup_beecha", name: "ビーチャ・オーレグ", rarity: "UR", lv: 100, stars: 0, tag: "ZZ / 宇宙世紀", note: "2026-12-21 新入库，已拉满 LV100！" },
     { id: "sup_vincent", name: "ビンセント・グライスナー", rarity: "UR", lv: 9, stars: 0, tag: "外伝 / ジオン", note: "2026-12-21 新入库 UR 支援舰" },
     { id: "sup_murrue", name: "マリュー・ラミアス", rarity: "UR", lv: 1, stars: 0, tag: "SEED / 三隻同盟", note: "2026-12-21 新入库 UR 支援舰" },
-    { id: "sup_kati", name: "カティ・マネキン", rarity: "UR", lv: 1, stars: 0, tag: "00 / 地球連邦", note: "2026-12-21 新入库 UR 支援舰" },
-    { id: "sup_protag_ssr", name: "主人公标签支援舰", rarity: "SSR", lv: 80, stars: 3, tag: "主人公", note: "3★满破，泛用补位神器" }
+    { id: "sup_kati", name: "カティ・マネキン", rarity: "UR", lv: 1, stars: 0, tag: "00 / 地球連邦", note: "2026-12-21 新入库 UR 支援舰" }
   ],
 
   // 4. 永恒之路全进度库（已按 2026-12-15 实机高清录屏逐帧二次复核：69 / 94）
@@ -9946,6 +9945,64 @@ window.CloudSync = (function () {
       }
 
       parsed.meta.erFixVersion = 27;
+      parsed.meta.lastUpdated = "2026-12-25";
+      mutated = true;
+    }
+
+    // v28 云端脏存档彻底净化：清除误录入的「パーフェクトジオング」与 Dec25 旧版 AI/OCR 乱码假条目（无 game8Url 的 u_ai_* / ジオング(ゼンハイイン機) / p_char_def 等）并修补残缺名与机师等级
+    if ((parsed.meta.erFixVersion || 0) < 28) {
+      const normKey = s => String(s || "").normalize("NFKC").toLowerCase()
+        .replace(/[(（][^）)]*[）)]/g, "")
+        .replace(/[\s　・\-「」【】\[\]/／#0-9]/g, "");
+      const canonicalNonAi = (parsed.units || []).filter(u => u && !String(u.id || "").startsWith("u_ai_"));
+      const canonUrls = new Set(canonicalNonAi.map(u => u.game8Url).filter(Boolean));
+      const canonKeys = new Set(canonicalNonAi.map(u => normKey(u.name) + "|" + (/[(（]EX[)）]/i.test(u.name || "") ? "EX" : "NO")));
+
+      const seenAiUrls = new Set();
+      parsed.units = (parsed.units || []).filter(u => {
+        if (!u || !u.name) return false;
+        const nm = String(u.name).trim();
+        // 1) 绝对清除用户未持有的 完美自护号（パーフェクトジオング）
+        if (/パーフェクトジオング/.test(nm) || u.game8Url === "https://game8.jp/ggene-eternal/796748") return false;
+        if (String(u.id || "").startsWith("u_ai_")) {
+          // 2) 清理旧 AI 误识无 URL 假条目（如 スパル専用ガン / ライクフリーク / ストライクブレイク(EX) / ストライクガ 等）
+          if (!u.game8Url) return false;
+          // 3) 清理 AI 幻觉错名与与主库重复项
+          if (/ゼンハイイン/.test(nm)) return false;
+          if (nm === "ザクIII改" && u.game8Url === "https://game8.jp/ggene-eternal/684795") return false;
+          if (u.game8Url === "https://game8.jp/ggene-eternal/685039") u.name = "サイコロガンダム";
+          if (u.game8Url === "https://game8.jp/ggene-eternal/794510") { u.name = "ビギナ・ゼラ(ガンダムタイプ)"; u.rarity = "SSR"; }
+          if (u.game8Url === "https://game8.jp/ggene-eternal/780072") u.name = "ガンダムMk-Ⅴ";
+          if (u.game8Url === "https://game8.jp/ggene-eternal/775981") u.name = "セラヴィーガンダム GNHW/B";
+          if (u.game8Url === "https://game8.jp/ggene-eternal/822588") u.name = "エクストリームガンダム エクセリア";
+          if (u.game8Url === "https://game8.jp/ggene-eternal/701832") u.name = "ガナーザクウォーリア(ルナマリア・ホーク専用機)";
+          if (u.game8Url === "https://game8.jp/ggene-eternal/821398") u.name = "ブルッケング(ルペ・シノ機)";
+          if (u.game8Url === "https://game8.jp/ggene-eternal/683356") u.name = "高機動型ゲルググ(ジョニー・ライデン専用機)";
+          if (u.game8Url === "https://game8.jp/ggene-eternal/723945") u.name = "ボルトガンダム(スーパーモード)";
+          if (canonUrls.has(u.game8Url)) return false;
+          const uk = normKey(u.name) + "|" + (/[(（]EX[)）]/i.test(u.name || "") ? "EX" : "NO");
+          if (canonKeys.has(uk)) return false;
+          if (seenAiUrls.has(u.game8Url)) return false;
+          seenAiUrls.add(u.game8Url);
+        }
+        return true;
+      });
+
+      // 清理重复与幻觉 UR 机师（p_char_def 并非游戏实装 UR 角色），校准 SR/UR 实测等级
+      parsed.pilots = (parsed.pilots || []).filter(p =>
+        p && !["p_char_def", "p_chloe_ur", "p_anneliese_ur", "p_io_ur_def"].includes(p.id)
+      );
+      for (const p of (parsed.pilots || [])) {
+        if (p.id === "p_suletta_sr_sp" || (p.rarity === "SR" && /スレッタ/.test(p.name || ""))) p.lv = 80;
+        if (p.id === "p_setsuna_sr_sp" || (p.rarity === "SR" && /刹那/.test(p.name || ""))) p.lv = 66;
+        if (p.id === "p_io_ur") p.lv = 1;
+        if (p.id === "p_fuala") p.role = "支援";
+      }
+      parsed.supporters = (parsed.supporters || []).filter(s => s && s.id !== "sup_protag_ssr");
+      const rustalSup = (parsed.supporters || []).find(s => s.id === "sup_rustal");
+      if (rustalSup) rustalSup.lv = Math.max(rustalSup.lv || 1, 100);
+
+      parsed.meta.erFixVersion = 28;
       parsed.meta.lastUpdated = "2026-12-25";
       mutated = true;
     }
