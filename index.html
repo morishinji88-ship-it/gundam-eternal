@@ -2575,11 +2575,24 @@ window.SquadSubstitutionEngine = (function () {
     if (!unit) return basePct;
     const target = String(supporter.officialTag || supporter.tag || "").trim();
     if (!target) return 0;
+    const normTag = x => String(x || "").trim().replace(/シリーズ$/, "");
+    const tNorm = normTag(target);
+    const targetSeriesCode = SERIES_JP_TO_CODE[target] || null;
     const tags = unit.tags || [];
     const sList = unit.seriesList || [];
-    const hit = tags.some(t => t === target || t.includes(target) || target.includes(t))
-      || sList.some(s => s === target || s.includes(target) || target.includes(s))
-      || (SERIES_JP_TO_CODE[target] && unit.series === SERIES_JP_TO_CODE[target]);
+    let hit = false;
+    if (targetSeriesCode) {
+      // 作品限制舰（如 鉄血のオルフェンズ / 水星の魔女 / SEED）：严格按作品代码匹配，绝不让 0079 的「機動戦士ガンダム」误匹配到 鉄血/水星/SEED！
+      hit = unit.series === targetSeriesCode
+        || sList.some(s => SERIES_JP_TO_CODE[String(s || "").trim()] === targetSeriesCode)
+        || tags.some(t => String(t || "").trim() === target);
+    } else {
+      // 标签限制舰（如 エース機 / 疾風迅雷 / 堅牢 / 大型機 / 宇宙世紀 / 突破力 / 主人公）
+      hit = tags.some(t => {
+        const tn = normTag(t);
+        return tn === tNorm;
+      });
+    }
     return hit ? basePct : 0;
   }
 
@@ -3021,7 +3034,19 @@ window.SquadSubstitutionEngine = (function () {
     const plan1 = res1.plans[Math.min(sq1ShipIdx, Math.max(0, res1.plans.length - 1))] || null;
 
     const usedUnitIds = new Set(plan1 ? plan1.slots.map(s => s.unit.id) : []);
-    const usedCatalogIds = new Set(plan1 ? plan1.slots.filter(s => s.unit && s.unit.catalogId).map(s => s.unit.catalogId) : []);
+    const usedCatalogIds = new Set();
+    for (const s of (plan1 ? plan1.slots : [])) {
+      if (!s.unit) continue;
+      if (s.unit.catalogId) usedCatalogIds.add(s.unit.catalogId);
+      const cm = findCatalogUnit(s.unit.name, s.unit.rarity, s.unit.role);
+      if (cm) usedCatalogIds.add(cm.id);
+    }
+    // 同时把全库已拥有的机体也从 2部隊 的“未拥有开发补位池”中排除，避免把 1部隊 已上场的已有活动机又当成未拥有补位塞进 2部隊！
+    if (_fullCatalog) {
+      for (const cu of (_fullCatalog.units || [])) {
+        if (isOwnedUnit(state, cu)) usedCatalogIds.add(cu.id);
+      }
+    }
     const usedPilotIds = new Set(plan1 ? plan1.slots.filter(s => s.pilot).map(s => s.pilot.id) : []);
     const usedSupId = plan1 && plan1.supporter ? plan1.supporter.id : "";
 
