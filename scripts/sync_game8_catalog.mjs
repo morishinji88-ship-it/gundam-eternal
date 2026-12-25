@@ -177,7 +177,10 @@ async function main() {
   for (const u of units) {
     if (/シャンブロ|スペルビアジンクス|ベアッガイ|アビスガンダム|ゼー・ズール|ゴッグ|アッガイ|ズゴック|ゾゴック|ジュアッグ|グラブロ|カプール|アトラスガンダム|ドッゴーラ|ガンキャノン・アクア/.test(u.name)) {
       if (!u.tags.includes("水中用")) u.tags.push("水中用");
-      if (!u.obtain && /アビスガンダム|ゼー・ズール/.test(u.name)) { u.obtain = "開発"; u.obtainable = true; }
+    }
+    if (u.rarity === "SR" && !u.obtain) {
+      u.obtain = /サンダーボルト/.test(u.name) ? "サンダーボルトイベント" : "開発/ドロップ";
+      u.obtainable = true;
     }
   }
 
