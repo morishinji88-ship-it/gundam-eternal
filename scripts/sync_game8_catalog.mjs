@@ -137,6 +137,50 @@ async function main() {
     units.push(entry);
   }
 
+  // 回填 Game8 19 个永恒之路限定标签专页（修正 ggene_unit.json 漏标 水中用/空中用/金色/赤色/黒色/白色/疾風迅雷 等 260+ 标签！）
+  const TAG_PAGES = [
+    ["水中用", "https://game8.jp/ggene-eternal/783878"],
+    ["空中用", "https://game8.jp/ggene-eternal/737585"],
+    ["金色", "https://game8.jp/ggene-eternal/750177"],
+    ["赤色", "https://game8.jp/ggene-eternal/737582"],
+    ["黒色", "https://game8.jp/ggene-eternal/737583"],
+    ["白色", "https://game8.jp/ggene-eternal/737584"],
+    ["量産機", "https://game8.jp/ggene-eternal/737581"],
+    ["指揮官機", "https://game8.jp/ggene-eternal/685716"],
+    ["専用機", "https://game8.jp/ggene-eternal/685700"],
+    ["試作機", "https://game8.jp/ggene-eternal/685676"],
+    ["堅牢", "https://game8.jp/ggene-eternal/685718"],
+    ["突破力", "https://game8.jp/ggene-eternal/685713"],
+    ["一撃必殺", "https://game8.jp/ggene-eternal/685715"],
+    ["電光石火", "https://game8.jp/ggene-eternal/685711"],
+    ["疾風迅雷", "https://game8.jp/ggene-eternal/685602"],
+    ["エース機", "https://game8.jp/ggene-eternal/685717"],
+    ["モノアイ", "https://game8.jp/ggene-eternal/685709"],
+    ["モビルアーマー", "https://game8.jp/ggene-eternal/685723"],
+    ["大型機", "https://game8.jp/ggene-eternal/685719"]
+  ];
+  const uByUrl = new Map(units.filter(u => u.url).map(u => [u.url, u]));
+  for (const [tagName, tagUrl] of TAG_PAGES) {
+    try {
+      const tr = await fetch(tagUrl, { headers: { "User-Agent": "Mozilla/5.0 (compatible; GundamEternalCatalogBot/1.0)" } });
+      if (!tr.ok) continue;
+      let html = await tr.text();
+      const cut = html.indexOf("のキャラ一覧");
+      if (cut > 0) html = html.slice(0, cut);
+      const links = new Set(html.match(/https:\/\/game8\.jp\/ggene-eternal\/\d+/g) || []);
+      for (const lk of links) {
+        const u = uByUrl.get(lk);
+        if (u && !u.tags.includes(tagName)) u.tags.push(tagName);
+      }
+    } catch {}
+  }
+  for (const u of units) {
+    if (/シャンブロ|スペルビアジンクス|ベアッガイ|アビスガンダム|ゼー・ズール|ゴッグ|アッガイ|ズゴック|ゾゴック|ジュアッグ|グラブロ|カプール|アトラスガンダム|ドッゴーラ|ガンキャノン・アクア/.test(u.name)) {
+      if (!u.tags.includes("水中用")) u.tags.push("水中用");
+      if (!u.obtain && /アビスガンダム|ゼー・ズール/.test(u.name)) { u.obtain = "開発"; u.obtainable = true; }
+    }
+  }
+
   const recentUnitIds = [...units].sort((a, b) => b.id - a.id).slice(0, 25).map(u => u.id);
   const out = {
     meta: {
