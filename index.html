@@ -3131,15 +3131,17 @@ window.SquadSubstitutionEngine = (function () {
   }
 
   // 严格校验地形適性（5位数组：[0]宇宙 [1]空中 [2]地上 [3]水上 [4]水中）：
-  // 彻底杜绝 グラブロ(TB)(ーーーー◯) / ドッゴーラ(◯◯ーー◯) 这种 地上=ー 机体被塞进水陸陆地首发位导致「出撃不可」！
+  // 彻底杜绝 グラブロ(TB)(ーーーー◯) / ドッゴーラ(◯◯ーー◯) 这种 地上=ー 机体被塞进水陸陆地首发位、或 水上=ー/空中=ー 被误塞导致「出撃不可」！
   function isTerrainCompatible(terrainSuit, stageTerrain) {
     if (!stageTerrain || !terrainSuit || terrainSuit.length < 5) return true;
     const t = String(stageTerrain);
     const [space, air, ground, surface, water] = terrainSuit;
     const ok = c => Boolean(c && c !== "ー" && c !== "-");
     if (t.includes("水陸")) {
-      // 水陸关卡至少 地上 可站桩出击，才不会出现栈桥/陆地出发点出击不可！
       return ok(ground);
+    }
+    if (t.includes("水上")) {
+      return ok(surface) || ok(water) || ok(air);
     }
     if (t.includes("水中")) {
       return ok(water) || ok(surface);
@@ -3421,20 +3423,30 @@ window.SquadSubstitutionEngine = (function () {
     return picked;
   }
 
+  function unitBaseIdentityKey(u) {
+    if (!u) return "";
+    const isEx = /[(（]EX[)）]/i.test(u.name || "") ? "|EX" : "|NOEX";
+    return normBaseUnitName(u.name || "") + isEx;
+  }
+
   function solveSquadPlans(state, stage, options = {}) {
     const tacticMode = options.tacticMode || "balanced"; // balanced | boss_nuke | survive_10 | outrange
     const squadSize = options.squadSize || 5;
     const excludeUnitIds = new Set(options.excludeUnitIds || []);
-    const excludeCatalogIds = new Set(options.excludeCatalogIds || []);
+    const excludeBaseKeys = new Set(options.excludeBaseKeys || []);
+    const isExpert = stage && stage.diff === "EXPERT";
 
-    const ownedLegalUnits = (state.units || []).filter(u => !excludeUnitIds.has(u.id) && isUnitLegal(u, stage));
-    const needFill = Math.max(0, squadSize - ownedLegalUnits.length);
-    const devFillers = needFill > 0 ? buildDevFillers(state, stage, excludeCatalogIds, needFill) : [];
-    const legalUnits = [...ownedLegalUnits, ...devFillers];
+    // 【铁律】1部隊与2部隊只编入你仓库里真实已拥有的合法机体！绝不再塞入未拥有机体（如 完美自护号 等）充数！
+    const ownedLegalUnits = (state.units || []).filter(u =>
+      !u.isDevFiller
+      && !excludeUnitIds.has(u.id)
+      && isUnitLegal(u, stage)
+      && !(isExpert && excludeBaseKeys.has(unitBaseIdentityKey(u)))
+    );
+    const legalUnits = ownedLegalUnits;
     const legalPilots = (state.pilots || []).filter(p => isPilotLegal(p, stage));
     const supporters = (state.supporters || []).slice();
 
-    // 为每一艘已持有支援舰计算该舰下的最优 5 机 + 5 跨系机师联合方案（永远保证已有合法机优先上场，空位由开发/活动补位填满！）
     const plans = [];
 
     for (const sup of supporters) {
@@ -3442,26 +3454,31 @@ window.SquadSubstitutionEngine = (function () {
         const shipPct = getShipBonusPct(sup, u);
         const wp = analyzeUnitWeapons(u);
         const baseOut = computeCombatOutput(u, null, sup);
-        // 已持有合法机给 +500 绝对优先权；开发补位机仅在已有合法机不足 5 台时用来填满空位！
-        const ownedPriority = u.isDevFiller ? 0 : 500;
-        const unitScore = ownedPriority + baseOut.rawDmgIndex / 400
+        const isSecondCopy = excludeBaseKeys.has(unitBaseIdentityKey(u));
+        const dupPenalty = isSecondCopy ? -220 : 0;
+        const unitScore = 500 + dupPenalty + baseOut.rawDmgIndex / 400
           + (shipPct > 0 ? 45 + shipPct : 0)
           + (wp.defDownPct * 0.9)
           + (Math.max(wp.beamVulnPct, wp.physVulnPct, wp.specVulnPct) * 0.7)
           + (wp.maxRange >= 5 ? 16 : 0)
           + (wp.hasMap ? 12 : 0)
           + (u.role === "耐久" && tacticMode === "survive_10" ? 22 : 0);
-        return { unit: u, shipPct, wp, baseOut, unitScore };
+        return { unit: u, shipPct, wp, baseOut, unitScore, baseKey: unitBaseIdentityKey(u) };
       }).sort((a, b) => b.unitScore - a.unitScore);
 
-      // 智能 5 机选编（不是无脑按单机分抓前 5，而是主动凑齐「主C + 减防破甲 + 同属性易伤 + 抗线/补刀」！）
+      // 智能选编（同舰内绝不重复同名机体，EXPERT 全局绝不重复同名机体！）
       const picked = [];
       const usedU = new Set();
+      const usedBasesInSq = new Set();
 
       const pickFirst = (pred) => {
-        const hit = scoredUnits.find(x => !usedU.has(x.unit.id) && pred(x));
-        if (hit) { picked.push(hit); usedU.add(hit.unit.id); }
-        return hit;
+        const hit = scoredUnits.find(x => !usedU.has(x.unit.id) && !usedBasesInSq.has(x.baseKey) && pred(x));
+        if (hit) { picked.push(hit); usedU.add(hit.unit.id); usedBasesInSq.add(hit.baseKey); return hit; }
+        if (!isExpert) {
+          const hitDup = scoredUnits.find(x => !usedU.has(x.unit.id) && pred(x));
+          if (hitDup) { picked.push(hitDup); usedU.add(hitDup.unit.id); return hitDup; }
+        }
+        return null;
       };
 
       // 1号位：最高输出主C（优先吃舰加成）
@@ -3685,30 +3702,18 @@ window.SquadSubstitutionEngine = (function () {
     }
 
     const usedUnitIds = new Set(plan1 ? plan1.slots.map(s => s.unit.id) : []);
-    const usedCatalogIds = new Set();
-    for (const s of (plan1 ? plan1.slots : [])) {
-      if (!s.unit) continue;
-      if (s.unit.catalogId) usedCatalogIds.add(s.unit.catalogId);
-      const cm = findCatalogUnit(s.unit.name, s.unit.rarity, s.unit.role);
-      if (cm) usedCatalogIds.add(cm.id);
-    }
-    // 同时把全库已拥有的机体也从 2部隊 的“未拥有开发补位池”中排除，避免把 1部隊 已上场的已有活动机又当成未拥有补位塞进 2部隊！
-    if (_fullCatalog) {
-      for (const cu of (_fullCatalog.units || [])) {
-        if (isOwnedUnit(state, cu)) usedCatalogIds.add(cu.id);
-      }
-    }
+    const usedBaseKeys = new Set(plan1 ? plan1.slots.map(s => unitBaseIdentityKey(s.unit)) : []);
     const usedPilotIds = new Set(plan1 ? plan1.slots.filter(s => s.pilot).map(s => s.pilot.id) : []);
     const usedSupId = plan1 && plan1.supporter ? plan1.supporter.id : "";
 
-    // 为第 2 部队过滤掉第 1 部队已用机体/开发补位机/机师/支援舰
+    // 为第 2 部队过滤掉第 1 部队已用机体、机师、支援舰，以及 EXPERT 同名禁止重复机！
     const stateForSq2 = {
       ...state,
       units: (state.units || []).filter(u => !usedUnitIds.has(u.id)),
       pilots: (state.pilots || []).filter(p => !usedPilotIds.has(p.id)),
       supporters: (state.supporters || []).filter(s => s.id !== usedSupId)
     };
-    const res2 = solveSquadPlans(stateForSq2, stage, { tacticMode, squadSize: 5, excludeCatalogIds: usedCatalogIds });
+    const res2 = solveSquadPlans(stateForSq2, stage, { tacticMode, squadSize: 5, excludeBaseKeys: usedBaseKeys });
     const plan2 = res2.plans[Math.min(sq2ShipIdx, Math.max(0, res2.plans.length - 1))] || null;
 
     return {
@@ -3945,7 +3950,8 @@ window.SquadSubstitutionEngine = (function () {
 
   function isFreeObtain(obtainStr, poolStr) {
     const s = `${obtainStr || ""} ${poolStr || ""}`;
-    return /開発|配布|ストーリー|ショップ|強敵襲来|イベント|ミッション/.test(s) && !/ガチャ/.test(s);
+    // 严格只推荐当前常驻「開発 / ショップ / ストーリー / 常駐強敵襲来」，绝不再推荐已过期绝版活动（如 Eシミュレーター パーフェクトジオング）！
+    return /開発|ショップ|ストーリー/.test(s) && !/ガチャ|Eシミュレーター|パネルミッション|イベント限定/.test(s);
   }
 
   function obtainEaseScore(obtainStr, poolStr) {
@@ -4424,7 +4430,7 @@ window.INITIAL_GAME_DATA = {
   meta: {
     playerName: "指挥官",
     lastUpdated: "2026-12-25",
-    snapshotVersion: "2026-12-25-v26",
+    snapshotVersion: "2026-12-25-v27",
     unitBoxUsed: 1533,
     unitBoxMax: 1650,
     supporterBoxUsed: 42,
@@ -9648,12 +9654,12 @@ window.CloudSync = (function () {
     parsed.meta = parsed.meta || {};
     let mutated = false;
 
-    // 1) 静默清理所有 AI 误判的非(EX)假 UR 及 N/R/SR 杂兵
-    const KNOWN_NON_EX_UR_RE_FIX = /ル・シーニュ|フェニックス|ザンスパイン|アストレア|ダブル・フィン・ファンネル/;
+    // 1) 静默清理 AI 误判的假非(EX) UR 及 N/R 杂兵；【关键修复】不再误删 SR 支援舰与已录入的 SP-SR 机师/高练 SR 机体！
+    const KNOWN_NON_EX_UR_RE_FIX = /ル・シーニュ|フェニックス|ザンスパイン|アストレア|ダブル・フィン・ファンネル|キャスバル/;
     const beforeU = parsed.units.length;
     parsed.units = parsed.units.filter(u => {
       const r = String(u.rarity || "").toUpperCase();
-      if (["N", "R", "SR"].includes(r)) return false;
+      if (["N", "R"].includes(r)) return false;
       if (String(u.id || "").startsWith("u_ai_") && r === "UR" && !/\(EX\)|\bEX\b/i.test(u.name || "") && !KNOWN_NON_EX_UR_RE_FIX.test(u.name || "")) {
         return false;
       }
@@ -9662,11 +9668,11 @@ window.CloudSync = (function () {
     if (parsed.units.length !== beforeU) mutated = true;
 
     const beforeP = (parsed.pilots || []).length;
-    parsed.pilots = (parsed.pilots || []).filter(p => !["N", "R", "SR"].includes(String(p.rarity || "").toUpperCase()));
+    parsed.pilots = (parsed.pilots || []).filter(p => !["N", "R"].includes(String(p.rarity || "").toUpperCase()));
     if (parsed.pilots.length !== beforeP) mutated = true;
 
     const beforeS = (parsed.supporters || []).length;
-    parsed.supporters = (parsed.supporters || []).filter(s => !["N", "R", "SR"].includes(String(s.rarity || "").toUpperCase()));
+    parsed.supporters = (parsed.supporters || []).filter(s => !["N", "R"].includes(String(s.rarity || "").toUpperCase()));
     if (parsed.supporters.length !== beforeS) mutated = true;
 
     // 2) 一次性修正永恒之路 7 处错标 + 覆盖清除 H17 上此前误生成的非法(非水中用)攻略
@@ -9809,6 +9815,141 @@ window.CloudSync = (function () {
       mutated = true;
     }
 
+    // v27 三份桌面实拍录屏全量真值校对 + 清理 OCR 截断脏条目（如 ビギニングガンダ） + 恢复被误删的 6 艘 SR 支援舰 + 同步 42 UR & SP 机师
+    if ((parsed.meta.erFixVersion || 0) < 27) {
+      const normName = s => String(s || "").normalize("NFKC").toLowerCase().replace(/[（(][^）)]*[）)]/g, "").replace(/[\s　・\-「」【】\[\]/／#0-9]/g, "");
+
+      // A) 清理 OCR 截断前缀残缺条目（如 ビギニングガンダ vs ビギニングガンダム）
+      const fullNames = (parsed.units || []).map(u => String(u.name || "").trim());
+      parsed.units = (parsed.units || []).filter(u => {
+        const un = String(u.name || "").trim();
+        if (!un) return false;
+        const isTruncatedDup = fullNames.some(other =>
+          other !== un
+          && other.length > un.length
+          && other.startsWith(un)
+          && un.length >= 6
+          && !/[(（]/.test(un.slice(-1))
+        );
+        return !isTruncatedDup;
+      });
+
+      // B) 修正 15:38 高清录屏中因切卡滚动动画抓偏的 LV/★/SSP 状态 + 补全遗漏机体
+      const v27UnitFixes = [
+        { match: "ガンダムエピオン", rarity: "ULT", lv: 100 },
+        { match: "フリーダムガンダム(EX)", lv: 100 },
+        { match: "ガンダムエクシア(EX)", lv: 100, stars: 2 },
+        { match: "スサノオ(EX)", lv: 100, stars: 2 },
+        { match: "ダリルバルデ", isEx: true, lv: 100, stars: 1 },
+        { match: "グレート・ジオング(EX)", lv: 100, stars: 0, weaponLv: 5, wd: "5/4/4/5/5" },
+        { match: "ガンダム・バルバトス(第6形態)", rarity: "SSR_SP", lv: 100, stars: 3 },
+        { match: "ガンダム・アスタロト", rarity: "SSR_SP", lv: 100, stars: 3 },
+        { match: "ガンダムMk-Ⅳ", rarity: "SSR_SP", lv: 100, stars: 3 },
+        { match: "デスティニーインパルス", rarity: "SSR_SP", lv: 100, stars: 3 },
+        { match: "ドラグーンストライク", rarity: "SSR_SP", lv: 100, stars: 3 },
+        { match: "ユニコーンガンダム(光の結晶体)", lv: 90, stars: 3 },
+        { match: "百式", rarity: "SSR_SP", lv: 100, stars: 3 },
+        { match: "クィン・マンサ", rarity: "SSR_SP", lv: 100, stars: 3 },
+        { match: "アプサラス", rarity: "SSR_SP", lv: 100, stars: 3 },
+        { match: "フェニックスガンダム(能力解放)(EX)", exactLv: 31 },
+        { match: "フルアーマー・ガンダム(サンダーボルト版)(EX)", exactLv: 3 },
+        { match: "ジ・O(EX)", exactLv: 1 }
+      ];
+      for (const f of v27UnitFixes) {
+        const fk = normName(f.match);
+        const wantEx = f.isEx || /[(（]EX[)）]/i.test(f.match);
+        const hit = (parsed.units || []).find(u => {
+          const uEx = /[(（]EX[)）]/i.test(u.name || "");
+          if (wantEx && !uEx) return false;
+          if (f.rarity === "ULT" && u.rarity !== "ULT") return false;
+          if (f.rarity === "SSR_SP" && u.rarity !== "SSR" && u.rarity !== "SSR_SP") return false;
+          return normName(u.name) === fk || normName(u.name).includes(fk);
+        });
+        if (hit) {
+          if (f.exactLv != null) hit.lv = f.exactLv;
+          else if (f.lv) hit.lv = Math.max(hit.lv || 1, f.lv);
+          if (f.stars != null) hit.stars = Math.max(hit.stars || 0, f.stars);
+          if (f.rarity) hit.rarity = f.rarity;
+          if (f.weaponLv) hit.weaponLv = Math.max(hit.weaponLv || 0, f.weaponLv);
+          if (f.wd) hit.weaponDetail = f.wd;
+        }
+      }
+
+      const v27AddUnits = [
+        { id: "u_casval_ex", name: "キャスバル専用ガンダム(EX)", rarity: "UR", role: "攻击", series: "0079", lv: 100, stars: 0, weaponLv: 5, tags: ["宇宙世紀シリーズ", "ガンダム", "地球連邦軍（宇宙世紀）", "専用機", "プロトタイプ"] },
+        { id: "s_gfalcon_dx_ssp", name: "GファルコンDX", rarity: "SSR_SP", role: "攻击", series: "X", lv: 100, stars: 3, weaponLv: 5, highlight: "SSP 改LV10 · MAP5/5/5/5", tags: ["オルタナティブシリーズ", "ガンダム", "G GENERATIONシリーズ"] },
+        { id: "s_netix_ssp", name: "ネティクス", rarity: "SSR_SP", role: "攻击", series: "GGEN", lv: 100, stars: 3, weaponLv: 5, highlight: "SSP 改LV10 · MAP5/5/5/5", tags: ["宇宙世紀シリーズ", "ガンダム", "G GENERATIONシリーズ", "サイコミュ"] },
+        { id: "s_00_riser_final_ssp", name: "ダブルオーライザー(最終決戦仕様)", rarity: "SSR_SP", role: "攻击", series: "00", lv: 100, stars: 3, weaponLv: 5, highlight: "SSP 改LV3 · 5/5/4/5", tags: ["オルタナティブシリーズ", "ガンダム", "ソレスタルビーイング", "機動戦士ガンダム00"] }
+      ];
+      for (const au of v27AddUnits) {
+        const ak = normName(au.name);
+        const aEx = /[(（]EX[)）]/i.test(au.name);
+        const ex = (parsed.units || []).find(u => u.id === au.id || (normName(u.name) === ak && /[(（]EX[)）]/i.test(u.name || "") === aEx));
+        if (ex) {
+          ex.lv = Math.max(ex.lv || 1, au.lv);
+          ex.stars = Math.max(ex.stars || 0, au.stars);
+          ex.rarity = au.rarity;
+          ex.weaponLv = Math.max(ex.weaponLv || 0, au.weaponLv);
+          if (au.highlight) ex.highlight = au.highlight;
+        } else {
+          parsed.units.push(deepClone(au));
+        }
+      }
+
+      // C) 恢复 V25_SUPPORTER_ROSTER_SYNC 全部 43 艘实拍支援舰（含 6 艘 SR，不再被删！）并同步 ラスタル LV100
+      const v25Sup = window.V25_SUPPORTER_ROSTER_SYNC;
+      if (v25Sup && Array.isArray(v25Sup.supporters)) {
+        const curMap = new Map((parsed.supporters || []).map(s => [s.id, s]));
+        for (const vs of v25Sup.supporters) {
+          const ex = curMap.get(vs.id) || (parsed.supporters || []).find(x => String(x.name || "").split(/[＆&]/)[0] === String(vs.name || "").split(/[＆&]/)[0]);
+          if (ex) {
+            ex.lv = Math.max(ex.lv || 1, vs.lv || 1);
+            if (vs.id === "sup_rustal") ex.lv = Math.max(ex.lv, 100);
+            ex.stars = Math.max(ex.stars || 0, vs.stars || 0);
+            ex.rarity = vs.rarity;
+            if (vs.bonuses) ex.bonuses = vs.bonuses;
+            if (vs.supportSkill) ex.supportSkill = vs.supportSkill;
+            if (vs.officialTag) ex.officialTag = vs.officialTag;
+          } else {
+            const copy = deepClone(vs);
+            if (copy.id === "sup_rustal") copy.lv = 100;
+            parsed.supporters.push(copy);
+          }
+        }
+        parsed.supporters = (parsed.supporters || []).filter(s => s.id !== "sup_protag_ssr");
+      }
+
+      // D) 同步新录角色视频 Gジェネ ET(1).mp4 全部遗漏 UR / SP / 高练机师（去除重复 クロエ / アンネローゼ，校正 ファラ・グリフォン=支援 与 セイラ・マス SP）
+      parsed.pilots = (parsed.pilots || []).filter(p => p && p.id !== "p_chloe_ur" && p.id !== "p_anneliese_ur" && p.id !== "p_io_ur_def");
+      const fualaP = (parsed.pilots || []).find(p => p.id === "p_fuala");
+      if (fualaP) fualaP.role = "支援";
+      const v27Pilots = [
+        { id: "p_florence_ur", name: "フローレンス・キリシマ（UR／支援）", rarity: "UR", role: "支援", lv: 100, series: "0079" },
+        { id: "p_sayla_sr_sp", name: "セイラ・マス（SSR／攻撃）", rarity: "SSR_SP", role: "攻击", lv: 80, series: "0079" },
+        { id: "p_suletta_sr_sp", name: "スレッタ・マーキュリー（SR／攻撃）", rarity: "SR", role: "攻击", lv: 80, series: "WFM" },
+        { id: "p_setsuna_sr_sp", name: "刹那・F・セイエイ（SR／攻撃）", rarity: "SR", role: "攻击", lv: 66, series: "00" },
+        { id: "p_char_gq_ssr", name: "シャア・アズナブル（GQ）", rarity: "SSR", role: "耐久", lv: 90, series: "GQX" },
+        { id: "p_quattro_ssr", name: "クワトロ・バジーナ（SSR／支援）", rarity: "SSR", role: "支援", lv: 80, series: "Z" },
+        { id: "p_nimbus_ssr", name: "ニムバス・シュターゼン（SSR）", rarity: "SSR", role: "攻击", lv: 90, series: "0079" },
+        { id: "p_gigi_ssr", name: "ギギ・アンダルシア（SSR／耐久）", rarity: "SSR", role: "耐久", lv: 90, series: "CCA" },
+        { id: "p_dorothy_ssr", name: "ドロシー・カタロニア（SSR／攻撃）", rarity: "SSR", role: "攻击", lv: 90, series: "W" }
+      ];
+      for (const vp of v27Pilots) {
+        const vk = normName(vp.name);
+        const ex = (parsed.pilots || []).find(p => p.id === vp.id || (normName(p.name) === vk && p.role === vp.role && p.rarity === vp.rarity));
+        if (ex) {
+          ex.lv = Math.max(ex.lv || 1, vp.lv || 1);
+          if (vp.rarity === "SSR_SP") ex.rarity = "SSR_SP";
+        } else {
+          parsed.pilots.push(deepClone(vp));
+        }
+      }
+
+      parsed.meta.erFixVersion = 27;
+      parsed.meta.lastUpdated = "2026-12-25";
+      mutated = true;
+    }
+
     // 永久防呆：确保任何来源（旧存档/云端/补丁）的 units/pilots.tags & seriesList 必为数组，绝不触发 .includes/.slice 报错！
     for (const u of (parsed.units || [])) {
       if (!Array.isArray(u.tags)) { u.tags = u.tags ? [String(u.tags)] : []; mutated = true; }
@@ -9931,39 +10072,18 @@ window.CloudSync = (function () {
           const latestSnap = window.INITIAL_GAME_DATA.meta.snapshotVersion;
           if (latestSnap && parsed.meta && parsed.meta.snapshotVersion !== latestSnap) {
             const initData = window.INITIAL_GAME_DATA;
+            // 【防回滚修复】代码升级绝不拿旧初始表覆盖你在其他设备（如公司电脑）已经升级过的等级/星数/武装/开发图纸与资源！只补齐缺失项或取更大值！
             Object.assign(parsed.meta, {
-              lastUpdated: initData.meta.lastUpdated,
-              snapshotVersion: latestSnap,
-              unitBoxUsed: initData.meta.unitBoxUsed,
-              unitBoxMax: initData.meta.unitBoxMax,
-              supporterBoxUsed: initData.meta.supporterBoxUsed,
-              supporterBoxMax: initData.meta.supporterBoxMax,
-              urLimitBreakParts: initData.meta.urLimitBreakParts,
-              urSupporterLbParts: initData.meta.urSupporterLbParts,
-              ssrLimitBreakParts: initData.meta.ssrLimitBreakParts,
-              weaponUrParts: initData.meta.weaponUrParts,
-              ultUrMats: initData.meta.ultUrMats,
-              ultSsrMats: initData.meta.ultSsrMats,
-              sspChips: initData.meta.sspChips,
-              spUnitChips: initData.meta.spUnitChips,
-              spPilotBadges: initData.meta.spPilotBadges,
-              diamonds: initData.meta.diamonds,
-              capital: initData.meta.capital,
-              devSeriesSummary: initData.meta.devSeriesSummary,
-              notes: initData.meta.notes
+              snapshotVersion: latestSnap
             });
-            parsed.units = (parsed.units || []).filter(u => u.id !== "u_todesritter_2");
             for (const iu of initData.units) {
               const ex = parsed.units.find(x => x.id === iu.id || x.name === iu.name);
               if (ex) {
-                ex.name = iu.name;
-                ex.rarity = iu.rarity;
-                ex.lv = iu.lv || ex.lv || 1;
-                ex.stars = typeof iu.stars === "number" ? iu.stars : (ex.stars || 0);
-                ex.role = iu.role || ex.role;
-                if (typeof iu.weaponLv === "number") ex.weaponLv = iu.weaponLv;
-                if (iu.weaponDetail) ex.weaponDetail = iu.weaponDetail;
-                if (iu.highlight) ex.highlight = iu.highlight;
+                if (typeof iu.lv === "number" && (ex.lv || 0) < iu.lv && !(iu.id === "u_phoenix_ex" || iu.id === "u_fa_tb" || iu.id === "u_the_o_ex")) ex.lv = iu.lv;
+                if (typeof iu.stars === "number" && (ex.stars || 0) < iu.stars) ex.stars = iu.stars;
+                if (typeof iu.weaponLv === "number" && (ex.weaponLv || 0) < iu.weaponLv) ex.weaponLv = iu.weaponLv;
+                if (iu.weaponDetail && !ex.weaponDetail) ex.weaponDetail = iu.weaponDetail;
+                if (iu.highlight && !ex.highlight) ex.highlight = iu.highlight;
               } else {
                 parsed.units.push(deepClone(iu));
               }
@@ -9972,7 +10092,7 @@ window.CloudSync = (function () {
               const ex = (parsed.pilots || []).find(x => x.id === ip.id || x.name === ip.name);
               if (ex) {
                 ex.lv = Math.max(ex.lv || 1, ip.lv || 1);
-                if (ip.skills) ex.skills = ip.skills;
+                if (ip.skills && !ex.skills) ex.skills = ip.skills;
               } else {
                 parsed.pilots.push(deepClone(ip));
               }
@@ -9986,9 +10106,6 @@ window.CloudSync = (function () {
                 parsed.supporters.push(deepClone(isup));
               }
             }
-            parsed.devSsrProgress = deepClone(initData.devSsrProgress || []);
-            const ama = (parsed.storyDevTargets || []).find(x => x.id === "dev_amaterasu");
-            if (ama) ama.done = true;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch (_) {}
           }
           if (applyV13AutoCorrection(parsed)) {
@@ -11027,7 +11144,7 @@ window.CloudSync = (function () {
       `).join("");
 
       if (!plan || !plan.slots.length) {
-        return `<div class="muted small" style="margin:6px 0;">${sqNum}部隊：当前仓库已登记符合「${st.restrictionValue || "限制"}」的剩余机体不足，请用同条件开发机补位。</div>`;
+        return `<div class="muted small" style="margin:6px 0; padding:8px 10px; border-radius:8px; background:rgba(15,23,42,0.6); border:1px dashed var(--border);">⚔️ ${sqNum}部隊：当前仓库中符合「${st.restrictionValue || "本关限制"}」${st.diff === "EXPERT" ? "且不与1部隊重复" : ""}的真实已拥有机体已全数出阵（严格只排你真有的合法机体，不再塞入未拥有机体）。</div>`;
       }
 
       const supSkillRaw = String((plan.supporter && plan.supporter.supportSkill) || "HP回復");
