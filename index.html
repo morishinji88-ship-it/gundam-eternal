@@ -1907,12 +1907,7 @@ body.in-stage-workbench .quick-bar { display: none; }
 
       <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12.5px; color:var(--muted); cursor:pointer;">
         <input type="checkbox" id="ocr-default-wpn1" checked />
-        <span>未点进武装详情页的机体，默认标记为<strong>「武装 LV1（未升级）」</strong>（只对你有升级武装的主力点进去停 1 秒即可！）</span>
-      </label>
-
-      <label style="display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--muted); cursor:pointer;">
-        <input type="checkbox" id="ocr-filter-drop-ssr" checked />
-        <span><strong>自动隔离刷关掉落/低练开发 SSR</strong>（UR / ULT / SSP / SP 及 LV≥80 或 3★ 的 SSR 自动勾选；普通低练 SSR 归入折叠区默认不勾选）</span>
+        <span>未点进武装详情页的机体，默认标记为<strong>「武装 LV1（未升级）」</strong>（只对你有升级武装的主力点进去停 1 秒即可！所有识别到的 UR / ULT / SSR 均全部保留入库，绝不当狗粮过滤）</span>
       </label>
 
       <div id="ocr-thumbs" class="thumb-strip hidden"></div>
@@ -2766,15 +2761,15 @@ window.SquadSubstitutionEngine = (function () {
       picked.push(toVirtual(item.cu, 0));
     }
 
-    // 若唯一免费开发机仍凑不够 5 台（如极窄标签 水中用），自动复用最低成本開発机（如 アビスガンダム / ゼー・ズール）补齐剩余格！
+    // 若唯一免费机体仍凑不够 5 台（仅极窄标签可能出现），严格禁止重复任何 UR / SSR（SSR开发成本高、绝不叫玩家做第2台SSR！），仅允许用低成本開発 SR 兜底
     if (picked.length < needCount) {
-      const repeatable = (_fullCatalog.units || [])
-        .filter(cu => cu.rarity !== "N" && cu.rarity !== "R" && isCatalogUnitLegalForStage(cu, stage) && /開発/.test(cu.obtain || ""))
+      const repeatableSr = (_fullCatalog.units || [])
+        .filter(cu => cu.rarity === "SR" && isCatalogUnitLegalForStage(cu, stage) && /開発|ドロップ/.test(cu.obtain || ""))
         .sort((a, b) => ((b.stats && b.stats.atk) || 0) - ((a.stats && a.stats.atk) || 0));
       let dupNo = 1;
       let safety = 0;
-      while (picked.length < needCount && repeatable.length > 0 && safety < 10) {
-        const base = repeatable[safety % repeatable.length];
+      while (picked.length < needCount && repeatableSr.length > 0 && safety < 6) {
+        const base = repeatableSr[safety % repeatableSr.length];
         picked.push(toVirtual(base, dupNo));
         dupNo++;
         safety++;
@@ -7048,27 +7043,19 @@ window.PlannerUpdater = (function () {
         const initWpn = validWpn || (defaultUnseenWeaponLv1 ? 1 : 0);
         const uName = String(u.name || "");
         const hasExSuffix = /\(EX\)|\bEX\b/i.test(uName);
+        // 绝不把任何真 SSR 当狗粮隔离！唯一默认取消勾选的只有明显 AI 幻觉假 UR（无 EX 且不在全服 UR 官图库中）
         const isSuspiciousFakeUr = rarity === "UR" && !hasExSuffix && !KNOWN_NON_EX_UR_RE.test(uName) && !(catMatch && catMatch.rarity === "UR");
-        const isHighRarity = (["ULT", "SSR_SP", "SSP"].includes(rarity) || /SSP|SP化|開発SSP/i.test(uName) || (rarity === "UR" && !isSuspiciousFakeUr));
-        // 活动机 / 强敌机 / 配布机 / 抽卡机 / 带稀缺标签(水中用/空中用/金色/赤色/黒色) / LV>=20 或 >=1★ 的 SSR 绝不当垃圾掉落过滤！
-        const isEventOrGachaOrRareTag = Boolean(catMatch && (/イベント|強敵襲来|配布|ガチャ/.test(`${catMatch.obtain || ""} ${catMatch.pool || ""}`) || (catMatch.tags || []).some(t => /水中用|空中用|金色|赤色|黒色/.test(t))));
-        const isTrainedSsr = rarity === "SSR" && ((u.lv || 1) >= 20 || (u.stars || 0) >= 1 || isEventOrGachaOrRareTag);
-        const isDropFodder = isSuspiciousFakeUr || (filterDropSsr && !isHighRarity && !isTrainedSsr && !isRareTagSr);
 
         items.push({
           kind: "unit_add",
-          checked: !isDropFodder,
-          isFilteredDrop: isDropFodder,
+          checked: !isSuspiciousFakeUr,
+          isFilteredDrop: isSuspiciousFakeUr,
           label: isSuspiciousFakeUr
             ? `⚠️ 疑似AI误判UR（无EX尾缀，疑为R/SR/SSR）：${uName} (LV${u.lv || 1} · ${u.stars || 0}★)`
-            : (isDropFodder
-              ? `📦 疑似LV1低练刷关掉落SSR：${uName} (LV${u.lv || 1} · ${u.stars || 0}★)`
-              : `🆕 新增机体：${uName} (${rarity} · ${u.role})`),
+            : `🆕 新增机体：${uName} (${rarity} · ${u.role})`,
           detail: isSuspiciousFakeUr
             ? `真UR几乎均带(EX)，已自动取消勾选防止假UR污染库（确认是真UR再手动打勾）· 作品:${u.series}`
-            : (isDropFodder
-              ? `仅隔离 LV<20 且 0★ 普通掉落（活动/稀缺标签机均自动保留）；如需入库请手动打勾 · 作品:${u.series}`
-              : `作品:${u.series} · 标签:${(u.tags || []).slice(0, 6).join("/") || "自动补充"}${!validWpn && initWpn === 1 ? " · 未拍武装默认LV1" : ""}`),
+            : `作品:${u.series} · 标签:${(u.tags || []).slice(0, 6).join("/") || "自动补充"}${!validWpn && initWpn === 1 ? " · 未拍武装默认LV1" : ""}`,
           payload: { ...u, rarity, weaponLv: initWpn }
         });
       }
@@ -7090,13 +7077,12 @@ window.PlannerUpdater = (function () {
           });
         }
       } else {
-        const isLowPilot = filterDropSsr && pRarity === "SSR" && (p.lv || 1) < 80;
         items.push({
           kind: "pilot_add",
-          checked: !isLowPilot,
-          isFilteredDrop: isLowPilot,
-          label: isLowPilot ? `📦 低练度SSR机师：${p.name} (LV${p.lv || 1})` : `🆕 新增机师：${p.name} (${p.rarity} · ${p.role})`,
-          detail: isLowPilot ? `LV<80 已自动隔离（如需保留请勾选）· 作品:${p.series}` : `作品:${p.series}`,
+          checked: true,
+          isFilteredDrop: false,
+          label: `🆕 新增机师：${p.name} (${p.rarity} · ${p.role})`,
+          detail: `LV${p.lv || 1} · 作品:${p.series}`,
           payload: p
         });
       }
@@ -7118,13 +7104,12 @@ window.PlannerUpdater = (function () {
           });
         }
       } else {
-        const isLowSup = filterDropSsr && sRarity === "SSR" && (s.lv || 1) < 80 && (s.stars || 0) < 2;
         items.push({
           kind: "sup_add",
-          checked: !isLowSup,
-          isFilteredDrop: isLowSup,
-          label: isLowSup ? `📦 低练度SSR支援舰：${s.name} (LV${s.lv || 1})` : `🆕 新增支援舰：${s.name} (${s.rarity})`,
-          detail: isLowSup ? `已自动隔离（如需保留请勾选）· 标签:${s.tag}` : `标签:${s.tag}`,
+          checked: true,
+          isFilteredDrop: false,
+          label: `🆕 新增支援舰：${s.name} (${s.rarity})`,
+          detail: `LV${s.lv || 1} · 标签:${s.tag}`,
           payload: s
         });
       }
