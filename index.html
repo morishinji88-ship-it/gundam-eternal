@@ -7320,24 +7320,65 @@ window.PlannerUpdater = (function () {
             const isDupBest = bestByBase.get(bk) === u && legalPool.filter(x => baseUnitKey(x.name) === bk).length > 1;
             const isDupWeaker = bestByBase.get(bk) !== u;
             const dupTag = isDupBest ? "/★同款最高星必优先选此台" : (isDupWeaker ? "/⚠️低星二号机·仅双出时才用" : "");
-            return `${u.name}[${u.rarity}/${u.role}/作品:${u.series}/LV${u.lv}/${u.stars}★${u.weaponLv ? "/武装LV" + u.weaponLv : ""}${dupTag}/标签:${(u.tags || []).join(",")}]`;
+            const wpnSummary = Array.isArray(u.weapons) && u.weapons.length
+              ? "/武装:" + u.weapons.slice(0, 3).map(w => `${w.name}(${w.attr || ""}射${w.range || w.maxRange || "?"}/威${w.power || "?"}${w.debuffs && w.debuffs.length ? "/" + w.debuffs.join("+") : ""})`).join("、")
+              : (u.maxRange ? `/最大射程:${u.maxRange}` : "");
+            const statStr = u.atk ? `/ATK${u.atk}/移${u.mov || 5}` : "";
+            return `${u.name}[${u.rarity}/${u.role}/作品:${u.series}/LV${u.lv}/${u.stars}★${u.weaponLv ? "/武装LV" + u.weaponLv : ""}${statStr}${dupTag}${wpnSummary}/标签:${(u.tags || []).slice(0, 8).join(",")}]`;
           })
           .join("；")
-      : `（当前玩家已登记主力库中符合「${effRestrVal || "本关限制"}」出击资格的机体为 0 台！严禁塞入任何不带「${effRestrVal}」的非法 UR，必须全部按攻略站原文推荐可开发/活动/抽卡的合法「${effRestrVal}」机体！）`;
+      : `（当前玩家已登记主力库中符合「${effRestrVal || "本关限制"}」出击资格的机体为 0 台！严禁塞入任何不带「${effRestrVal}」的非法 UR，必须全部按下方全服免费可刷开发机或攻略站原文推荐 100% 合法的「${effRestrVal}」机体！）`;
+
+    // 若合法库存不足 10 台，自动附上全服图鉴中 100% 合法的免费可刷开发/活动补位机给 AI 参考，杜绝 AI 瞎编！
+    let unownedFarmableHint = "";
+    if (legalPool.length < 10 && window.SquadSubstitutionEngine && window.SquadSubstitutionEngine.recommendUnownedForStage) {
+      const dummyStage = {
+        id: "tmp",
+        code: stageCode || "",
+        restrictionType: effRestrType,
+        restrictionValue: effRestrVal,
+        pilotRestricted: effPilotRestr,
+        pilotRestrictionTag: effPilotTag
+      };
+      const rec = window.SquadSubstitutionEngine.recommendUnownedForStage(state, dummyStage, null);
+      if (rec && rec.farmableUnits && rec.farmableUnits.length) {
+        unownedFarmableHint = `- 本关可免费刷取的未拥有合法开发/活动补位机（空缺位优先从这里选，标注“(开发补位)”）：` +
+          rec.farmableUnits.map(x => `${x.cu.name}[${x.cu.rarity}/${x.cu.role}/${x.cu.obtain || "開発"}${x.cu.stats && x.cu.stats.atk ? "/ATK" + x.cu.stats.atk : ""}${x.cu.stats && x.cu.stats.maxRange ? "/射程" + x.cu.stats.maxRange : ""}]`).join("；");
+      }
+    }
 
     const legalPilotsPool = state.pilots
-      .filter(p => (effPilotRestr && effRestrType === "series" && effRestrVal) ? p.series === effRestrVal : true)
-      .filter(p => p.rarity === "UR" || p.lv >= 85 || effPilotRestr)
+      .filter(p => {
+        if (effPilotTag) {
+          return Array.isArray(p.tags) && p.tags.some(t => t === effPilotTag || t.includes(effPilotTag));
+        }
+        if (effPilotRestr && effRestrType === "series" && effRestrVal) {
+          return p.series === effRestrVal;
+        }
+        return true;
+      })
+      .filter(p => p.rarity === "UR" || p.lv >= 85 || effPilotRestr || Boolean(effPilotTag))
       .sort((a, b) => (rScore(b.rarity) - rScore(a.rarity)) || ((b.lv || 0) - (a.lv || 0)));
 
-    const boxPilotsText = effPilotTag
-      ? `（本关机师限定「${effPilotTag}」标签！请只推荐符合「${effPilotTag}」标签的合法机师，可结合玩家已有满级机师或攻略站推荐的「${effPilotTag}」机师）`
-      : (legalPilotsPool.slice(0, 45).map(p => `${p.name}[${p.rarity}/${p.role}/作品:${p.series}/LV${p.lv}]`).join("；") || "同系列合法机师补位");
+    const boxPilotsText = legalPilotsPool.length > 0
+      ? legalPilotsPool.slice(0, 45).map(p => {
+          const sk = Array.isArray(p.skillList) && p.skillList.length ? p.skillList.join("/") : (p.skills || "");
+          const extras = [
+            p.csBonus ? `CS+${p.csBonus}` : "",
+            p.supAtk ? `援攻×${p.supAtk}` : "",
+            p.supDef ? `援防×${p.supDef}` : ""
+          ].filter(Boolean).join("/");
+          return `${p.name}[${p.rarity}/${p.role}/LV${p.lv}${extras ? "/" + extras : ""}${sk ? "/技能:" + sk : ""}]`;
+        }).join("；")
+      : (effPilotTag ? `（库中暂无带「${effPilotTag}」标签的机师，请按攻略站推荐合法「${effPilotTag}」机师）` : "同系列合法机师补位");
 
     const boxSupsText = state.supporters
       .slice()
       .sort((a, b) => ((b.stars || 0) - (a.stars || 0)) || ((b.lv || 0) - (a.lv || 0)))
-      .map(s => `${s.name}[${s.rarity}/LV${s.lv}/${s.stars}★/${s.tag}]`)
+      .map(s => {
+        const pct = window.SquadSubstitutionEngine ? window.SquadSubstitutionEngine.getShipBonusPct(s) : 0;
+        return `${s.name}[${s.rarity}/LV${s.lv}/${s.stars}★/対象:${s.officialTag || s.tag}${pct ? "+" + pct + "%" : ""}${s.supportSkill ? "/" + s.supportSkill : ""}]`;
+      })
       .join("；");
 
     const sourceDirective = useSearchGrounding
@@ -7358,8 +7399,9 @@ window.PlannerUpdater = (function () {
       referenceText ? `\n【日服攻略站 / 玩家提供的参考原文】\n${referenceText.slice(0, 18000)}\n` : "",
       screenshots.length ? `- 玩家同时附上了 ${screenshots.length} 张游戏实机战场/敌军截图，请严格以截图中的敌方站位、HP 与限制为准进行精确演算！` : "",
       "",
-      `【本关 100% 合法可出战的玩家已有 Box（已按星数/武装从高到低预过滤；绝不推荐玩家没有的 UR 抽卡机，也绝不塞入不满足限制的非法机体！）】`,
+      `【本关 100% 合法可出战的玩家已有 Box（已附带 Game8 官方真实武装/デバフ/机师技能/支援舰倍率；绝不推荐非法机体！）】`,
       `- 合法机体：${boxUnitsText}`,
+      unownedFarmableHint,
       `- 合法驾驶员：${boxPilotsText}`,
       `- 支援舰：${boxSupsText}`,
       "",
@@ -7369,7 +7411,8 @@ window.PlannerUpdater = (function () {
       `2. 玩家玩的是【日文版】：攻略解说文字用简体中文，但所有游戏内专有名词——包括【ユニット名（机体名）、キャラクター名（驾驶员名）、サポーター名（支援舰名）、敵ユニット名、スキル名（如 スウェー / アタックバースト / ロックオン / レンジブースト / ハイスピード / MPアップ / クリティカルブースト）、武装名（如 EX武装 / MAP兵器 / 防御力減少武装 / ビーム被ダメージ上昇武装）、OPパーツ名（如 攻撃力+12% / 機動力+200 / HP+8% 系OP）、タグ名】——必须 100% 使用日文原名！绝不要用中文简称（不要写“强自/无正/脉冲/晓/命运/必闪”等）。`,
       `3. damageCalc：列出关键敌人的实查 HP、回合时间分配预算、减防/易伤/爆发叠加倍率，以及每一手集火的分段伤害算术推演（写清合计多少万 ≥ 目标 HP 达成确杀）。`,
       `4. 武装省素材分级（极其重要！）：本游戏绝不能让玩家把全队所有武装都升满！你必须在 deployment.weaponFocus、skipWeapons 与 lowWeaponFallback 中明确区分：【🔴 必须升满 LV5 的 1~2 个核心 EX/减防武装（写出具体日文武装名和为什么必满）】、【🟡 推荐升到 LV4 即可的武装】、以及【⚪ LV1 即可完全不用花素材的武装/机体（写入 skipWeapons 数组）】！`,
-      `5. turnScripts：严格按 Turn 1 / Turn 2 / Turn 3 拆分，每一手按「1手、2手、3手…」顺序写清：具体编位+日文机体/机师、移动到什么位置/距离、先开什么日文スキル、切换哪个日文武装、打哪个日文敌方目标、以及「支援攻撃」「支援防御」「チャンスステップ」如何开关与走位！`,
+      `5. turnScripts（严格 1 机 1 卡 · 清晰可执行铁律）：严格按 Turn 1 / Turn 2 / Turn 3 拆分，每一手 actions[i] 只允许写【1 台具体机体 + 1 名具体机师】，严禁把多台机体合并成一条（禁止出现「1~3番」「3~5番」「&」「其余机体」「补刀组」等打包写法）！`,
+      `6. 拒绝敷衍与胡编：每一手必须直接点名该机体真实的日文武装名（来自上方 Box 数据，禁止笼统写“射程4主力武装”“低EN武装”）与该机师真实的日文スキル名（禁止写“可用技能全开”）；严禁写“有残血就打没有就待机”这类空话——进攻机写清先打谁/破谁的支援防御/CS 二动收谁，支援机写清贴在哪台主力几格内给哪一手追加支援攻撃，援防盾写清卡位保哪台主力挡哪波反击或 MAP 炮！若攻略原文未给具体坐标格数，则写清相对站位与判定条件，绝不编造假 HP 或假敌名！`,
       "",
       "```json",
       `{`,
@@ -7550,6 +7593,30 @@ window.PlannerUpdater = (function () {
       ? `⚠️【自动合规拦截】AI 仍试图放入 ${illegalCaught.length} 台不满足「${effRestrVal}」出击条件的机体（${illegalCaught.join("、")}），已在下方排位表中标红拦截，请替换为带「${effRestrVal}」标签的开发机！\n`
       : "";
 
+    // 校验 3：全关卡通用质检（检测打包多机、模糊词、空回合，确保每次生成的攻略都清晰可执行）
+    const qualityWarnings = [];
+    let bundledCount = 0;
+    let vagueCount = 0;
+    for (const tb of validatedTurns) {
+      const acts = tb.actions || [];
+      if (acts.length < 3) qualityWarnings.push(`${tb.turn || "某回合"} 行动步数偏少（仅 ${acts.length} 手），建议附 1 张战场截图重算`);
+      for (const act of acts) {
+        const actorStr = String(act.actor || "");
+        if (/[1-9]\s*[~〜\-]\s*[1-9]\s*番|[＆&]|其余|其他机体|补刀组/.test(actorStr)) {
+          bundledCount++;
+          act.qualityFlag = "⚠️ 含多机合并，建议拆成单机";
+        }
+        if (/工具人|副手|副坦|任意机师|任意机体|可用.*全开/.test(`${actorStr} ${act.skills || ""} ${act.weapon || ""}`)) {
+          vagueCount++;
+        }
+      }
+    }
+    if (bundledCount > 0) qualityWarnings.push(`检测到 ${bundledCount} 条多机打包卡片`);
+    if (vagueCount > 0) qualityWarnings.push(`检测到 ${vagueCount} 处模糊措辞`);
+    const qaSummary = qualityWarnings.length
+      ? `⚠️【攻略质检提示】${qualityWarnings.join("；")}（可在第 1 步附 1 张实机战场图再点生成，获取更精准逐机走位）。\n`
+      : "";
+
     return {
       code: parsed.code || stageCode || "新关卡",
       name: parsed.name || stageName,
@@ -7560,7 +7627,7 @@ window.PlannerUpdater = (function () {
       pilotRestricted: effPilotRestr || Boolean(parsed.pilotRestricted),
       pilotRestrictionTag: effPilotTag || "",
       recommendedSupporter: parsed.recommendedSupporter || "按标签选最高星UR舰",
-      coreMechanics: illegalHeader + (parsed.coreMechanics || "已联网核实最新机制"),
+      coreMechanics: illegalHeader + qaSummary + (parsed.coreMechanics || "已联网核实最新机制"),
       deployment: validatedDeployment,
       damageCalc: Array.isArray(parsed.damageCalc) ? parsed.damageCalc : [],
       turnScripts: validatedTurns,
