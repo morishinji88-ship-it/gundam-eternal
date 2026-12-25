@@ -8704,6 +8704,15 @@ window.CloudSync = (function () {
       mutated = true;
     }
 
+    // 永久防呆：确保任何来源（旧存档/云端/补丁）的 units/pilots.tags & seriesList 必为数组，绝不触发 .includes/.slice 报错！
+    for (const u of (parsed.units || [])) {
+      if (!Array.isArray(u.tags)) { u.tags = u.tags ? [String(u.tags)] : []; mutated = true; }
+      if (u.seriesList && !Array.isArray(u.seriesList)) { u.seriesList = [String(u.seriesList)]; mutated = true; }
+    }
+    for (const p of (parsed.pilots || [])) {
+      if (p.tags && !Array.isArray(p.tags)) { p.tags = [String(p.tags)]; mutated = true; }
+    }
+
     return mutated;
   }
 
