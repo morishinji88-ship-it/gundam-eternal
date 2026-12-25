@@ -1923,6 +1923,176 @@ body.in-stage-workbench .quick-bar { display: none; }
   #toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
 }
 
+/* ==================== 游戏内同款 エターナルロード 选关网格 & 最简/平替卡片 ==================== */
+.er-grid-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 58, 138, 0.35));
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  margin-bottom: 12px;
+}
+.er-complete-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.er-grid-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.er-unachieved-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+.er-unachieved-toggle input { width: 15px; height: 15px; accent-color: #f59e0b; cursor: pointer; }
+.er-ingame-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 10px;
+}
+@media (max-width: 520px) {
+  .er-ingame-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+.er-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.er-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.7);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.22);
+}
+.er-card.diff-hard { border-color: rgba(245, 158, 11, 0.45); }
+.er-card.diff-expert { border-color: rgba(239, 68, 68, 0.42); }
+.er-card.status-done { opacity: 0.72; border-color: rgba(52, 211, 153, 0.42); }
+.er-card.status-locked { opacity: 0.65; border-style: dashed; }
+.er-card-banner {
+  position: relative;
+  height: 76px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.er-card-banner img {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.er-card-no {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  background: rgba(2, 6, 23, 0.85);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+.er-complete-stamp {
+  position: absolute;
+  bottom: 5px;
+  right: 6px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 900;
+  background: rgba(16, 185, 129, 0.92);
+  color: #022c22;
+}
+.er-status-tag {
+  position: absolute;
+  bottom: 5px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.er-status-tag.ready { background: rgba(34, 197, 94, 0.88); color: #052e16; }
+.er-status-tag.prep { background: rgba(245, 158, 11, 0.88); color: #451a03; }
+.er-status-tag.locked { background: rgba(71, 85, 105, 0.92); color: #f8fafc; }
+.er-status-tag.cleared { background: rgba(56, 189, 248, 0.88); color: #082f49; }
+.er-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #f1f5f9;
+  min-height: 32px;
+}
+.er-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+.er-back-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.minimal-clear-box {
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(6, 78, 59, 0.25));
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  margin-bottom: 10px;
+}
+.resource-sub-box {
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(30, 41, 59, 0.72));
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  margin-bottom: 10px;
+}
+
 </style>
 </head>
 <body>
@@ -2698,12 +2868,52 @@ window.SquadSubstitutionEngine = (function () {
       || null;
   }
 
+  function normalizeCatalogWeapons(catWeapons) {
+    if (!Array.isArray(catWeapons)) return [];
+    return catWeapons.map(w => {
+      const eff = String(w.effect || "");
+      const isMap = Boolean(w.isMap || w.type === "MAP" || /MAP/i.test(w.name || ""));
+      let maxR = 4;
+      if (isMap) {
+        maxR = 0;
+      } else {
+        const nums = String(w.range || "").match(/\d+/g);
+        if (nums && nums.length) maxR = Math.max(...nums.map(Number));
+      }
+      const debuffs = [];
+      if (eff && eff !== "ー") {
+        const inner = eff.match(/「([^」]+)」/);
+        debuffs.push(inner ? inner[1] : eff);
+      }
+      return {
+        name: w.name || "",
+        type: w.type || "",
+        attr: w.attr || "ビーム",
+        range: isMap ? "MAP" : (w.range || `1-${maxR}`),
+        maxRange: maxR,
+        power: Number(w.power || 0),
+        en: Number(w.en || 0),
+        effect: eff,
+        debuffs
+      };
+    });
+  }
+
+  function formatCatalogPilotSkills(catSkills) {
+    if (!Array.isArray(catSkills) || !catSkills.length) return [];
+    return catSkills.map(s => {
+      if (typeof s === "string") return s;
+      const eff = String(s.effect || "").replace(/消費SP[：:]\d+\s*\|\s*/g, "").trim();
+      return eff ? `${s.name}(${eff.slice(0, 34)})` : String(s.name || "");
+    }).filter(Boolean);
+  }
+
   function enrichStateWithOfficialDb(state) {
     const db = window.OFFICIAL_GAME8_DB || {};
     if (!state) return;
     const detailCache = (state.meta && state.meta.officialDetailsCache) || {};
 
-    // 1) 机体：优先静态深抓库（按 ID 或精准日文名/去括号基名匹配）-> 兜底全服603机目录 -> 叠加本地/云端缓存的逐页武装深抓数据
+    // 1) 机体：优先全服603机实时Game8抓包库 + 静态深抓库（拿全标签、地形適性、实时武装威力与Debuff、作品、三围与头像）
     const dbUnitByNorm = new Map();
     const stripBaseU = s => norm(String(s || "").replace(/[（(][^）)]*[）)]/g, "").replace(/#\d+/g, ""));
     if (db.units) {
@@ -2744,12 +2954,16 @@ window.SquadSubstitutionEngine = (function () {
         if (Array.isArray(rec.weapons) && rec.weapons.length) u.weapons = rec.weapons;
       }
 
-      // 全服 603 机目录兜底：任何新抽/新开发入库的机体，秒级拿全标签、作品、满级三围、射程、获取来源与头像！
       if (cat) {
         if (!u.icon && cat.icon) u.icon = cat.icon;
         if (!u.game8Url && cat.url) u.game8Url = cat.url;
         if (!u.obtain && cat.obtain) u.obtain = cat.obtain;
         if (!u.tier && cat.tier) u.tier = cat.tier;
+        if (cat.terrain && cat.terrain.length >= 5) u.terrainSuit = cat.terrain;
+        if (Array.isArray(cat.weapons) && cat.weapons.length) {
+          const normW = normalizeCatalogWeapons(cat.weapons);
+          if (normW.length && (!Array.isArray(u.weapons) || !u.weapons.length)) u.weapons = normW;
+        }
         if (Array.isArray(cat.tags) && cat.tags.length) {
           const merged = new Set([...(u.tags || []), ...cat.tags]);
           if (merged.has("宇宙世紀シリーズ")) merged.add("宇宙世紀");
@@ -2776,7 +2990,6 @@ window.SquadSubstitutionEngine = (function () {
         if (cat.hints && cat.hints.length) u.catalogHints = cat.hints;
       }
 
-      // 叠加 0 元直连 Game8 详情页缓存（新入库机体自动抓取的精准武装威力与デバフ！）
       if (cached) {
         if (cached.icon && !u.icon) u.icon = cached.icon;
         if (Array.isArray(cached.tags) && cached.tags.length) {
@@ -2795,7 +3008,7 @@ window.SquadSubstitutionEngine = (function () {
       u._needsDetailEnrich = Boolean(u.game8Url && (!u.weapons || !u.weapons.length));
     }
 
-    // 2) 机师：静态深抓库 -> 全服 593 机师目录 -> 详情缓存
+    // 2) 机师：真实 Game8 角色页面抓取数据（tags / skills / abilities / stats / csBonus / supAtk / supDef）全面覆盖旧版缺漏（如クェス等）
     for (const p of (state.pilots || [])) {
       const rec = (db.pilots && db.pilots[p.id]) || null;
       const cat = findCatalogPilot(p.name, p.rarity);
@@ -2823,7 +3036,32 @@ window.SquadSubstitutionEngine = (function () {
       if (cat) {
         if (!p.icon && cat.icon) p.icon = cat.icon;
         if (!p.game8Url && cat.url) p.game8Url = cat.url;
-        if (cat.spec && /CS2回/i.test(cat.spec) && p.csBonus == null) p.csBonus = 1;
+        if (Array.isArray(cat.tags) && cat.tags.length) {
+          p.tags = Array.from(new Set([...(p.tags || []), ...cat.tags]));
+        }
+        if (Array.isArray(cat.series) && cat.series.length && (!p.series || p.series === "OTHER")) {
+          const mappedS = SERIES_JP_TO_CODE[cat.series[0]];
+          if (mappedS) p.series = mappedS;
+        }
+        if (cat.stats) {
+          if (cat.stats.shoot) p.shoot = cat.stats.shoot;
+          if (cat.stats.melee) p.melee = cat.stats.melee;
+          if (cat.stats.awake) p.awake = cat.stats.awake;
+          if (cat.stats.guard) p.guard = cat.stats.guard;
+          if (cat.stats.react) p.react = cat.stats.react;
+        }
+        if (Array.isArray(cat.skills) && cat.skills.length) {
+          const formatted = formatCatalogPilotSkills(cat.skills);
+          if (formatted.length) {
+            p.skillList = formatted;
+            if (!p.skills || /暂无|null|逆夏|补位/.test(p.skills)) p.skills = formatted.join(" / ");
+          }
+        }
+        if (Array.isArray(cat.abilities) && cat.abilities.length) p.abilities = cat.abilities;
+        if (cat.csBonus != null && cat.csBonus > 0) p.csBonus = Math.max(p.csBonus || 0, cat.csBonus > 1 ? 1 : cat.csBonus);
+        if (cat.supAtk != null && cat.supAtk > 0) p.supAtk = Math.max(p.supAtk || 0, cat.supAtk);
+        if (cat.supDef != null && cat.supDef > 0) p.supDef = Math.max(p.supDef || 0, cat.supDef);
+        if (cat.spec && /CS2回/i.test(cat.spec) && !p.csBonus) p.csBonus = 1;
         if (cat.notes && cat.notes.length) {
           p.catalogNotes = cat.notes;
           const ns = cat.notes.join(" ");
@@ -2842,7 +3080,7 @@ window.SquadSubstitutionEngine = (function () {
       p._needsDetailEnrich = Boolean(p.game8Url && (!p.tags || !p.tags.length || !p.skillList || !p.skillList.length));
     }
 
-    // 3) 支援舰：优先保留 v25 实拍核验数据（含多标签 & 准确 HP/EN回復），缺省再由静态深抓库与全服90舰目录兜底
+    // 3) 支援舰：合并实拍与全服 Game8 技能摘要
     for (const s of (state.supporters || [])) {
       const rec = (db.supporters && db.supporters[s.id]) || null;
       const cat = findCatalogSupporter(s.name);
@@ -2857,6 +3095,8 @@ window.SquadSubstitutionEngine = (function () {
         if (!s.icon && cat.icon) s.icon = cat.icon;
         if (!s.game8Url && cat.url) s.game8Url = cat.url;
         if (!s.officialTag && cat.targetTag) { s.officialTag = cat.targetTag; s.tag = cat.targetTag; }
+        if (cat.skillEffect) s.skillEffect = cat.skillEffect;
+        if (cat.skill && !s.supportSkill) s.supportSkill = cat.skill;
         if (!s.supportSkill && cat.notes && cat.notes.length) {
           const ns = cat.notes.join(" ");
           s.supportSkill = /ENを\d+%回復/.test(ns) ? "EN回復" : (/HPを\d+%回復/.test(ns) ? "HP回復" : "HP回復");
@@ -2864,29 +3104,65 @@ window.SquadSubstitutionEngine = (function () {
       }
     }
 
-    // 4) 永恒之路关卡：注入官方缩略图与 Game8 攻略页链接
-    if (db.stages) {
-      for (const st of (state.stages || [])) {
+    // 4) 永恒之路关卡：优先注入实时同步的 Game8 94关官方数据（地形/推奨戦闘力/攻略ポイント/開発推奨/头像/攻略链接）
+    const catErById = new Map(((_fullCatalog && _fullCatalog.eternalRoad) || []).map(e => [e.id, e]));
+    for (const st of (state.stages || [])) {
+      const eCat = catErById.get(st.id);
+      if (eCat) {
+        if (eCat.icon) st.icon = eCat.icon;
+        if (eCat.url) st.game8Url = eCat.url;
+        if (eCat.terrain) st.terrain = eCat.terrain;
+        if (eCat.power) st.recommendedPower = eCat.power;
+        if (Array.isArray(eCat.mechanics) && eCat.mechanics.length) st.game8Mechanics = eCat.mechanics;
+        if (Array.isArray(eCat.devUnits) && eCat.devUnits.length) st.game8DevUnits = eCat.devUnits;
+        if (Array.isArray(eCat.recommendedUnits) && eCat.recommendedUnits.length) st.game8RecUnits = eCat.recommendedUnits;
+        if (eCat.recommendedCompTitle) st.game8CompTitle = eCat.recommendedCompTitle;
+      } else if (db.stages) {
         const m = String(st.code || "").match(/(HARD|EXPERT)\s*No\.?\s*(\d+)/i);
-        if (!m) continue;
-        const diffKey = m[1].toUpperCase();
-        const numKey = String(Number(m[2]));
-        const sRec = db.stages[diffKey] && db.stages[diffKey][numKey];
-        if (sRec) {
-          if (sRec.icon) st.icon = sRec.icon;
-          if (sRec.url) st.game8Url = sRec.url;
+        if (m) {
+          const sRec = db.stages[m[1].toUpperCase()] && db.stages[m[1].toUpperCase()][String(Number(m[2]))];
+          if (sRec) {
+            if (sRec.icon) st.icon = sRec.icon;
+            if (sRec.url) st.game8Url = sRec.url;
+          }
         }
       }
     }
   }
 
-  // 判断某台机体是否合法参加该关卡
+  // 严格校验地形適性（5位数组：[0]宇宙 [1]空中 [2]地上 [3]水上 [4]水中）：
+  // 彻底杜绝 グラブロ(TB)(ーーーー◯) / ドッゴーラ(◯◯ーー◯) 这种 地上=ー 机体被塞进水陸陆地首发位导致「出撃不可」！
+  function isTerrainCompatible(terrainSuit, stageTerrain) {
+    if (!stageTerrain || !terrainSuit || terrainSuit.length < 5) return true;
+    const t = String(stageTerrain);
+    const [space, air, ground, surface, water] = terrainSuit;
+    const ok = c => Boolean(c && c !== "ー" && c !== "-");
+    if (t.includes("水陸")) {
+      // 水陸关卡至少 地上 可站桩出击，才不会出现栈桥/陆地出发点出击不可！
+      return ok(ground);
+    }
+    if (t.includes("水中")) {
+      return ok(water) || ok(surface);
+    }
+    if (t.includes("宇宙") && !t.includes("地上")) {
+      return ok(space);
+    }
+    if (t.includes("空中") && !t.includes("地上")) {
+      return ok(air);
+    }
+    if (t.includes("地上") && !t.includes("宇宙")) {
+      return ok(ground) || ok(air);
+    }
+    return true;
+  }
+
+  // 判断某台机体是否合法参加该关卡（系列/标签 + 地形適性双重拦截！）
   function isUnitLegal(unit, stage) {
+    if (!isTerrainCompatible(unit && (unit.terrainSuit || unit.terrain), stage && stage.terrain)) return false;
     if (!stage || stage.restrictionType === "none" || !stage.restrictionValue) return true;
     const rv = stage.restrictionValue;
     if (stage.restrictionType === "series") {
       if (unit.series === rv) return true;
-      // 同步兼容 Game8 官方多作品归属（例如 オーヴェロン 同时属于 ZZ 和 ヴァルプルギス！）
       if (Array.isArray(unit.seriesList)) {
         for (const sJp of unit.seriesList) {
           if (SERIES_JP_TO_CODE[sJp] === rv) return true;
@@ -3652,6 +3928,7 @@ window.SquadSubstitutionEngine = (function () {
   const TIER_SCORE = { SS: 45, S: 36, A: 26, B: 18, C: 10, D: 4 };
 
   function isCatalogUnitLegalForStage(cu, stage) {
+    if (!isTerrainCompatible(cu && cu.terrain, stage && stage.terrain)) return false;
     if (!stage || stage.restrictionType === "none" || !stage.restrictionValue) return true;
     const rv = stage.restrictionValue;
     if (stage.restrictionType === "series") {
@@ -3877,6 +4154,243 @@ window.SquadSubstitutionEngine = (function () {
     };
   }
 
+  // ==================== ⚡ 最简/少机通关方案 + 🛠️ 资源平替决策 + 🎮 全关通用逐手卡自动生成 ====================
+  function buildMinimalClearPlan(state, stage, dual) {
+    const isHard = stage.diff === "HARD";
+    const sq1 = (dual && dual.squad1 && dual.squad1.activePlan) ? dual.squad1.activePlan : null;
+    const sq2 = (dual && dual.squad2 && dual.squad2.activePlan) ? dual.squad2.activePlan : null;
+    const allSlots = [...(sq1 ? sq1.slots : []), ...(sq2 ? sq2.slots : [])].filter(s => s && s.unit);
+    const ownedSlots = allSlots.filter(s => !s.unit.isDevFiller);
+
+    // 挑选「最少机核心组合」：优先高星主C（有CS/アタックバースト的机师）+ 1名防御减半/属性易伤破甲手 + 必要时1盾
+    const carries = ownedSlots
+      .filter(s => s.unit.role === "攻击" || (s.unit.rarity === "UR" || s.unit.rarity === "ULT" || s.unit.rarity === "SSR_SP"))
+      .sort((a, b) => (b.combat.rawDmgIndex || 0) - (a.combat.rawDmgIndex || 0));
+    const breakers = ownedSlots
+      .filter(s => (s.combat.wp.defDownPct >= 20 || s.combat.wp.beamVulnPct >= 20 || s.combat.wp.physVulnPct >= 20 || s.unit.role === "支援"))
+      .sort((a, b) => ((b.combat.wp.defDownPct + b.combat.wp.beamVulnPct) - (a.combat.wp.defDownPct + a.combat.wp.beamVulnPct)));
+    const tanks = ownedSlots.filter(s => s.unit.role === "耐久");
+
+    const coreList = [];
+    const pickedIds = new Set();
+    const pushSlot = (s, tag) => {
+      if (s && !pickedIds.has(s.unit.id)) {
+        pickedIds.add(s.unit.id);
+        coreList.push({ ...s, minRoleTag: tag });
+      }
+    };
+
+    if (carries[0]) pushSlot(carries[0], isHard ? "单核/双核主C" : "主力爆发C");
+    if (breakers[0]) pushSlot(breakers[0], "破防/易伤援攻");
+    if (!isHard && carries[1]) pushSlot(carries[1], "2号收割C");
+    if (isHard && coreList.length < 2 && ownedSlots[1]) pushSlot(ownedSlots[1], "副输出/清杂");
+    if (!isHard && tanks[0] && coreList.length < 4) pushSlot(tanks[0], "2次援防前排");
+
+    const powerNum = Number(String(stage.recommendedPower || "").replace(/[^\d]/g, "")) || (isHard ? 200000 : 290000);
+    const highCarryCount = ownedSlots.filter(s => (s.unit.lv >= 90 && (s.unit.rarity === "UR" || s.unit.rarity === "ULT" || s.unit.rarity === "SSR_SP" || s.unit.stars >= 3))).length;
+    const minNeeded = isHard ? (highCarryCount >= 2 ? "1~3 台核心机即可（HARD 可少人甚至单/双机速通，不必强凑10机！）" : "2~4 台主力 + 援护即可") : (highCarryCount >= 4 ? "3~5 台高配主力可压回合速杀（或按下方10机稳过）" : "需善用 2 队破甲 + 援防全员站位");
+
+    const stageKw = encodeURIComponent(`Gジェネ エターナル ${stage.name} ${stage.diff === "HARD" ? "ハード" : "エキスパート"} 少人数 OR 攻略`);
+    const ytUrl = `https://www.youtube.com/results?search_query=${stageKw}`;
+    const g8Url = stage.game8Url || "https://game8.jp/ggene-eternal/684522";
+    const mechanics = (stage.game8Mechanics && stage.game8Mechanics.length)
+      ? stage.game8Mechanics
+      : (stage.coreMechanics ? [stage.coreMechanics] : []);
+
+    return {
+      isHard,
+      powerNum,
+      minNeeded,
+      coreList,
+      ship: sq1 ? sq1.supporter : null,
+      mechanics,
+      ytUrl,
+      g8Url
+    };
+  }
+
+  function buildResourceUpgradePlan(state, stage, dual) {
+    const meta = state.meta || {};
+    const bullets = [];
+    const legalOwned = (state.units || []).filter(u => isUnitLegal(u, stage));
+    const readyHigh = legalOwned.filter(u => u.lv >= 90);
+    const rW = r => ({ UR: 4, ULT: 3.5, SSR_SP: 3, SSR: 2 }[r] || 1);
+    const lowLvOwned = legalOwned
+      .filter(u => u.lv < 90)
+      .sort((a, b) => (rW(b.rarity) * 20 + b.stars * 8 + b.lv) - (rW(a.rarity) * 20 + a.stars * 8 + a.lv));
+    const zeroStarUms = legalOwned.filter(u => u.rarity === "UR" && u.stars === 0);
+
+    if (readyHigh.length > 0) {
+      bullets.push(`✅ **0 成本直接上场（已满级高练）**：${readyHigh.slice(0, 4).map(u => `「${u.name}」LV${u.lv} ${u.stars}★`).join("、")}，直接配 CS/攻爆 UR 机师即可先手试打，先不用乱花突破材料！`);
+    }
+    if (lowLvOwned.length > 0) {
+      const topUp = lowLvOwned.slice(0, 3);
+      bullets.push(`⬆️ **仓库已有低练对口机体（仅需喂经验书/武装书即可平替上位）**：${topUp.map(u => `「${u.name}」(${u.rarity} LV${u.lv} ${u.stars}★)`).join("、")} — 拉到 LV90、主力武装升至 LV4 即可替代缺口位。`);
+    }
+    if (meta.spUnitChips > 0 || meta.spPilotBadges > 0) {
+      const spCands = legalOwned.filter(u => u.rarity === "SSR" && u.stars >= 2).slice(0, 2);
+      if (spCands.length) {
+        bullets.push(`🧬 **你有 ${meta.spUnitChips || 0} 个 SP 化芯片 / ${meta.spPilotBadges || 0} 个机师 SP 徽章**：若卡数值线，优先给已高星对口 SSR（${spCands.map(u => `「${u.name}」`).join("、")}）或缺少的好用 SR 机师做 SP 化直接解锁 LV100 面板+第2/3主动技能！`);
+      }
+    }
+    if (zeroStarUms.length > 0 && (meta.urLimitBreakParts || 0) > 0) {
+      bullets.push(`🔧 **UR 突破パーツ（你有 ${meta.urLimitBreakParts} 个 / 武装UR零件 ${meta.weaponUrParts || 0} 个）**：本关可用 0★ UR「${zeroStarUms[0].name}」，仅当差 1 刀斩杀时再考虑 0★→1★（+20% 面板）或 EX 武装升满。`);
+    }
+    // 检查开发图纸库存（devSsrProgress）
+    const devMatch = (state.devSsrProgress || []).filter(d => d.stars < 3 && (
+      stage.restrictionType === "series" ? d.series === stage.restrictionValue : true
+    )).slice(0, 3);
+    if (devMatch.length > 0) {
+      bullets.push(`📐 **可零抽直接开发的 SSR 蓝图对策（你仓库已有进度）**：${devMatch.map(d => `「${d.name}」(${d.stars}★·图${d.blueprints || 0})`).join("、")} — 缺位直接开发 1 台拉到 LV90 即可做全开发成就+高练平替！`);
+    } else if (Array.isArray(stage.game8DevUnits) && stage.game8DevUnits.length) {
+      bullets.push(`🏭 **Game8 推荐免费开发/配布对策机**：${stage.game8DevUnits.slice(0, 4).join("、")}（缺位随时可在主线/活动开发入手）。`);
+    }
+    return bullets;
+  }
+
+  function synthesizeTurnScripts(state, stage, dual) {
+    const sq1 = (dual && dual.squad1 && dual.squad1.activePlan) ? dual.squad1.activePlan : null;
+    const sq2 = (dual && dual.squad2 && dual.squad2.activePlan) ? dual.squad2.activePlan : null;
+    const minPlan = buildMinimalClearPlan(state, stage, dual);
+    const s1 = (sq1 && sq1.slots) || [];
+    const s2 = (sq2 && sq2.slots) || [];
+    const all = [...s1, ...s2].filter(Boolean);
+    if (!all.length) return [];
+
+    const fmtActor = (s, prefix) => `${prefix} ${s.unit.name} / ${s.pilot ? s.pilot.name : "任意合法机师"}`;
+    const bestWpnDesc = (s) => {
+      const wpns = Array.isArray(s.unit.weapons) ? s.unit.weapons.filter(w => w && w.range !== "MAP") : [];
+      const sorted = wpns.sort((a, b) => (b.power || 0) - (a.power || 0));
+      const w = sorted[0];
+      if (!w) return "主力高威力射程武装";
+      return `${w.name}（${w.attr || ""}·射程${w.range || ("1-" + (w.maxRange || 4))}·威${w.power || "?"}${w.debuffs && w.debuffs.length ? "·" + w.debuffs[0] : ""}）`;
+    };
+    const pSkillsStr = (s) => (s.pilot && Array.isArray(s.pilot.skillList) && s.pilot.skillList.length)
+      ? s.pilot.skillList.slice(0, 2).join(" ＋ ")
+      : ((s.pilot && s.pilot.skills) || "アタックバースト / スウェー（按需）");
+
+    const preSkills1 = [];
+    if (sq1 && sq1.supporter) {
+      preSkills1.push({
+        actor: `1部隊支援艦 ${sq1.supporter.name}`,
+        skill: `${sq1.supporter.supportSkill || "HP回復"}（T1 保留到反击残血或缺蓝再开）`,
+        purpose: "开局先保留支援舰技能，等第1轮接敌或第2回合集中续航！",
+        isShip: true
+      });
+    }
+    const breakers = all.filter(s => s.combat.wp.defDownPct >= 20 || s.unit.role === "支援").slice(0, 2);
+    const carries = all.filter(s => s.unit.role === "攻击").slice(0, 3);
+    const tanks = all.filter(s => s.unit.role === "耐久").slice(0, 2);
+
+    for (const c of carries.slice(0, 2)) {
+      if (/ハイスピード|EN|バースト/.test(pSkillsStr(c))) {
+        preSkills1.push({
+          actor: fmtActor(c, `${s1.includes(c) ? "1部隊" : "2部隊"}-${c.slotNum}番`),
+          skill: pSkillsStr(c),
+          purpose: "主C先开增益/省蓝，准备踩低血小怪触发 Chance Step 推进！",
+          isShip: false
+        });
+      }
+    }
+
+    const t1Actions = [];
+    let hand = 1;
+    for (const br of breakers) {
+      t1Actions.push({
+        order: `${hand++}手`,
+        actionType: "move_attack",
+        actor: fmtActor(br, `${s1.includes(br) ? "1部隊" : "2部隊"}-${br.slotNum}番`),
+        moveDir: "前压",
+        move: "利用最大射程白嫖前排精英或高血目标",
+        skills: pSkillsStr(br),
+        target: "前排高威胁目标 / BOSS（先上 Debuff）",
+        weapon: bestWpnDesc(br),
+        supportToggle: "OFF",
+        supportSetting: "上破防/易伤 Debuff 时先关队友援攻避免浪费主力再动次数",
+        result: br.combat.wp.defDownPct ? `挂上 防御-${br.combat.wp.defDownPct}% / 易伤，为主C铺平斩杀线` : "削血兼破盾"
+      });
+    }
+    for (const c of carries) {
+      t1Actions.push({
+        order: `${hand++}手`,
+        actionType: "move_attack",
+        actor: fmtActor(c, `${s1.includes(c) ? "1部隊" : "2部隊"}-${c.slotNum}番`),
+        moveDir: "突击",
+        move: "先秒残血/一击必杀小怪触发 CS 再动，第2动合击已挂破防的主目标",
+        skills: pSkillsStr(c),
+        target: "1动清杂刷CS → 2动集火已破防高血目标",
+        weapon: bestWpnDesc(c),
+        supportToggle: "ON",
+        supportSetting: "集火红光精英/BOSS时开启支援攻撃拉满联动爆发！",
+        result: "触发 CS 再动 ＋ 击破核心敌机"
+      });
+    }
+    for (const tk of tanks) {
+      t1Actions.push({
+        order: `${hand++}手`,
+        actionType: "move_attack",
+        actor: fmtActor(tk, `${s1.includes(tk) ? "1部隊" : "2部隊"}-${tk.slotNum}番`),
+        moveDir: "护卫",
+        move: "贴近主C身旁并站在敌方 BOSS/MAP 火力边界内",
+        skills: "フォースガード / 支援防御保留",
+        target: "安全射程补刀或原地待机开启支援防御",
+        weapon: bestWpnDesc(tk),
+        supportToggle: "ON",
+        result: `开启 ${tk.combat.pk.supDef || 1} 次支援防御保住主C反击存活`
+      });
+    }
+
+    const mechHint = minPlan.mechanics.length ? minPlan.mechanics.join("；") : "集中火力先拔除BOSS与援防机，注意走位勿多人同时站进敌方MAP武器范围。";
+
+    return [
+      {
+        turn: `Turn 1（按当前 100% 合法阵容自动编排 · ${minPlan.isHard ? "推荐可用前 2~3 主力少机速推！" : "双队破甲联动推进"}）`,
+        enPlan: `关键要点：${mechHint}`,
+        preSkills: preSkills1,
+        actions: t1Actions
+      },
+      {
+        turn: "Turn 2（支援舰回血/回蓝续航 ＋ 处理第 2 回合增援与残余精英）",
+        enPlan: "回合初先检查主C血量与EN：若接近半血或见底，立即开支援舰 HP回復 / EN回復！第2回合起全军收割残余并留意新刷增援位置。",
+        preSkills: sq2 && sq2.supporter ? [{
+          actor: `2部隊支援艦 ${sq2.supporter.name}`,
+          skill: sq2.supporter.supportSkill || "HP回復",
+          purpose: "1EP反击吃伤害后回满主力状态继续收割",
+          isShip: true
+        }] : [],
+        actions: carries.slice(0, 2).map((c, idx) => ({
+          order: `${idx + 1}手`,
+          actionType: "move_attack",
+          actor: fmtActor(c, `${s1.includes(c) ? "1部隊" : "2部隊"}-${c.slotNum}番`),
+          moveDir: "收割",
+          move: "先由支援机续上 1 轮破防/降攻，再由主力连动清场",
+          skills: "ロックオン / ENチャージ（按需补命中与蓝）",
+          target: "BOSS / Turn 2 增援高威胁单位",
+          weapon: bestWpnDesc(c),
+          supportToggle: "ON",
+          result: "压低 BOSS 血线至斩杀区间 / 清光增援"
+        }))
+      },
+      {
+        turn: "Turn 3（最终集火斩杀收尾 · 全员存活拿 COMPLETE）",
+        enPlan: "第 3 回合集中所有剩余 SP 技能（スウェー必闪 / アタックバースト）稳妥收尾，保证无人阵亡（全达成生存条件）。",
+        preSkills: [],
+        actions: carries.slice(0, 2).map((c, idx) => ({
+          order: `${idx + 1}手`,
+          actionType: "move_attack",
+          actor: fmtActor(c, `${s1.includes(c) ? "1部隊" : "2部隊"}-${c.slotNum}番`),
+          moveDir: "总攻",
+          move: "站位分散防反手MAP，集中全力击破最后目标",
+          skills: "全攻爆发（スウェー防反击暴毙）",
+          target: "残存 BOSS / 末机",
+          weapon: bestWpnDesc(c),
+          supportToggle: "ON",
+          result: "STAGE CLEAR / 达成通关！"
+        }))
+      }
+    ];
+  }
+
   return {
     setFullCatalog,
     getFullCatalog,
@@ -3895,6 +4409,9 @@ window.SquadSubstitutionEngine = (function () {
     compareHomeworkAgainstBox,
     recommendUnownedForStage,
     detectNewReleaseUnlocks,
+    buildMinimalClearPlan,
+    buildResourceUpgradePlan,
+    synthesizeTurnScripts,
     buildAiPromptFromPlan,
     buildDualAiPrompt
   };
@@ -3906,13 +4423,13 @@ window.V25_SUPPORTER_ROSTER_SYNC = {"syncedAt":"2026-12-25","supporters":[{"id":
 window.INITIAL_GAME_DATA = {
   meta: {
     playerName: "指挥官",
-    lastUpdated: "2026-12-21",
-    snapshotVersion: "2026-12-21-mumu-complete",
+    lastUpdated: "2026-12-25",
+    snapshotVersion: "2026-12-25-v26",
     unitBoxUsed: 1533,
     unitBoxMax: 1650,
     supporterBoxUsed: 42,
     supporterBoxMax: 120,
-    eternalRoadCleared: 69,
+    eternalRoadCleared: 70,
     eternalRoadTotal: 94,
     urLimitBreakParts: 2,
     urSupporterLbParts: 1,
@@ -4129,10 +4646,10 @@ window.INITIAL_GAME_DATA = {
   stages: [
     // --- 剩余 5 个未通 HARD（含解锁对应 EXPERT 的前置） ---
     {
-      id: "H17", code: "HARD No.17", diff: "HARD", name: "水中用／ベテラン（解锁 EX26）",
-      templateVersion: 25,
+      id: "H17", code: "HARD No.17", diff: "HARD", name: "水中用／ベテラン（已通关 ✅ · EX26已解锁）",
+      templateVersion: 26,
       restrictionType: "tag", restrictionValue: "水中用", pilotRestricted: true, pilotRestrictionTag: "ベテラン",
-      terrain: "水陸", status: "todo", phase: 1, recommendedSupporter: "1部隊：ビンセント・パイク＆スパルタン(水中用/空中用+25%·HP回復，覆盖全队5/5！) / 2部隊：アンドリュー・バルトフェルド(2★·大型機+33%·HP回復) 或 ドレン＆ムサイ(1★·0079+22%·EN回復)",
+      terrain: "水陸", status: "done", phase: 1, recommendedSupporter: "1部隊：ビンセント・パイク＆スパルタン(水中用/空中用+25%·HP回復) / 2部隊：アンドリュー・バルトフェルド(2★)",
       mapImages: [
         { label: "上半区（1部隊右・2部隊左・北側2機）", url: "https://img.game8.jp/11892224/2d4b721a88b6611e1e7cf68ded637e88.webp/show" },
         { label: "下半区（南側桟橋・水域・最下BOSS シャンブロ）", url: "https://img.game8.jp/11892229/356c246343004ab51c3fe523ebde0243.webp/show" }
@@ -4951,15 +5468,15 @@ window.INITIAL_GAME_DATA = {
       steps: ["你 00 系 UR 星数极高，点右上角『🌐 联网更新本关攻略』立即可出 10 机碾压逐手脚本！"]
     },
     {
-      id: "E26", code: "EXPERT No.26", diff: "EXPERT", name: "水中用（先通 HARD No.17 解锁）",
+      id: "E26", code: "EXPERT No.26", diff: "EXPERT", name: "水中用（HARD No.17 已通关 · 已解锁！）",
       restrictionType: "tag", restrictionValue: "水中用", pilotRestricted: false,
-      terrain: "水中/地上", status: "locked", phase: 4, recommendedSupporter: "クローディア・ペール / スメラギ・李・ノリエガ(1★)",
+      terrain: "水中", status: "todo", phase: 2, recommendedSupporter: "クローディア・ペール / スメラギ・李・ノリエガ(1★)",
       missions: [
         { text: "開発ユニット/その他ユニットのみでクリア", done: false },
         { text: "生存数10体でクリア", done: false }
       ],
-      coreMechanics: "锁定中 🔒（需先通关 HARD No.17『水中用／ベテラン』解锁）！解锁后为「水中用」标签限制，不限机师。",
-      steps: ["先打通 HARD No.17『水中用／ベテラン』解锁，再查水中用开发机阵容与アカハナ首回合点杀轴。"]
+      coreMechanics: "HARD No.17 已通关 ✅，本关正式解锁！限制「水中用」标签（不限机师），你已拥有 3★『ガンキャノン・アクア』『アトラスガンダム』『ドッゴーラ』与『シャンブロ』+ 顶配跨系机师，点开下方最简方案或全军10机轴即可推进！",
+      steps: ["利用『ガンキャノン・アクア』『アトラスガンダム』高练水中阵容配合跨系スウェー/アタックバースト UR 机师推进。"]
     },
     {
       id: "E29", code: "EXPERT No.29", diff: "EXPERT", name: "試作機",
@@ -5131,11 +5648,17 @@ window.INITIAL_GAME_DATA = {
 
   // 6.5 当期最新活动实时看板（通过 Gemini + Google Search 一键联网刷新，自动替换过期活动！）
   liveEventsMeta: {
-    lastFetchedAt: "",
+    lastFetchedAt: "2026-12-25 11:30 · Game8同步",
+    lastSyncedAtMs: Date.parse("2026-12-25T11:30:00+08:00"),
     isFierceEnemyActive: false,
-    summary: "尚未同步今日最新活动：点击上方「🌐 联网刷新当期活动」，程序会自动实时搜索日服攻略站当前正在举办的活动与卡池，并自动更新你的每日清单！",
-    activeEvents: [],
-    sources: []
+    summary: "今日重点：新开放「制圧戦イベント」（~3/31）、「憎悪の螺旋イベント」（~4/30），优先清 12/31 截止的「大規模攻略戦イベントvol.3」与「強敵襲来 特務モード」（~1/12）。",
+    activeEvents: [
+      { name: "大規模攻略戦イベントvol.3", type: "大規模攻略戦", endDate: "〜2026/12/31 11:29", priority: "S 必刷（即将截止）", whatToDo: "优先清空剩余活动奖励与限定开发/角色素材" },
+      { name: "制圧戦イベント", type: "制圧戦", endDate: "〜2027/03/31 10:59", priority: "A 推荐", whatToDo: "推进制圧戦关卡、收集制圧メダル兑换ユニコーンガンダム（光の結晶体）等報酬" },
+      { name: "強敵襲来 特務モード", type: "特務モード", endDate: "〜2027/01/12 11:59", priority: "A 挑战", whatToDo: "完成限定条件挑战拿報酬（注：特務モード不适用每日6次常规强敌Skip）" },
+      { name: "憎悪の螺旋イベント", type: "ストーリー/高難度", endDate: "〜2027/04/30 11:59", priority: "A 推荐", whatToDo: "12/23 新开放活动，按体力自然推进" }
+    ],
+    sources: [{ title: "Game8 攻略TOP", url: "https://game8.jp/ggene-eternal" }]
   },
 
   // 7. 活动关卡自定义攻略库（支持一键联网新建任何当期新活动本）
@@ -5974,7 +6497,7 @@ window.PlannerUpdater = (function () {
     }
   }
 
-  // 通过支持 CORS 的公开只读网页正文接口（r.jina.ai）直接拉取日服攻略站 Markdown
+  // 抓取日服攻略站正文：多代理自适应兜底（避开 r.jina.ai 401 限流，自动尝试 allorigins / corsproxy / r.jina.ai）
   async function fetchWikiMarkdown(targetUrl, forceRefresh = false) {
     const cleanUrl = String(targetUrl || "").trim();
     if (!/^https?:\/\//i.test(cleanUrl)) throw new Error("攻略链接必须以 http:// 或 https:// 开头");
@@ -5983,33 +6506,48 @@ window.PlannerUpdater = (function () {
       return _game8IndexCache.markdown;
     }
 
-    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
-    try {
-      const res = await fetch(`https://r.jina.ai/${cleanUrl}`, {
-        method: "GET",
-        headers: { "Accept": "text/plain, text/markdown;q=0.9, */*;q=0.8" },
-        signal: controller ? controller.signal : undefined
-      });
-      if (!res.ok) {
-        throw new Error(`抓取攻略站失败 (HTTP ${res.status}): ${cleanUrl}`);
+    const candidates = [
+      { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(cleanUrl)}`, isHtml: true },
+      { url: `https://corsproxy.io/?${encodeURIComponent(cleanUrl)}`, isHtml: true },
+      { url: `https://r.jina.ai/${cleanUrl}`, isHtml: false }
+    ];
+
+    let lastErr = null;
+    for (const c of candidates) {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 14000) : null;
+      try {
+        const res = await fetch(c.url, { method: "GET", signal: controller ? controller.signal : undefined });
+        if (!res.ok) {
+          lastErr = new Error(`HTTP ${res.status}`);
+          continue;
+        }
+        let text = await res.text();
+        if (!text || text.length < 180) continue;
+        if (c.isHtml && /<html|<table|<body/i.test(text)) {
+          // 把 HTML 轻量转成纯文本保留换行与链接文本，供后续解析
+          text = text
+            .replace(/<script[\s\S]*?<\/script>/gi, " ")
+            .replace(/<style[\s\S]*?<\/style>/gi, " ")
+            .replace(/<\/(tr|p|div|h[1-6]|li)>/gi, "\n")
+            .replace(/<br\s*\/?>/gi, "\n")
+            .replace(/<t[dh][^>]*>/gi, " | ")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&nbsp;/g, " ")
+            .replace(/&amp;/g, "&")
+            .replace(/[ \t]+/g, " ");
+        }
+        if (cleanUrl === GAME8_INDEX_URL) {
+          _game8IndexCache = { fetchedAt: Date.now(), markdown: text };
+        }
+        return text;
+      } catch (err) {
+        lastErr = err;
+      } finally {
+        if (timer) clearTimeout(timer);
       }
-      const text = await res.text();
-      if (!text || text.length < 120) {
-        throw new Error(`攻略站返回内容过短，可能正在维护: ${cleanUrl}`);
-      }
-      if (cleanUrl === GAME8_INDEX_URL) {
-        _game8IndexCache = { fetchedAt: Date.now(), markdown: text };
-      }
-      return text;
-    } catch (err) {
-      if (err && err.name === "AbortError") {
-        throw new Error(`抓取日服攻略站超时（20秒）：${cleanUrl}`);
-      }
-      throw err;
-    } finally {
-      if (timer) clearTimeout(timer);
     }
+    throw new Error(`抓取攻略站受限 (${lastErr && lastErr.message ? lastErr.message : "network"}): ${cleanUrl}`);
   }
 
   function cleanMarkdownForAi(md, maxLen = 14000) {
@@ -8265,23 +8803,54 @@ window.PlannerUpdater = (function () {
       let direct = null;
 
       try {
-        if (onProgress) onProgress("⚡ 正在直连日服 Game8 实时抓取今日当期活动与卡池（免 Google Search）...");
+        if (onProgress) onProgress("⚡ 正在同步日服 Game8 今日当期活动与卡池（免 Google Search）...");
         wikiMd = await fetchWikiMarkdown(GAME8_INDEX_URL, true);
         direct = extractGame8LiveEventsDirect(wikiMd);
       } catch (e1) {
-        if (onProgress) onProgress("⚠️ Game8 暂时不可达，自动切到 AppMedia 抓取...");
-        usedSite = "AppMedia";
-        wikiMd = await fetchWikiMarkdown(APPMEDIA_INDEX_URL, true);
-        const appDigest = cleanMarkdownForAi(wikiMd, 6000);
-        direct = {
-          wikiUpdatedAt: today,
-          isFierceEnemyActive: /強敵襲来/.test(appDigest) && !/強敵襲来\s*特務モード/.test(appDigest),
-          summary: `【AppMedia 实时同步】已拉取今日日服活动页面。`,
-          activeEvents: [],
-          suggestedDailyTasks: [],
-          sources: [{ title: "AppMedia 攻略Wiki", url: APPMEDIA_INDEX_URL }],
-          digestForAi: appDigest
-        };
+        try {
+          if (onProgress) onProgress("⚠️ 代理接口繁忙，尝试 AppMedia 实时抓取...");
+          usedSite = "AppMedia";
+          wikiMd = await fetchWikiMarkdown(APPMEDIA_INDEX_URL, true);
+          const appDigest = cleanMarkdownForAi(wikiMd, 6000);
+          direct = {
+            wikiUpdatedAt: today,
+            isFierceEnemyActive: /強敵襲来/.test(appDigest) && !/強敵襲来\s*特務モード/.test(appDigest),
+            summary: `【AppMedia 实时同步】已拉取今日日服活动页面。`,
+            activeEvents: [],
+            suggestedDailyTasks: [],
+            sources: [{ title: "AppMedia 攻略Wiki", url: APPMEDIA_INDEX_URL }],
+            digestForAi: appDigest
+          };
+        } catch (e2) {
+          // 最终 0 元零报错兜底：直接读取本仓库每日 Actions 自动从 Game8 同步回的 game8_catalog.json liveEvents！
+          const catEvs = (window.GAME8_FULL_CATALOG && Array.isArray(window.GAME8_FULL_CATALOG.liveEvents))
+            ? window.GAME8_FULL_CATALOG.liveEvents
+            : [];
+          if (catEvs.length) {
+            usedSite = "GitHub Actions Game8直抓库";
+            const mapped = catEvs.map(ev => ({
+              name: ev.name,
+              type: /特務モード/.test(ev.name) ? "特務モード" : (/強敵襲来/.test(ev.name) ? "強敵襲来" : "イベント"),
+              endDate: ev.period || "",
+              priority: /大規模|制圧戦/.test(ev.name) ? "S 必刷" : "A 推荐",
+              whatToDo: /特務モード/.test(ev.name)
+                ? "完成特務限定条件拿奖励（不适用每日6次常规强敌Skip）"
+                : `Game8 实时開催中（${ev.period || "当期"}）`
+            }));
+            const hasRegFierce = mapped.some(x => /強敵襲来/.test(x.name) && !/特務モード/.test(x.name));
+            direct = {
+              wikiUpdatedAt: today,
+              isFierceEnemyActive: hasRegFierce,
+              summary: `【Game8 每日直抓库】当前共 ${mapped.length} 项開催中活动：${mapped.map(m => m.name).join("、")}。`,
+              activeEvents: mapped,
+              suggestedDailyTasks: mapped.slice(0, 4).map(m => `推进「${m.name}」(${m.endDate || "当期"})`),
+              sources: [{ title: "Game8 攻略TOP", url: GAME8_INDEX_URL }],
+              digestForAi: JSON.stringify(mapped)
+            };
+          } else {
+            throw e2;
+          }
+        }
       }
 
       const apiKey = getApiKey();
@@ -9207,6 +9776,39 @@ window.CloudSync = (function () {
       mutated = true;
     }
 
+    // v26 全架构同步：H17 水中用标为已通关 ✅ + 解锁 E26 + 70/94 + 清除同 ID 冗余机体
+    if ((parsed.meta.erFixVersion || 0) < 26) {
+      const initStageMap = new Map(window.INITIAL_GAME_DATA.stages.map(s => [s.id, s]));
+      const h17Cur = (parsed.stages || []).find(s => s.id === "H17");
+      const h17Tpl = initStageMap.get("H17");
+      if (h17Cur && h17Tpl) {
+        h17Cur.status = "done";
+        h17Cur.name = h17Tpl.name;
+        h17Cur.templateVersion = 26;
+      }
+      const e26Cur = (parsed.stages || []).find(s => s.id === "E26");
+      const e26Tpl = initStageMap.get("E26");
+      if (e26Cur && e26Tpl && e26Cur.status === "locked") {
+        e26Cur.status = "todo";
+        e26Cur.name = e26Tpl.name;
+        e26Cur.terrain = e26Tpl.terrain;
+        e26Cur.coreMechanics = e26Tpl.coreMechanics;
+        e26Cur.steps = deepClone(e26Tpl.steps || []);
+      }
+      if (parsed.meta.eternalRoadCleared < 70) parsed.meta.eternalRoadCleared = 70;
+      if (window.INITIAL_GAME_DATA.liveEventsMeta && (!parsed.liveEventsMeta || !parsed.liveEventsMeta.lastFetchedAt || /2026-12-21/.test(parsed.liveEventsMeta.lastFetchedAt))) {
+        parsed.liveEventsMeta = deepClone(window.INITIAL_GAME_DATA.liveEventsMeta);
+      }
+      const seenUids = new Set();
+      parsed.units = (parsed.units || []).filter(u => {
+        if (!u || !u.id || seenUids.has(u.id)) return false;
+        seenUids.add(u.id);
+        return true;
+      });
+      parsed.meta.erFixVersion = 26;
+      mutated = true;
+    }
+
     // 永久防呆：确保任何来源（旧存档/云端/补丁）的 units/pilots.tags & seriesList 必为数组，绝不触发 .includes/.slice 报错！
     for (const u of (parsed.units || [])) {
       if (!Array.isArray(u.tags)) { u.tags = u.tags ? [String(u.tags)] : []; mutated = true; }
@@ -9223,7 +9825,9 @@ window.CloudSync = (function () {
   if (window.SquadSubstitutionEngine) window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
   let activeTab = "dashboard";
   let stageFilter = "all";
-  let selectedStageId = "H17";
+  let erHideCompleted = true; // 游戏内「未達成」默认勾选
+  let stageBrowseMode = "grid"; // "grid"（默认仿游戏选关网格）| "detail"（单关作战台）
+  let selectedStageId = "H24";
   let stageWorkbenchTab = "plan"; // plan | play | calc
   let playTurnIdx = 0;
   let checkedActionKeys = {};
@@ -9422,18 +10026,15 @@ window.CloudSync = (function () {
     return rarityWeight(u.rarity) * 20 + (u.lv / 100) * 35 + u.stars * 12;
   }
 
-  // 严格 4 维核验评估：绝不瞎吹 100%！明确区分「已核实数据」与「未核实缺口（机体数/机师数/武装等级）」
+  // 严格 4 维核验评估：统一调用 SquadSubstitutionEngine（含多作品归属 + 地形適性 + 机师标签严格校验！）
   function evaluateStage(stage) {
-    const legalUnits = state.units
-      .filter(u => {
-        if (stage.restrictionType === "series") return u.series === stage.restrictionValue;
-        if (stage.restrictionType === "tag") return (u.tags || []).includes(stage.restrictionValue);
-        return true;
-      })
+    const eng = window.SquadSubstitutionEngine;
+    const legalUnits = (state.units || [])
+      .filter(u => eng && eng.isUnitLegal ? eng.isUnitLegal(u, stage) : true)
       .sort((a, b) => unitPowerScore(b) - unitPowerScore(a));
 
-    const legalPilots = state.pilots
-      .filter(p => (stage.pilotRestricted && stage.restrictionType === "series") ? p.series === stage.restrictionValue : true)
+    const legalPilots = (state.pilots || [])
+      .filter(p => eng && eng.isPilotLegal ? eng.isPilotLegal(p, stage) : true)
       .sort((a, b) => (rarityWeight(b.rarity) * 20 + b.lv) - (rarityWeight(a.rarity) * 20 + a.lv));
 
     const usedPilotIds = new Set();
@@ -10201,27 +10802,177 @@ window.CloudSync = (function () {
     });
   }
 
+  function inferStageRestrictionFromName(diff, name) {
+    const n = String(name || "");
+    if (/宇宙世紀シリーズ/.test(n)) return { restrictionType: "tag", restrictionValue: "宇宙世紀", pilotRestricted: false };
+    if (/オルタナティブシリーズ/.test(n)) return { restrictionType: "tag", restrictionValue: "オルタナティブ", pilotRestricted: false };
+    if (/SEEDシリーズ/.test(n)) return { restrictionType: "tag", restrictionValue: "SEED", pilotRestricted: false };
+    if (/主人公/.test(n)) return { restrictionType: "tag", restrictionValue: "主人公", pilotRestricted: false };
+    if (/ライバル/.test(n)) return { restrictionType: "tag", restrictionValue: "ライバル", pilotRestricted: false };
+    if (/専用機/.test(n)) return { restrictionType: "tag", restrictionValue: "専用機", pilotRestricted: false };
+    if (/突破力/.test(n)) return { restrictionType: "tag", restrictionValue: "突破力", pilotRestricted: false };
+    if (/一撃必殺/.test(n)) return { restrictionType: "tag", restrictionValue: "一撃必殺", pilotRestricted: false };
+    if (/堅牢/.test(n)) return { restrictionType: "tag", restrictionValue: "堅牢", pilotRestricted: false };
+    if (/電光石火/.test(n)) return { restrictionType: "tag", restrictionValue: "電光石火", pilotRestricted: false };
+    if (/試作機/.test(n)) return { restrictionType: "tag", restrictionValue: "試作機", pilotRestricted: false };
+    if (/水中用/.test(n)) return { restrictionType: "tag", restrictionValue: "水中用", pilotRestricted: n.includes("ベテラン"), pilotRestrictionTag: n.includes("ベテラン") ? "ベテラン" : "" };
+    if (/空中用/.test(n)) return { restrictionType: "tag", restrictionValue: "空中用", pilotRestricted: n.includes("ルーキー"), pilotRestrictionTag: n.includes("ルーキー") ? "ルーキー" : "" };
+    if (/金色/.test(n)) return { restrictionType: "tag", restrictionValue: "金色", pilotRestricted: n.includes("ベテラン"), pilotRestrictionTag: n.includes("ベテラン") ? "ベテラン" : "" };
+    const SM = { "逆襲のシャア": "CCA", "機動戦士ガンダム": "0079", "Zガンダム": "Z", "ZZ": "ZZ", "Gガンダム": "G", "UC": "UC", "鉄血": "IBO", "水星の魔女": "WFM", "SEED DESTINY": "SEED_D", "ガンダムSEED": "SEED", "ガンダムX": "X", "AGE": "AGE", "ガンダムW": "W", "00": "00", "OO": "00", "GENERATION": "GGEN", "NT": "NT", "F91": "F91", "Vガンダム": "V" };
+    for (const [k, code] of Object.entries(SM)) {
+      if (n.includes(k)) return { restrictionType: "series", restrictionValue: code, pilotRestricted: true };
+    }
+    return { restrictionType: "none", restrictionValue: "", pilotRestricted: false };
+  }
+
+  function getAll94StagesForGrid() {
+    const byId = new Map((state.stages || []).map(s => [s.id, s]));
+    const catEr = (window.GAME8_FULL_CATALOG && Array.isArray(window.GAME8_FULL_CATALOG.eternalRoad))
+      ? window.GAME8_FULL_CATALOG.eternalRoad
+      : [];
+    const merged = [];
+    const seen = new Set();
+
+    // 先收录 state.stages 中已有完整记录（确保所有未通/待补/定制关卡都在）
+    for (const s of (state.stages || [])) {
+      merged.push(s);
+      seen.add(s.id);
+    }
+    // 再补充全服 94 关中已通关（NORMAL 1..25 + 已通 HARD/EXPERT）的卡片，组成真正 94 关游戏内选关网格！
+    for (const ec of catEr) {
+      if (!ec || !ec.id || seen.has(ec.id)) continue;
+      seen.add(ec.id);
+      const rInfo = inferStageRestrictionFromName(ec.diff, ec.name);
+      merged.push({
+        id: ec.id,
+        code: ec.code,
+        diff: ec.diff,
+        name: ec.name,
+        terrain: ec.terrain || "宇宙",
+        recommendedPower: ec.power || "",
+        icon: ec.icon || "",
+        game8Url: ec.url || "",
+        game8Mechanics: ec.mechanics || [],
+        game8DevUnits: ec.devUnits || [],
+        game8RecUnits: ec.recommendedUnits || [],
+        game8CompTitle: ec.recommendedCompTitle || "",
+        status: "done",
+        restrictionType: rInfo.restrictionType,
+        restrictionValue: rInfo.restrictionValue,
+        pilotRestricted: rInfo.pilotRestricted,
+        pilotRestrictionTag: rInfo.pilotRestrictionTag || "",
+        missions: [],
+        coreMechanics: (ec.mechanics && ec.mechanics.length) ? ec.mechanics.join("；") : "该关在个人进度中已达成（点击可查看精简阵容/Game8攻略核对）。",
+        steps: []
+      });
+    }
+    const diffRank = { HARD: 0, EXPERT: 1, NORMAL: 2 };
+    const statusRank = { todo: 0, locked: 1, cleared: 2, done: 3 };
+    const numOf = id => Number(String(id || "").replace(/^\D+/, "")) || 0;
+    merged.sort((a, b) =>
+      ((statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9))
+      || ((diffRank[a.diff] ?? 9) - (diffRank[b.diff] ?? 9))
+      || (numOf(a.id) - numOf(b.id))
+    );
+    return merged;
+  }
+
   function renderStages() {
     const container = document.getElementById("view-stages");
-    const evaluated = state.stages.map(s => ({ stage: s, eval: evaluateStage(s) }));
-    const filtered = evaluated.filter(({ stage }) => {
-      if (stageFilter === "HARD") return stage.diff === "HARD" && (stage.status === "todo" || stage.status === "locked");
-      if (stageFilter === "EXPERT_TODO") return stage.diff === "EXPERT" && (stage.status === "todo" || stage.status === "locked");
-      if (stageFilter === "EXPERT_MISSIONS") return stage.diff === "EXPERT" && stage.status === "cleared";
-      if (stageFilter === "done") return stage.status === "done";
+    const allStages = getAll94StagesForGrid();
+    const evaluatedAll = allStages.map(s => ({ stage: s, eval: evaluateStage(s) }));
+    const evaluatedState = state.stages.map(s => ({ stage: s, eval: evaluateStage(s) }));
+
+    const clearedCnt = getClearedCount();
+    const remHardCount = state.stages.filter(s => s.diff === "HARD" && (s.status === "todo" || s.status === "locked")).length;
+    const remExpertCount = state.stages.filter(s => s.diff === "EXPERT" && (s.status === "todo" || s.status === "locked")).length;
+    const missionPendingCount = state.stages.filter(s => s.status === "cleared").length;
+
+    const gridFiltered = evaluatedAll.filter(({ stage }) => {
+      if (stageFilter === "EXPERT_MISSIONS") return stage.status === "cleared";
+      if (erHideCompleted && (stage.status === "done" || stage.status === "cleared")) return false;
+      if (stageFilter === "HARD") return stage.diff === "HARD";
+      if (stageFilter === "EXPERT") return stage.diff === "EXPERT";
+      if (stageFilter === "NORMAL") return stage.diff === "NORMAL";
       return true;
     });
 
-    if (!filtered.some(x => x.stage.id === selectedStageId) && filtered.length) {
-      selectedStageId = filtered[0].stage.id;
-      sq1ShipPlanIdx = 0;
-      sq2ShipPlanIdx = 0;
-      playTurnIdx = 0;
+    if (stageBrowseMode === "grid") {
+      const eng = window.SquadSubstitutionEngine;
+      const cardsHtml = gridFiltered.map(({ stage, eval: ev }) => {
+        const diffCls = stage.diff === "HARD" ? "diff-hard" : (stage.diff === "EXPERT" ? "diff-expert" : "");
+        const ms = stage.missions || [];
+        const remMissions = ms.filter(m => !m.done).length;
+        const restrTxt = stage.restrictionType === "series"
+          ? (SERIES_LABELS[stage.restrictionValue] || stage.restrictionValue)
+          : (stage.restrictionValue || "自由");
+        let stampHtml = "";
+        if (stage.status === "done") stampHtml = `<span class="er-complete-stamp">COMPLETE</span>`;
+        else if (stage.status === "cleared") stampHtml = `<span class="er-status-tag cleared">首通·剩${remMissions}成就</span>`;
+        else if (stage.status === "locked") stampHtml = `<span class="er-status-tag locked">🔒 未解锁</span>`;
+        else stampHtml = `<span class="er-status-tag ${ev.readiness >= 70 ? "ready" : "prep"}">${stage.diff === "HARD" ? "⚡ 可少机速通 · " : "备战 "}${ev.readiness}%</span>`;
+
+        return `
+          <div class="er-card ${diffCls} status-${stage.status}" data-select-stage="${stage.id}">
+            <div class="er-card-banner">
+              ${stage.icon ? `<img src="${stage.icon}" referrerpolicy="no-referrer" loading="lazy" alt="${stage.code}" />` : `<span style="font-size:24px;">🤖</span>`}
+              <span class="er-card-no">${stage.code}</span>
+              ${stampHtml}
+            </div>
+            <div class="er-card-title">${stage.name}</div>
+            <div class="er-card-meta">
+              <span class="pill" style="padding:1px 6px; font-size:10px;">${stage.terrain || "宇宙"}</span>
+              <span>${restrTxt}</span>
+              ${stage.recommendedPower ? `<span>战力 ${stage.recommendedPower}</span>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="er-grid-header">
+          <div>
+            <div style="font-size:16px; font-weight:800; color:#f8fafc;">🔥 エターナルロード（游戏内选关视图）</div>
+            <div class="muted small" style="margin-top:2px;">点任意关卡卡片立即查看：⚡ 最简/少人数攻略 · 🛠️ 个人资源平替方案 · 🧩 全技能机师双部队 · 🎮 逐手跟打</div>
+          </div>
+          <div class="er-complete-counter">
+            <span>🏆 コンプリート数</span>
+            <strong style="color:#6ee7b7; font-size:15px;">${clearedCnt} / 94</strong>
+            <span class="muted small" style="font-weight:500;">(剩 ${remHardCount} HARD · ${remExpertCount} EX)</span>
+          </div>
+        </div>
+
+        <div class="er-grid-controls">
+          <label class="er-unachieved-toggle">
+            <input type="checkbox" id="chk-er-unachieved" ${erHideCompleted ? "checked" : ""} />
+            <span>未達成のみ表示 (${remHardCount + remExpertCount})</span>
+          </label>
+          <div class="btn-group" style="flex-wrap:wrap;">
+            ${[
+              ["all", `全部 (${erHideCompleted ? remHardCount + remExpertCount : allStages.length})`],
+              ["HARD", `HARD (${erHideCompleted ? remHardCount : 36})`],
+              ["EXPERT", `EXPERT (${erHideCompleted ? remExpertCount : 33})`],
+              ["NORMAL", "NORMAL (25)"],
+              ["EXPERT_MISSIONS", `待补成就 (${missionPendingCount})`]
+            ].map(([k, lbl]) => `<button type="button" class="btn btn-xs ${stageFilter === k ? "btn-primary" : "btn-ghost"}" data-stage-filter="${k}">${lbl}</button>`).join("")}
+            <button type="button" class="btn btn-xs btn-accent" id="btn-add-stage">🌐 +新建攻略</button>
+          </div>
+        </div>
+
+        <div class="er-ingame-grid">
+          ${cardsHtml || `<div class="panel" style="grid-column:1/-1;">当前筛选下没有关卡 — 取消勾选「未達成のみ表示」可查看全部 94 关！</div>`}
+        </div>
+      `;
+      return;
     }
-    const active = evaluated.find(x => x.stage.id === selectedStageId) || evaluated[0];
+
+    const active = evaluatedAll.find(x => x.stage.id === selectedStageId) || evaluatedState[0];
+    if (!active) return;
+    selectedStageId = active.stage.id;
     const st = active.stage;
 
-    const listHtml = filtered.map(({ stage, eval: ev }) => {
+    const sidebarList = gridFiltered.length ? gridFiltered : evaluatedState;
+    const listHtml = sidebarList.map(({ stage, eval: ev }) => {
       const ms = stage.missions || [];
       const remMissions = ms.filter(m => !m.done).length;
       const mBadge = ms.length ? ` · 剩${remMissions}成就` : "";
@@ -10245,7 +10996,7 @@ window.CloudSync = (function () {
     `;
     }).join("");
 
-    // ==================== 统一 10 机双部队求解 & 外部作业逐格对照（全页唯一一套实装阵容！） ====================
+    // ==================== 统一 10 机双部队求解 & 最简攻略 & 资源平替 & 外部作业对照 ====================
     const eng = window.SquadSubstitutionEngine;
     const dual = eng ? eng.solveDualSquad(state, st, {
       tacticMode: subTacticMode,
@@ -10545,14 +11296,74 @@ window.CloudSync = (function () {
       </details>
     ` : "";
 
+    const minPlan = eng && eng.buildMinimalClearPlan ? eng.buildMinimalClearPlan(state, st, dual) : null;
+    const resPlan = eng && eng.buildResourceUpgradePlan ? eng.buildResourceUpgradePlan(state, st, dual) : [];
+    const minimalClearHtml = minPlan ? `
+      <div class="minimal-clear-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <strong style="font-size:13.5px; color:#6ee7b7;">⚡ 最简 / 少人数通关方案（${minPlan.minNeeded}）</strong>
+          <div class="btn-group">
+            <a href="${minPlan.ytUrl}" target="_blank" rel="noopener" class="btn btn-xs btn-primary">▶ YouTube 少人数動画 ↗</a>
+            <a href="${minPlan.g8Url}" target="_blank" rel="noopener" class="btn btn-xs btn-ghost">📖 Game8 原文 ↗</a>
+          </div>
+        </div>
+        ${minPlan.mechanics.length ? `<div class="muted small" style="margin-bottom:8px; color:#d1fae5;">📌 机制核心：${minPlan.mechanics.join(" · ")}</div>` : ""}
+        ${minPlan.coreList.length ? `
+          <div class="squad-cards-grid">
+            ${minPlan.coreList.map(s => {
+              const uIcon = (s.unit && s.unit.icon) || resolveUnitThumb(s.unit && s.unit.name);
+              const pIcon = (s.pilot && s.pilot.icon) || (s.pilot ? resolvePilotThumb(s.pilot.name) : "");
+              const skStr = (s.pilot && Array.isArray(s.pilot.skillList) && s.pilot.skillList.length)
+                ? s.pilot.skillList.slice(0, 2).join(" / ")
+                : (s.combat.pk.badges.slice(0, 3).join(" · ") || "按需搭机师");
+              return `
+              <div class="slot-card status-copy" style="padding:8px;">
+                <div class="slot-card-top">
+                  <span class="slot-status-pill copy">${s.minRoleTag}</span>
+                  <span class="muted small">${s.unit.rarity} LV${s.unit.lv} ${starsText(s.unit.stars)}</span>
+                </div>
+                <div class="g8-cell">
+                  ${uIcon ? `<img class="g8-thumb g8-thumb-sm" src="${uIcon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-weight:700; font-size:12.5px;">${s.unit.name}</div>
+                    <div class="muted small">射${s.combat.effRange} ${s.combat.wp.debuffBadges.slice(0, 2).join(" ")}</div>
+                  </div>
+                </div>
+                ${s.pilot ? `
+                  <div class="slot-card-pilot" style="margin-top:4px; padding-top:4px;">
+                    ${pIcon ? `<img class="g8-thumb g8-thumb-sm" src="${pIcon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+                    <div style="min-width:0; flex:1;">
+                      <div class="small"><strong>${s.pilot.name}</strong> <span class="muted">(${s.pilot.rarity} LV${s.pilot.lv})</span></div>
+                      <div class="muted small" style="font-size:10.5px;">${skStr}</div>
+                    </div>
+                  </div>
+                ` : `<div class="muted small">⚠️ 需配一名合法机师（优先 CS+1 / 攻爆 / スウェー）</div>`}
+              </div>`;
+            }).join("")}
+          </div>
+        ` : `<div class="muted small">当前符合「${st.restrictionValue || "本关限制"}」的高练机体不足，请参考下方资源平替与免费开发方案！</div>`}
+      </div>
+    ` : "";
+
+    const resourceSubHtml = resPlan.length ? `
+      <div class="resource-sub-box">
+        <strong style="font-size:13px; color:#fde68a;">🛠️ 拿我的资源怎么平替 / 零氪凑齐？（实时扫描你仓库与材料）</strong>
+        <ul style="margin:6px 0 0 18px; font-size:12px; color:#e2e8f0; line-height:1.55;">
+          ${resPlan.map(b => `<li>${b.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")}</li>`).join("")}
+        </ul>
+      </div>
+    ` : "";
+
     const step1Html = `
+      ${minimalClearHtml}
+      ${resourceSubHtml}
       ${hwImporterHtml}
       ${hwCompare
         ? renderHomeworkCompareBlock(hwCompare)
         : (dual && dual.legalUnitCount > 0 ? `
             <div class="sub-engine-box">
               <div class="panel-head" style="margin-bottom:8px; padding-bottom:6px;">
-                <strong style="font-size:13.5px; color:#7dd3fc;">⚔️ 唯一实装 10 机双部队（已过滤非法机体 · 跨系机师已解耦）</strong>
+                <strong style="font-size:13.5px; color:#7dd3fc;">⚔️ 100% 合法完整双部队（已过滤地形不符 · 自动配满真实技能机师）</strong>
                 <div class="btn-group">${tacticBtns}</div>
               </div>
               ${renderSquadBlock(1, dual.squad1)}
@@ -10563,13 +11374,15 @@ window.CloudSync = (function () {
       ${unownedRecHtml}
       ${weaponCheckHtml}
       <div class="action-footer" style="margin-top:12px; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="btn btn-sm btn-accent" data-lock-sub-plan="${st.id}">🚀 按这套 10 机生成 / 重写逐手跟打卡</button>
+        <button type="button" class="btn btn-sm btn-accent" data-lock-sub-plan="${st.id}">🚀 按这套 10 机由 AI 细化逐手卡</button>
         <button type="button" class="btn btn-sm btn-primary" data-wb-tab="play">🎮 下一步：进入步进跟打 →</button>
       </div>
     `;
 
-    // ==================== Tab 2: 🎮 步进跟打（Fold 8 折叠屏双开单手跟打大卡片！） ====================
-    const turns = Array.isArray(st.turnScripts) ? st.turnScripts : [];
+    // ==================== Tab 2: 🎮 步进跟打（无手工剧本的关卡自动按当前合法配队生成 Turn 1~3 可勾选跟打卡！） ====================
+    const rawTurns = Array.isArray(st.turnScripts) ? st.turnScripts : [];
+    const isAutoTurns = rawTurns.length === 0;
+    const turns = rawTurns.length > 0 ? rawTurns : (eng && eng.synthesizeTurnScripts ? eng.synthesizeTurnScripts(state, st, dual) : []);
     let step2Html = "";
     if (turns.length > 0) {
       if (playTurnIdx >= turns.length) playTurnIdx = 0;
@@ -10653,9 +11466,6 @@ window.CloudSync = (function () {
     }
 
     // ==================== Tab 3: 📐 验算 & 成就（收起不干扰抄作业！） ====================
-    const clearedCnt = getClearedCount();
-    const remHardCount = state.stages.filter(s => s.diff === "HARD" && (s.status === "todo" || s.status === "locked")).length;
-    const remExpertCount = state.stages.filter(s => s.diff === "EXPERT" && (s.status === "todo" || s.status === "locked")).length;
     const hardClearedCnt = 36 - remHardCount;
     const expertClearedCnt = 33 - remExpertCount;
     const computedTotalCleared = 25 + hardClearedCnt + expertClearedCnt;
@@ -10714,31 +11524,16 @@ window.CloudSync = (function () {
       ` : ""}
     `;
 
-    const B = window.ZONE_BANNERS || {};
-    const mobileOptions = filtered.map(({ stage }) => `<option value="${stage.id}" ${stage.id === st.id ? "selected" : ""}>${stage.code} · ${stage.name} (${stage.status === "done" ? "✅全达成" : (stage.status === "cleared" ? "首通" : (stage.status === "locked" ? "🔒锁" : "未通"))})</option>`).join("");
+    const mobileOptions = sidebarList.map(({ stage }) => `<option value="${stage.id}" ${stage.id === st.id ? "selected" : ""}>${stage.code} · ${stage.name} (${stage.status === "done" ? "✅全达成" : (stage.status === "cleared" ? "首通" : (stage.status === "locked" ? "🔒锁" : "未通"))})</option>`).join("");
 
     container.innerHTML = `
-      <div class="stage-compact-hero">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <strong style="font-size:14px; color:#f8fafc;">🔥 エターナルロード（${clearedCnt}/94）</strong>
-          <span class="muted small">剩 ${remHardCount} HARD · ${remExpertCount} 未首通 EX</span>
-        </div>
+      <div class="er-back-bar">
         <div class="btn-group">
-          ${[
-            ["all", "全部"],
-            ["HARD", `剩HARD(${remHardCount})`],
-            ["EXPERT_TODO", `未通EX(${remExpertCount})`],
-            ["EXPERT_MISSIONS", "待补成就"],
-            ["done", "全毕业"]
-          ].map(([k, label]) => `<button class="btn btn-xs ${stageFilter === k ? "btn-primary" : "btn-ghost"}" data-stage-filter="${k}">${label}</button>`).join("")}
-          <button class="btn btn-xs btn-accent" id="btn-add-stage">🌐 +新建</button>
+          <button type="button" class="btn btn-xs btn-primary" id="btn-er-back-grid">← 返回选关网格 (${remHardCount + remExpertCount} 未達成)</button>
+          <strong style="font-size:13px; color:#f8fafc;">コンプリート数 ${clearedCnt}/94</strong>
         </div>
-      </div>
-
-      <!-- Fold 8 折叠/展开 & 平板专用：顶部 1 行极速切关，进入立刻看到本关配队与跟打，绝不用拉到底！ -->
-      <div class="mobile-stage-picker">
-        <span class="muted small" style="white-space:nowrap;">切关：</span>
-        <select id="mobile-stage-select" style="flex:1; font-weight:600;">${mobileOptions}</select>
+        <select id="mobile-stage-select" style="flex:1; min-width:190px; max-width:340px; font-weight:600; font-size:12px;">${mobileOptions}</select>
+        <button type="button" class="btn btn-xs btn-accent" id="btn-add-stage">🌐 +新建</button>
       </div>
 
       <div class="split-layout">
@@ -11351,6 +12146,7 @@ window.CloudSync = (function () {
     if (jumpStage) {
       selectedStageId = jumpStage.dataset.jumpStage;
       activeTab = "stages";
+      stageBrowseMode = "detail";
       stageFilter = "all";
       sq1ShipPlanIdx = 0;
       sq2ShipPlanIdx = 0;
@@ -11427,9 +12223,17 @@ window.CloudSync = (function () {
       return;
     }
 
+    if (e.target.id === "btn-er-back-grid") {
+      stageBrowseMode = "grid";
+      renderStages();
+      return;
+    }
+
     const selStage = e.target.closest("[data-select-stage]");
     if (selStage) {
       selectedStageId = selStage.dataset.selectStage;
+      stageBrowseMode = "detail";
+      stageWorkbenchTab = "plan";
       sq1ShipPlanIdx = 0;
       sq2ShipPlanIdx = 0;
       playTurnIdx = 0;
@@ -11987,8 +12791,21 @@ window.CloudSync = (function () {
         renderAll();
       }
     }
+    if (e.target.id === "chk-er-unachieved") {
+      erHideCompleted = Boolean(e.target.checked);
+      renderStages();
+      return;
+    }
     if (e.target.id === "stage-status-select") {
-      const st = state.stages.find(s => s.id === e.target.dataset.stageId);
+      let st = state.stages.find(s => s.id === e.target.dataset.stageId);
+      if (!st) {
+        const all94 = getAll94StagesForGrid();
+        const found = all94.find(s => s.id === e.target.dataset.stageId);
+        if (found) {
+          st = deepClone(found);
+          state.stages.push(st);
+        }
+      }
       if (st) {
         st.status = e.target.value;
         saveState();

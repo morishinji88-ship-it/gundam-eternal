@@ -1,5 +1,5 @@
 ﻿// Network-First Service Worker: 淇濊瘉姣忔鎵撳紑浼樺厛鎷夊彇 GitHub Pages 鏈€鏂扮増鏈紝鏂綉鏃跺洖閫€鏈湴缂撳瓨
-const CACHE_NAME = "gundam-eternal-planner-v25";
+const CACHE_NAME = "gundam-eternal-planner-v26";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
