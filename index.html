@@ -2276,6 +2276,13 @@ window.SquadSubstitutionEngine = (function () {
     return norm(String(s || "").replace(/[（(](?:UR|SSR|SR|R|N|ULT)[^)）]*[)）]/gi, ""));
   }
 
+  function normCoreUnitName(s) {
+    return norm(String(s || "")
+      .replace(/[（(](?:UR|SSR|SR|R|N|ULT)[^)）]*[)）]/gi, "")
+      .replace(/[（(](?:サンダーボルト版|開発|配布|イベント|UC|SEED|00|W|Z|ZZ)[^)）]*[)）]/gi, "")
+      .replace(/\s*#\d+\s*$/, ""));
+  }
+
   function setFullCatalog(cat) {
     if (!cat || !Array.isArray(cat.units)) return;
     _fullCatalog = cat;
@@ -2324,13 +2331,16 @@ window.SquadSubstitutionEngine = (function () {
       return false;
     });
     if (exact) return exact;
-    // 2. 宽松包含匹配（仍区分 EX）
+    // 2. 宽松包含匹配（仍区分 EX，兼容 グラブロ <-> グラブロ（サンダーボルト版） 等写法）
+    const kCore = normCoreUnitName(name);
     return list.find(c => {
       const cEx = /[(（]EX[)）]/i.test(c.name);
       if (isEx !== cEx) return false;
       const ck2 = normBaseUnitName(c.name);
+      const cCore = normCoreUnitName(c.name);
       if (ck2.length < 4 || k2.length < 4) return false;
-      if (ck2 === k2 || (ck2.includes(k2) && (!role || !c.role || c.role === role))) return true;
+      if (ck2 === k2 || (kCore.length >= 4 && cCore === kCore)) return true;
+      if ((ck2.includes(k2) || k2.includes(ck2)) && (!role || !c.role || c.role === role)) return true;
       return false;
     }) || null;
   }
@@ -2700,17 +2710,80 @@ window.SquadSubstitutionEngine = (function () {
     };
   }
 
-  // ==================== 核心：部队级联合优化器（支援舰 + 5机 + 跨类型5机师 + 武装效果链闭环） ====================
+  // ==================== 核心：部队级联合优化器（支援舰 + 5机 + 跨类型5机师 + 不足5机自动用免费开发/活动机填满！） ====================
+  function buildDevFillers(state, stage, excludeCatalogIds, needCount) {
+    if (!_fullCatalog || needCount <= 0) return [];
+    const freePool = (_fullCatalog.units || [])
+      .filter(cu => cu.rarity !== "N" && cu.rarity !== "R" && isCatalogUnitLegalForStage(cu, stage) && !isOwnedUnit(state, cu) && !excludeCatalogIds.has(cu.id))
+      .map(cu => ({
+        cu,
+        free: isFreeObtain(cu.obtain, cu.pool),
+        sc: (isFreeObtain(cu.obtain, cu.pool) ? 100 : 0) + obtainEaseScore(cu.obtain, cu.pool) + (TIER_SCORE[cu.tier] || 8) + ((cu.stats && cu.stats.atk) ? cu.stats.atk / 500 : 0)
+      }))
+      .sort((a, b) => b.sc - a.sc);
+
+    const picked = [];
+    const toVirtual = (cu, dupIdx = 0) => ({
+      id: `devfill_${cu.id}${dupIdx ? "_" + dupIdx : ""}`,
+      catalogId: cu.id,
+      isDevFiller: true,
+      name: dupIdx ? `${cu.name} #${dupIdx + 1}` : cu.name,
+      icon: cu.icon || "",
+      game8Url: cu.url || "",
+      rarity: cu.rarity || "SSR",
+      role: cu.role || "攻撃",
+      obtain: cu.obtain || cu.pool || "開発",
+      tags: cu.tags || [],
+      officialTags: cu.tags || [],
+      seriesList: cu.series || [],
+      hp: (cu.stats && cu.stats.hp) || 65000,
+      atk: (cu.stats && cu.stats.atk) || 8200,
+      def: (cu.stats && cu.stats.def) || 6000,
+      mov: (cu.stats && cu.stats.mov) || 5,
+      maxRange: (cu.stats && cu.stats.maxRange) || 4,
+      lv: cu.rarity === "SR" ? 70 : 80,
+      stars: 3,
+      weaponLv: 3,
+      weapons: []
+    });
+
+    for (const item of freePool) {
+      if (picked.length >= needCount) break;
+      if (!item.free && picked.length > 0) continue;
+      picked.push(toVirtual(item.cu, 0));
+    }
+
+    // 若唯一免费开发机仍凑不够 5 台（如极窄标签 水中用），自动复用最低成本開発机（如 アビスガンダム / ゼー・ズール）补齐剩余格！
+    if (picked.length < needCount) {
+      const repeatable = (_fullCatalog.units || [])
+        .filter(cu => cu.rarity !== "N" && cu.rarity !== "R" && isCatalogUnitLegalForStage(cu, stage) && /開発/.test(cu.obtain || ""))
+        .sort((a, b) => ((b.stats && b.stats.atk) || 0) - ((a.stats && a.stats.atk) || 0));
+      let dupNo = 1;
+      let safety = 0;
+      while (picked.length < needCount && repeatable.length > 0 && safety < 10) {
+        const base = repeatable[safety % repeatable.length];
+        picked.push(toVirtual(base, dupNo));
+        dupNo++;
+        safety++;
+      }
+    }
+    return picked;
+  }
+
   function solveSquadPlans(state, stage, options = {}) {
     const tacticMode = options.tacticMode || "balanced"; // balanced | boss_nuke | survive_10 | outrange
     const squadSize = options.squadSize || 5;
     const excludeUnitIds = new Set(options.excludeUnitIds || []);
+    const excludeCatalogIds = new Set(options.excludeCatalogIds || []);
 
-    const legalUnits = (state.units || []).filter(u => !excludeUnitIds.has(u.id) && isUnitLegal(u, stage));
+    const ownedLegalUnits = (state.units || []).filter(u => !excludeUnitIds.has(u.id) && isUnitLegal(u, stage));
+    const needFill = Math.max(0, squadSize - ownedLegalUnits.length);
+    const devFillers = needFill > 0 ? buildDevFillers(state, stage, excludeCatalogIds, needFill) : [];
+    const legalUnits = [...ownedLegalUnits, ...devFillers];
     const legalPilots = (state.pilots || []).filter(p => isPilotLegal(p, stage));
     const supporters = (state.supporters || []).slice();
 
-    // 为每一艘已持有支援舰计算该舰下的最优 5 机 + 5 跨系机师联合方案！
+    // 为每一艘已持有支援舰计算该舰下的最优 5 机 + 5 跨系机师联合方案（永远保证已有合法机优先上场，空位由开发/活动补位填满！）
     const plans = [];
 
     for (const sup of supporters) {
@@ -2718,8 +2791,9 @@ window.SquadSubstitutionEngine = (function () {
         const shipPct = getShipBonusPct(sup, u);
         const wp = analyzeUnitWeapons(u);
         const baseOut = computeCombatOutput(u, null, sup);
-        // 综合战力：吃舰长加成权重极高！
-        const unitScore = baseOut.rawDmgIndex / 400
+        // 已持有合法机给 +500 绝对优先权；开发补位机仅在已有合法机不足 5 台时用来填满空位！
+        const ownedPriority = u.isDevFiller ? 0 : 500;
+        const unitScore = ownedPriority + baseOut.rawDmgIndex / 400
           + (shipPct > 0 ? 45 + shipPct : 0)
           + (wp.defDownPct * 0.9)
           + (Math.max(wp.beamVulnPct, wp.physVulnPct, wp.specVulnPct) * 0.7)
@@ -2867,8 +2941,12 @@ window.SquadSubstitutionEngine = (function () {
       const totalTeamDmg = Math.round(slots.reduce((acc, s) => acc + s.combat.rawDmgIndex, 0) * debuffMult);
 
       const warnings = [];
+      const devFillCount = slots.filter(s => s.unit && s.unit.isDevFiller).length;
+      if (devFillCount > 0) {
+        warnings.push(`其中 ${slots.length - devFillCount} 台为仓库已有合法机，其余 ${devFillCount} 格已自动用免费开发/活动机补满（若你其实已有某台，直接点卡片上「✅ 我已有」秒入库！）`);
+      }
       if (slots.length < squadSize) {
-        warnings.push(`合法已登记机体不足：仅 ${slots.length}/${squadSize} 台（剩余 ${squadSize - slots.length} 格需靠开发/活动机补位！）`);
+        warnings.push(`合法机体不足：仅 ${slots.length}/${squadSize} 台`);
       }
       if (buffedCount < slots.length && slots.length > 0) {
         warnings.push(`舰长覆盖缺口：仅 ${buffedCount}/${slots.length} 台吃到「${sup.officialTag || sup.tag}」加成，其余 ${slots.length - buffedCount} 台裸吃 0% 加成`);
@@ -2908,7 +2986,8 @@ window.SquadSubstitutionEngine = (function () {
     plans.sort((a, b) => b.planScore - a.planScore);
     return {
       stage,
-      legalUnitCount: legalUnits.length,
+      legalUnitCount: ownedLegalUnits.length,
+      totalFilledCount: plans[0] ? plans[0].slots.length : 0,
       legalPilotCount: legalPilots.length,
       plans: plans.slice(0, 4) // 返回 Top 4 支援舰整队方案供横向对比！
     };
@@ -2942,17 +3021,18 @@ window.SquadSubstitutionEngine = (function () {
     const plan1 = res1.plans[Math.min(sq1ShipIdx, Math.max(0, res1.plans.length - 1))] || null;
 
     const usedUnitIds = new Set(plan1 ? plan1.slots.map(s => s.unit.id) : []);
+    const usedCatalogIds = new Set(plan1 ? plan1.slots.filter(s => s.unit && s.unit.catalogId).map(s => s.unit.catalogId) : []);
     const usedPilotIds = new Set(plan1 ? plan1.slots.filter(s => s.pilot).map(s => s.pilot.id) : []);
     const usedSupId = plan1 && plan1.supporter ? plan1.supporter.id : "";
 
-    // 为第 2 部队过滤掉第 1 部队已用机体/机师/支援舰
+    // 为第 2 部队过滤掉第 1 部队已用机体/开发补位机/机师/支援舰
     const stateForSq2 = {
       ...state,
       units: (state.units || []).filter(u => !usedUnitIds.has(u.id)),
       pilots: (state.pilots || []).filter(p => !usedPilotIds.has(p.id)),
       supporters: (state.supporters || []).filter(s => s.id !== usedSupId)
     };
-    const res2 = solveSquadPlans(stateForSq2, stage, { tacticMode, squadSize: 5 });
+    const res2 = solveSquadPlans(stateForSq2, stage, { tacticMode, squadSize: 5, excludeCatalogIds: usedCatalogIds });
     const plan2 = res2.plans[Math.min(sq2ShipIdx, Math.max(0, res2.plans.length - 1))] || null;
 
     return {
@@ -3204,6 +3284,7 @@ window.SquadSubstitutionEngine = (function () {
     const cUrl = cu.url || "";
     const cNorm = norm(cu.name);
     const cBase = normBaseUnitName(cu.name);
+    const cCore = normCoreUnitName(cu.name);
     const cEx = /[(（]EX[)）]/i.test(cu.name);
     return (state.units || []).some(u => {
       if (cUrl && u.game8Url && u.game8Url === cUrl) return true;
@@ -3211,7 +3292,11 @@ window.SquadSubstitutionEngine = (function () {
       if (cEx !== uEx) return false;
       const un = norm(u.name);
       const ub = normBaseUnitName(u.name);
-      return un === cNorm || (ub.length >= 4 && ub === cBase);
+      const uCore = normCoreUnitName(u.name);
+      if (un === cNorm) return true;
+      if (ub.length >= 4 && ub === cBase) return true;
+      if (cCore.length >= 4 && uCore.length >= 4 && (uCore === cCore || (uCore.length >= 5 && cCore.includes(uCore)) || (cCore.length >= 5 && uCore.includes(cCore)))) return true;
+      return false;
     });
   }
 
@@ -6892,9 +6977,26 @@ window.PlannerUpdater = (function () {
     const KNOWN_NON_EX_UR_RE = /ル・シーニュ|フェニックス|ザンスパイン|アストレア|ダブル・フィン・ファンネル/;
 
     for (const u of (parsed.units || [])) {
-      const rarity = String(u.rarity || "SSR").toUpperCase();
-      // 硬过滤 N / R / SR 杂兵，绝不入库也不打扰用户
-      if (["N", "R", "SR"].includes(rarity)) continue;
+      let rarity = String(u.rarity || "SSR").toUpperCase();
+      // 先对照全服 603 机官方图鉴校准名字、真实稀有度与官方标签（防止 OCR 认错名字/稀有度导致漏入库或显示未拥有！）
+      const catMatch = (window.SquadSubstitutionEngine && window.SquadSubstitutionEngine.findCatalogUnit)
+        ? window.SquadSubstitutionEngine.findCatalogUnit(u.name, null, u.role)
+        : null;
+      if (catMatch) {
+        if (["UR", "SSR", "SR", "R", "N"].includes(catMatch.rarity) && rarity !== "ULT" && rarity !== "SSR_SP" && rarity !== "SSP") {
+          rarity = catMatch.rarity;
+        }
+        // 用官方准确日文名归一化（避免 グラブロ vs グラブロ（サンダーボルト版） 对不上）
+        if (catMatch.name && !/#\d+/.test(u.name)) u.name = catMatch.name;
+        if (Array.isArray(catMatch.tags) && catMatch.tags.length) {
+          u.tags = Array.from(new Set([...(u.tags || []), ...catMatch.tags]));
+        }
+        if (catMatch.icon) u.icon = catMatch.icon;
+        if (catMatch.url) u.game8Url = catMatch.url;
+      }
+      // 硬过滤 N / R / 普通 SR 杂兵（保留带 水中用 等稀缺限定标签且玩家专门录屏的 SR 如 アビスガンダム / ゼー・ズール）
+      const isRareTagSr = rarity === "SR" && Array.isArray(u.tags) && u.tags.some(t => /水中用/.test(t));
+      if (["N", "R"].includes(rarity) || (rarity === "SR" && !isRareTagSr)) continue;
 
       const existing = findUnitByQuery(state, u.name, rarity);
       const validWpn = (u.weaponLv >= 1 && u.weaponLv <= 5) ? u.weaponLv : null;
@@ -6921,10 +7023,12 @@ window.PlannerUpdater = (function () {
         const initWpn = validWpn || (defaultUnseenWeaponLv1 ? 1 : 0);
         const uName = String(u.name || "");
         const hasExSuffix = /\(EX\)|\bEX\b/i.test(uName);
-        const isSuspiciousFakeUr = rarity === "UR" && !hasExSuffix && !KNOWN_NON_EX_UR_RE.test(uName);
+        const isSuspiciousFakeUr = rarity === "UR" && !hasExSuffix && !KNOWN_NON_EX_UR_RE.test(uName) && !(catMatch && catMatch.rarity === "UR");
         const isHighRarity = (["ULT", "SSR_SP", "SSP"].includes(rarity) || /SSP|SP化|開発SSP/i.test(uName) || (rarity === "UR" && !isSuspiciousFakeUr));
-        const isTrainedSsr = rarity === "SSR" && ((u.lv || 1) >= 80 || (u.stars || 0) >= 3);
-        const isDropFodder = isSuspiciousFakeUr || (filterDropSsr && !isHighRarity && !isTrainedSsr);
+        // 活动机 / 强敌机 / 配布机 / 抽卡机 / 带稀缺标签(水中用/空中用/金色/赤色/黒色) / LV>=20 或 >=1★ 的 SSR 绝不当垃圾掉落过滤！
+        const isEventOrGachaOrRareTag = Boolean(catMatch && (/イベント|強敵襲来|配布|ガチャ/.test(`${catMatch.obtain || ""} ${catMatch.pool || ""}`) || (catMatch.tags || []).some(t => /水中用|空中用|金色|赤色|黒色/.test(t))));
+        const isTrainedSsr = rarity === "SSR" && ((u.lv || 1) >= 20 || (u.stars || 0) >= 1 || isEventOrGachaOrRareTag);
+        const isDropFodder = isSuspiciousFakeUr || (filterDropSsr && !isHighRarity && !isTrainedSsr && !isRareTagSr);
 
         items.push({
           kind: "unit_add",
@@ -6933,14 +7037,14 @@ window.PlannerUpdater = (function () {
           label: isSuspiciousFakeUr
             ? `⚠️ 疑似AI误判UR（无EX尾缀，疑为R/SR/SSR）：${uName} (LV${u.lv || 1} · ${u.stars || 0}★)`
             : (isDropFodder
-              ? `📦 疑似掉落/低练开发SSR：${uName} (LV${u.lv || 1} · ${u.stars || 0}★)`
-              : `🆕 新增机体：${uName} (${u.rarity} · ${u.role})`),
+              ? `📦 疑似LV1低练刷关掉落SSR：${uName} (LV${u.lv || 1} · ${u.stars || 0}★)`
+              : `🆕 新增机体：${uName} (${rarity} · ${u.role})`),
           detail: isSuspiciousFakeUr
             ? `真UR几乎均带(EX)，已自动取消勾选防止假UR污染库（确认是真UR再手动打勾）· 作品:${u.series}`
             : (isDropFodder
-              ? `已自动取消勾选以防污染主力库（如需入库请手动打勾）· 作品:${u.series}`
-              : `作品:${u.series} · 标签:${(u.tags || []).join("/") || "自动补充"}${!validWpn && initWpn === 1 ? " · 未拍武装默认LV1" : ""}`),
-          payload: { ...u, weaponLv: initWpn }
+              ? `仅隔离 LV<20 且 0★ 普通掉落（活动/稀缺标签机均自动保留）；如需入库请手动打勾 · 作品:${u.series}`
+              : `作品:${u.series} · 标签:${(u.tags || []).slice(0, 6).join("/") || "自动补充"}${!validWpn && initWpn === 1 ? " · 未拍武装默认LV1" : ""}`),
+          payload: { ...u, rarity, weaponLv: initWpn }
         });
       }
     }
@@ -9350,23 +9454,27 @@ window.CloudSync = (function () {
         return `<div class="muted small" style="margin:6px 0;">${sqNum}部隊：当前仓库已登记符合「${st.restrictionValue || "限制"}」的剩余机体不足，请用同条件开发机补位。</div>`;
       }
 
-      const cardsHtml = plan.slots.map(s => `
-        <div class="slot-card status-copy">
+      const cardsHtml = plan.slots.map(s => {
+        const isDev = Boolean(s.unit && s.unit.isDevFiller);
+        const uIcon = (s.unit && s.unit.icon) || resolveUnitThumb(s.unit && s.unit.name);
+        return `
+        <div class="slot-card ${isDev ? "status-dev_needed" : "status-copy"}">
           <div class="slot-card-top">
-            <span><strong>${sqNum}部隊-${s.slotNum}番</strong> · ${s.roleLabel}</span>
+            <span><strong>${sqNum}部隊-${s.slotNum}番</strong> · ${isDev ? `<span class="slot-status-pill" style="background:rgba(251,191,36,0.18); color:#fcd34d;">🔧 ${s.unit.obtain || "开发/活动补位"}</span>` : s.roleLabel}</span>
             <span>
               ${s.combat.shipBonusPct > 0 ? `<span class="dmg-pos">舰+${s.combat.shipBonusPct}%</span>` : `<span class="dmg-neg">舰0%</span>`}
               · <span class="${s.combat.vsF2pPct >= 0 ? "dmg-pos" : "dmg-neg"}">伤${s.combat.vsF2pPct >= 0 ? "+" : ""}${s.combat.vsF2pPct}%</span>
             </span>
           </div>
           <div class="g8-cell">
-            ${s.unit.icon ? `<img class="g8-thumb" src="${s.unit.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
+            ${uIcon ? `<img class="g8-thumb" src="${uIcon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
             <div style="min-width:0; flex:1;">
               <div><strong>${s.unit.name}</strong> ${roleBadge(s.unit.role)}</div>
-              <div class="muted small">LV${s.unit.lv} <span class="star-gold">${starsText(s.unit.stars)}</span> · 武装LV${s.unit.weaponLv || "?"} · 射程${s.combat.effRange}</div>
+              <div class="muted small">${isDev ? "建议开发/活动补位 · " : ""}LV${s.unit.lv} <span class="star-gold">${starsText(s.unit.stars)}</span> · 武装LV${s.unit.weaponLv || "?"} · 射程${s.combat.effRange}</div>
               <div>${s.combat.wp.debuffBadges.map(b => `<span class="wpn-pill debuff">${b}</span>`).join("")}</div>
             </div>
           </div>
+          ${isDev && s.unit.catalogId ? `<div style="display:flex; justify-content:flex-end;"><button type="button" class="btn btn-xs btn-primary" data-claim-catalog-unit="${s.unit.catalogId}">✅ 我已有这台，入库并重算</button></div>` : ""}
           <div class="slot-card-pilot">
             ${s.pilot && s.pilot.icon ? `<img class="g8-thumb g8-thumb-sm" src="${s.pilot.icon}" referrerpolicy="no-referrer" loading="lazy" />` : ""}
             <div style="min-width:0; flex:1;">
@@ -9379,7 +9487,8 @@ window.CloudSync = (function () {
             </div>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
 
       return `
         <div style="margin-bottom:14px;">
@@ -9569,7 +9678,10 @@ window.CloudSync = (function () {
                     </div>
                   </div>
                   <div class="muted small">${item.reasons.slice(1).join(" · ") || (item.cu.notes && item.cu.notes[0]) || "符合本关出击限制，可开发/刷取直接补位"}</div>
-                  ${item.cu.url ? `<a href="${item.cu.url}" target="_blank" rel="noopener" class="muted small" style="color:#60a5fa; text-decoration:underline;">查看 Game8 开发路线与武装详情 ↗</a>` : ""}
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                    ${item.cu.url ? `<a href="${item.cu.url}" target="_blank" rel="noopener" class="muted small" style="color:#60a5fa; text-decoration:underline;">Game8详情 ↗</a>` : `<span></span>`}
+                    <button type="button" class="btn btn-xs btn-primary" data-claim-catalog-unit="${item.cu.id}">✅ 我已有这台，立即入库</button>
+                  </div>
                 </div>
               `).join("")}
             </div>
@@ -10753,6 +10865,49 @@ window.CloudSync = (function () {
         saveState();
         renderStages();
         showToast("已切回纯 Box 双部队模式");
+      }
+      return;
+    }
+
+    const claimBtn = e.target.closest("[data-claim-catalog-unit]");
+    if (claimBtn && window.GAME8_FULL_CATALOG && Array.isArray(window.GAME8_FULL_CATALOG.units)) {
+      const cid = Number(claimBtn.dataset.claimCatalogUnit);
+      const cu = window.GAME8_FULL_CATALOG.units.find(x => Number(x.id) === cid);
+      if (cu) {
+        const already = state.units.find(u => (cu.url && u.game8Url === cu.url) || u.name === cu.name);
+        if (already) {
+          if (Array.isArray(cu.tags)) already.tags = Array.from(new Set([...(already.tags || []), ...cu.tags]));
+          showToast(`「${cu.name}」已在机库中，已同步补齐其最新官方标签！`);
+        } else {
+          const roleClean = cu.role === "攻撃" ? "攻击" : (cu.role === "支援" ? "支援" : (cu.role === "耐久" ? "耐久" : "攻击"));
+          state.units.unshift({
+            id: "u_cat_" + cu.id,
+            name: cu.name,
+            rarity: cu.rarity || "SSR",
+            role: roleClean,
+            series: "OTHER",
+            seriesList: cu.series || [],
+            lv: cu.rarity === "UR" ? 100 : (cu.rarity === "SR" ? 70 : 80),
+            stars: 0,
+            weaponLv: 1,
+            tags: cu.tags || [],
+            officialTags: cu.tags || [],
+            icon: cu.icon || "",
+            game8Url: cu.url || "",
+            obtain: cu.obtain || "",
+            hp: (cu.stats && cu.stats.hp) || 0,
+            atk: (cu.stats && cu.stats.atk) || 0,
+            def: (cu.stats && cu.stats.def) || 0,
+            mov: (cu.stats && cu.stats.mov) || 5,
+            maxRange: (cu.stats && cu.stats.maxRange) || 4,
+            isNew: true
+          });
+          showToast(`✅ 已将「${cu.name}」加入机库并自动重算 10 机配队！（可在机库微调等级/星数）`);
+        }
+        if (window.SquadSubstitutionEngine) window.SquadSubstitutionEngine.enrichStateWithOfficialDb(state);
+        saveState();
+        renderAll();
+        autoEnrichNewlyAddedBg();
       }
       return;
     }
