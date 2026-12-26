@@ -3130,32 +3130,34 @@ window.SquadSubstitutionEngine = (function () {
     }
   }
 
-  // 严格校验地形適性（5位数组：[0]宇宙 [1]空中 [2]地上 [3]水上 [4]水中）：
-  // 彻底杜绝 グラブロ(TB)(ーーーー◯) / ドッゴーラ(◯◯ーー◯) 这种 地上=ー 机体被塞进水陸陆地首发位、或 水上=ー/空中=ー 被误塞导致「出撃不可」！
-  function isTerrainCompatible(terrainSuit, stageTerrain) {
-    if (!stageTerrain || !terrainSuit || terrainSuit.length < 5) return true;
+  // 严格校验地形適性（5位数组：[0]宇宙 [1]空中 [2]地上 [3]水上 [4]水中）与适性等级(◎/◯/△)
+  function getTerrainRating(terrainSuit, stageTerrain) {
+    if (!stageTerrain || !terrainSuit || terrainSuit.length < 5) return { ok: true, rank: "◯", mult: 1.0 };
     const t = String(stageTerrain);
     const [space, air, ground, surface, water] = terrainSuit;
-    const ok = c => Boolean(c && c !== "ー" && c !== "-");
-    if (t.includes("水陸")) {
-      return ok(ground);
-    }
-    if (t.includes("水上")) {
-      return ok(surface) || ok(water) || ok(air);
-    }
-    if (t.includes("水中")) {
-      return ok(water) || ok(surface);
-    }
-    if (t.includes("宇宙") && !t.includes("地上")) {
-      return ok(space);
-    }
-    if (t.includes("空中") && !t.includes("地上")) {
-      return ok(air);
-    }
-    if (t.includes("地上") && !t.includes("宇宙")) {
-      return ok(ground) || ok(air);
-    }
-    return true;
+    const rankScore = c => (c === "◎" ? 3 : (c === "◯" || c === "○" ? 2 : (c === "△" ? 1 : 0)));
+    const pickBest = (chars) => {
+      let bestC = "ー", bestV = 0;
+      for (const c of chars) {
+        const v = rankScore(c);
+        if (v > bestV) { bestV = v; bestC = c; }
+      }
+      if (bestV === 0) return { ok: false, rank: "ー", mult: 0 };
+      if (bestV === 3) return { ok: true, rank: "◎", mult: 1.08 };
+      if (bestV === 1) return { ok: true, rank: "△", mult: 0.72 };
+      return { ok: true, rank: "◯", mult: 1.0 };
+    };
+    if (t.includes("水陸")) return pickBest([ground]);
+    if (t.includes("水上")) return pickBest([surface, water, air]);
+    if (t.includes("水中")) return pickBest([water, surface]);
+    if (t.includes("宇宙") && !t.includes("地上")) return pickBest([space]);
+    if (t.includes("空中") && !t.includes("地上")) return pickBest([air]);
+    if (t.includes("地上") && !t.includes("宇宙")) return pickBest([ground, air]);
+    return { ok: true, rank: "◯", mult: 1.0 };
+  }
+
+  function isTerrainCompatible(terrainSuit, stageTerrain) {
+    return getTerrainRating(terrainSuit, stageTerrain).ok;
   }
 
   // 判断某台机体是否合法参加该关卡（系列/标签 + 地形適性双重拦截！）
@@ -3234,13 +3236,26 @@ window.SquadSubstitutionEngine = (function () {
     return 0;
   }
 
-  // 分析一台机体的武装功能画像（最大射程、最高威力、主攻属性、减防%、属性易伤%、MAP）
+  // 分析一台机体的武装功能画像（精确区分非MAP支援攻撃的最小/最大射程、破防武装独立射程、EX无视减轻特性）
+  function parseWeaponRangeSpan(w) {
+    const rStr = String((w && w.range) || "");
+    const m = rStr.match(/(\d+)\s*[-~〜]\s*(\d+)/);
+    if (m) return { minR: Number(m[1]), maxR: Number(m[2]) };
+    const maxR = Number((w && w.maxRange) || 0) || 4;
+    return { minR: maxR >= 4 ? 2 : 1, maxR };
+  }
+
   function analyzeUnitWeapons(unit) {
     const weapons = unit.weapons || [];
     let bestPower = 4800;
     let bestAttr = "ビーム";
     let maxRange = 4;
+    let supMinRange = 1;
+    let supMaxRange = 4;
+    let debuffMinRange = 1;
+    let debuffMaxRange = 0;
     let hasMap = false;
+    let hasExIgnoreShield = /[(（]EX[)）]/i.test(String(unit.name || ""));
     let defDownPct = 0;
     let beamVulnPct = 0;
     let physVulnPct = 0;
@@ -3251,25 +3266,47 @@ window.SquadSubstitutionEngine = (function () {
     if (weapons.length > 0) {
       bestPower = 0;
       maxRange = 0;
+      supMaxRange = 0;
+      supMinRange = 9;
+      let debuffMin = 9;
       for (const w of weapons) {
-        if (w.range === "MAP") hasMap = true;
-        if ((w.maxRange || 0) > maxRange) maxRange = w.maxRange;
-        if ((w.power || 0) > bestPower) {
+        const isMap = w.range === "MAP" || w.isMap || /MAP/.test(String(w.name || ""));
+        if (isMap) hasMap = true;
+        const span = parseWeaponRangeSpan(w);
+        if ((w.maxRange || span.maxR) > maxRange) maxRange = w.maxRange || span.maxR;
+        // 支援攻撃只能由非 MAP 单体武装发动！
+        if (!isMap) {
+          if (span.maxR > supMaxRange) supMaxRange = span.maxR;
+          if (span.minR < supMinRange) supMinRange = span.minR;
+        }
+        if (/軽減無効|防御.*無視|絶対命中/.test(`${w.eff || ""} ${w.effect || ""} ${(w.debuffs || []).join(" ")}`)) {
+          hasExIgnoreShield = true;
+        }
+        if (!isMap && (w.power || 0) > bestPower) {
           bestPower = w.power;
           bestAttr = w.attr || "ビーム";
         }
-        for (const d of (w.debuffs || [])) {
-          let m;
-          if ((m = d.match(/防御力(?:減少\s*(\d+)%|(\d+)%減少)/))) defDownPct = Math.max(defDownPct, Number(m[1] || m[2]));
-          else if (/防御力減少/.test(d)) defDownPct = Math.max(defDownPct, 25);
-          if ((m = d.match(/ビーム(?:武装による)?被ダメ(?:ージ)?(?:\+(\d+)%|(\d+)%上昇)/))) beamVulnPct = Math.max(beamVulnPct, Number(m[1] || m[2]));
-          if ((m = d.match(/物理(?:武装による)?被ダメ(?:ージ)?(?:\+(\d+)%|(\d+)%上昇)/))) physVulnPct = Math.max(physVulnPct, Number(m[1] || m[2]));
-          if ((m = d.match(/特殊(?:武装による)?被ダメ(?:ージ)?(?:\+(\d+)%|(\d+)%上昇)/))) specVulnPct = Math.max(specVulnPct, Number(m[1] || m[2]));
-          if ((m = d.match(/攻撃力(?:減少\s*(\d+)%|(\d+)%減少)/))) atkDownPct = Math.max(atkDownPct, Number(m[1] || m[2]));
+        const dText = `${(w.debuffs || []).join(" ")} ${w.eff || ""} ${w.effect || ""}`;
+        let hasDebuffOnThisWpn = false;
+        let m;
+        if ((m = dText.match(/防御力(?:減少\s*(\d+)%|(\d+)%減少)/))) { defDownPct = Math.max(defDownPct, Number(m[1] || m[2])); hasDebuffOnThisWpn = true; }
+        else if (/防御力減少|防御ダウン/.test(dText)) { defDownPct = Math.max(defDownPct, 25); hasDebuffOnThisWpn = true; }
+        if ((m = dText.match(/ビーム(?:武装による)?被ダメ(?:ージ)?(?:上昇)?\s*\+?(\d+)%|ビーム.*(\d+)%上昇/))) { beamVulnPct = Math.max(beamVulnPct, Number(m[1] || m[2])); hasDebuffOnThisWpn = true; }
+        if ((m = dText.match(/物理(?:武装による)?被ダメ(?:ージ)?(?:上昇)?\s*\+?(\d+)%|物理.*(\d+)%上昇/))) { physVulnPct = Math.max(physVulnPct, Number(m[1] || m[2])); hasDebuffOnThisWpn = true; }
+        if ((m = dText.match(/特殊(?:武装による)?被ダメ(?:ージ)?(?:上昇)?\s*\+?(\d+)%|特殊.*(\d+)%上昇/))) { specVulnPct = Math.max(specVulnPct, Number(m[1] || m[2])); hasDebuffOnThisWpn = true; }
+        if ((m = dText.match(/攻撃力(?:減少\s*(\d+)%|(\d+)%減少)/))) { atkDownPct = Math.max(atkDownPct, Number(m[1] || m[2])); }
+        if (!isMap && hasDebuffOnThisWpn) {
+          if (span.maxR > debuffMaxRange) debuffMaxRange = span.maxR;
+          if (span.minR < debuffMin) debuffMin = span.minR;
         }
       }
       if (bestPower === 0) bestPower = 4800;
       if (maxRange === 0) maxRange = 4;
+      if (supMaxRange === 0) { supMaxRange = maxRange; supMinRange = 1; }
+      debuffMinRange = debuffMaxRange > 0 ? debuffMin : supMinRange;
+    } else {
+      supMaxRange = unit.maxRange || 4;
+      supMinRange = supMaxRange >= 4 ? 2 : 1;
     }
 
     if (defDownPct) debuffBadges.push(`防御-${defDownPct}%`);
@@ -3277,6 +3314,7 @@ window.SquadSubstitutionEngine = (function () {
     if (physVulnPct) debuffBadges.push(`物理被ダメ+${physVulnPct}%`);
     if (specVulnPct) debuffBadges.push(`特殊被ダメ+${specVulnPct}%`);
     if (atkDownPct) debuffBadges.push(`攻撃-${atkDownPct}%`);
+    if (hasExIgnoreShield) debuffBadges.push("EX貫通");
     if (hasMap) debuffBadges.push("MAP");
     if (maxRange >= 5) debuffBadges.push(`射程${maxRange}`);
 
@@ -3284,7 +3322,12 @@ window.SquadSubstitutionEngine = (function () {
       bestPower,
       bestAttr,
       maxRange,
+      supMinRange,
+      supMaxRange,
+      debuffMinRange,
+      debuffMaxRange: debuffMaxRange || supMaxRange,
       hasMap,
+      hasExIgnoreShield,
       defDownPct,
       beamVulnPct,
       physVulnPct,
@@ -3332,13 +3375,13 @@ window.SquadSubstitutionEngine = (function () {
     };
   }
 
-  // 计算真实单发有效伤害指数（与一台 LV90 3★ 武装LV4 满舰30%加成的标准无课金开发SSR基准对比！）
-  // 标准开发 SSR 基准：ATK 9800 * 1.4(3★) * 0.9(LV90) * 1.3(舰) * 1.65(机师) * (5000*0.958/5000) ≈ 25,400
+  // 计算真实单发有效伤害指数（计入 敌方DEF防差模型 + 地形◎/◯/△倍率 + EX无视属性减伤 + 支援非MAP有效射程区间！）
   const F2P_DEV_SSR_BASELINE = 25400;
 
-  function computeCombatOutput(unit, pilot, supporter) {
+  function computeCombatOutput(unit, pilot, supporter, stage = null) {
     const wp = analyzeUnitWeapons(unit);
     const pk = pilot ? analyzePilotKit(pilot) : { offStat: 500, atkBurstPct: 0, hasRangeBoost: false, hasHighSpeed: false, hasSway: false, csBonus: 0, supAtk: 0, supDef: 0, badges: [] };
+    const tRating = stage ? getTerrainRating(unit && (unit.terrainSuit || unit.terrain), stage.terrain) : { ok: true, rank: "◯", mult: 1.0 };
     const baseAtk = unit.atk || (unit.rarity === "UR" ? 11200 : (unit.rarity === "ULT" ? 10500 : 9400));
     const lvScale = Math.max(0.25, (unit.lv || 1) / 100);
     const starMult = STAR_MULT[Math.max(0, Math.min(3, unit.stars || 0))];
@@ -3346,17 +3389,36 @@ window.SquadSubstitutionEngine = (function () {
     const wpnLv = (unit.weaponLv >= 1 && unit.weaponLv <= 5) ? unit.weaponLv : 3;
     const wpnScale = WPN_LV_SCALE[wpnLv] || 0.917;
 
+    const effUnitAtk = baseAtk * lvScale * starMult * (1 + shipBonusPct / 100) * tRating.mult;
     const effectivePower = wp.bestPower * wpnScale;
-    const rawDmgIndex = baseAtk * lvScale * starMult * (1 + shipBonusPct / 100) * (1 + pk.offStat / 1000) * (effectivePower / 5000) * (1 + pk.atkBurstPct / 100);
+    const rawDmgIndex = effUnitAtk * (1 + pk.offStat / 1000) * (effectivePower / 5000) * (1 + pk.atkBurstPct / 100);
+
+    // 针对目标难度的真实破防/抗减轻模型（EXPERT BOSS DEF≈11500 且常带属性軽減；EX武装无视軽減）
+    const isExpert = Boolean(stage && stage.diff === "EXPERT");
+    const refEnemyDef = isExpert ? 11500 : 5200;
+    const shieldPass = (isExpert && !wp.hasExIgnoreShield) ? 0.80 : 1.0;
+    const defMitigationNoBreak = Math.max(0.28, Math.min(1.0, (effUnitAtk * 1.15) / (effUnitAtk * 1.15 + refEnemyDef * 0.65)));
     const vsF2pPct = Math.round(((rawDmgIndex - F2P_DEV_SSR_BASELINE) / F2P_DEV_SSR_BASELINE) * 100);
-    const effRange = wp.maxRange + (pk.hasRangeBoost ? 1 : 0);
+    const rangeBoost = pk.hasRangeBoost ? 1 : 0;
+    const effRange = wp.maxRange + rangeBoost;
+    const effSupMax = wp.supMaxRange + rangeBoost;
+    const effSupMin = wp.supMinRange;
+    const effDebuffMax = wp.debuffMaxRange + rangeBoost;
+    const effDebuffMin = wp.debuffMinRange;
     const effMov = (unit.mov || 5) + (pk.hasHighSpeed ? 1 : 0);
 
     return {
       rawDmgIndex: Math.round(rawDmgIndex),
+      expertDmgIndex: Math.round(rawDmgIndex * defMitigationNoBreak * shieldPass),
       vsF2pPct,
       shipBonusPct,
+      terrainRank: tRating.rank,
+      terrainMult: tRating.mult,
       effRange,
+      effMinRange: effSupMin,
+      effSupMax,
+      effDebuffMin,
+      effDebuffMax,
       effMov,
       wp,
       pk
@@ -3453,16 +3515,17 @@ window.SquadSubstitutionEngine = (function () {
       const scoredUnits = legalUnits.map(u => {
         const shipPct = getShipBonusPct(sup, u);
         const wp = analyzeUnitWeapons(u);
-        const baseOut = computeCombatOutput(u, null, sup);
+        const baseOut = computeCombatOutput(u, null, sup, stage);
         const isSecondCopy = excludeBaseKeys.has(unitBaseIdentityKey(u));
         const dupPenalty = isSecondCopy ? -220 : 0;
-        const unitScore = 500 + dupPenalty + baseOut.rawDmgIndex / 400
+        const unitScore = 500 + dupPenalty + (isExpert ? baseOut.expertDmgIndex : baseOut.rawDmgIndex) / 400
           + (shipPct > 0 ? 45 + shipPct : 0)
-          + (wp.defDownPct * 0.9)
-          + (Math.max(wp.beamVulnPct, wp.physVulnPct, wp.specVulnPct) * 0.7)
-          + (wp.maxRange >= 5 ? 16 : 0)
+          + (baseOut.terrainRank === "△" ? -65 : (baseOut.terrainRank === "◎" ? 14 : 0))
+          + (wp.defDownPct * (isExpert ? 1.2 : 0.7))
+          + (Math.max(wp.beamVulnPct, wp.physVulnPct, wp.specVulnPct) * 0.75)
+          + (wp.maxRange >= 5 ? 18 : 0)
           + (wp.hasMap ? 12 : 0)
-          + (u.role === "耐久" && tacticMode === "survive_10" ? 22 : 0);
+          + (u.role === "耐久" && (tacticMode === "survive_10" || isExpert) ? 22 : 0);
         return { unit: u, shipPct, wp, baseOut, unitScore, baseKey: unitBaseIdentityKey(u) };
       }).sort((a, b) => b.unitScore - a.unitScore);
 
@@ -3575,7 +3638,7 @@ window.SquadSubstitutionEngine = (function () {
         }
 
         if (bestP) usedP.add(bestP.id);
-        const combat = computeCombatOutput(u, bestP, sup);
+        const combat = computeCombatOutput(u, bestP, sup, stage);
         return {
           slotNum: idx + 1,
           roleLabel: isCarry ? "主C核心" : (isDebuffer ? "破甲/易伤" : (isTankSlot ? "护卫/抗线" : "联动补刀")),
@@ -3598,10 +3661,17 @@ window.SquadSubstitutionEngine = (function () {
       const totalSupDef = slots.reduce((acc, s) => acc + (s.combat.pk.supDef || 0), 0);
       const swayCount = slots.filter(s => s.combat.pk.hasSway).length;
 
-      // 估算全队综合破甲/易伤放大倍率
+      const carrySlot = slots[0] || null;
+      const carryMaxR = carrySlot ? carrySlot.combat.effRange : maxTeamRange;
+      // 真实计算「防御力減少」对敌方DEF的非线性撬动（同类别减防取max不叠加，跨区 防御減 × 属性被ダメ上昇 乘算）
+      const refEnemyDef = isExpert ? 11500 : 5200;
+      const refAtkAvg = carrySlot ? (carrySlot.unit.atk || 11000) * (1 + carrySlot.combat.shipBonusPct / 100) : 12000;
+      const preDefFactor = Math.max(0.28, refAtkAvg / (refAtkAvg + refEnemyDef * 0.65));
+      const postDefFactor = Math.max(0.28, refAtkAvg / (refAtkAvg + refEnemyDef * (1 - maxDefDown / 100) * 0.65));
+      const defBreakGain = postDefFactor / preDefFactor;
       const alignedVuln = wantsBeam ? maxBeamVuln : (wantsPhys ? maxPhysVuln : (wantsSpec ? maxSpecVuln : Math.max(maxBeamVuln, maxPhysVuln, maxSpecVuln)));
-      const debuffMult = (1 + maxDefDown / 100) * (1 + alignedVuln / 100);
-      const totalTeamDmg = Math.round(slots.reduce((acc, s) => acc + s.combat.rawDmgIndex, 0) * debuffMult);
+      const debuffMult = defBreakGain * (1 + alignedVuln / 100);
+      const totalTeamDmg = Math.round(slots.reduce((acc, s) => acc + (isExpert ? s.combat.expertDmgIndex : s.combat.rawDmgIndex), 0) * debuffMult);
 
       const warnings = [];
       const devFillCount = slots.filter(s => s.unit && s.unit.isDevFiller).length;
@@ -3614,11 +3684,24 @@ window.SquadSubstitutionEngine = (function () {
       if (buffedCount < slots.length && slots.length > 0) {
         warnings.push(`舰长覆盖缺口：仅 ${buffedCount}/${slots.length} 台吃到「${sup.officialTag || sup.tag}」加成，其余 ${slots.length - buffedCount} 台裸吃 0% 加成`);
       }
-      if (maxDefDown < 25) warnings.push("缺少高额「防御力減少 25%~35%」武装，BOSS 破甲可能不足");
+      const triUnits = slots.filter(s => s.combat.terrainRank === "△").map(s => s.unit.name);
+      if (triUnits.length) {
+        warnings.push(`地形適性「△」提示：${triUnits.join("、")} 在本关「${stage.terrain}」面板与移动受限（-28%输出）`);
+      }
+      // 支援攻撃射程对齐校验：非MAP支援武器射程必须能盖住主C的攻击目标！
+      const shortSupporters = slots.filter((s, i) => i > 0 && (s.combat.pk.supAtk > 0 || s.unit.role === "支援") && s.combat.effSupMax < carryMaxR);
+      if (shortSupporters.length) {
+        warnings.push(`支援射程断档：主C「${carrySlot.unit.name}」射程${carryMaxR}格，但支援机 ${shortSupporters.map(s => `${s.unit.name}(非MAP援攻仅${s.combat.effMinRange}-${s.combat.effSupMax}格)`).join("、")} 站原地够不到 ${carryMaxR} 格，需先前压入圈才能亮援攻！`);
+      }
+      const closeBlindUnits = slots.filter((s, i) => i > 0 && s.combat.effMinRange >= 2 && s.combat.pk.supAtk > 0);
+      if (closeBlindUnits.length) {
+        warnings.push(`最小射程盲区：${closeBlindUnits.map(s => `${s.unit.name}(${s.combat.effMinRange}-${s.combat.effSupMax})`).join("、")} 贴脸1格无法触发援攻！`);
+      }
+      if (maxDefDown < 25) warnings.push("缺少高额「防御力減少 25%~35%」武装，高防 BOSS 破甲不足");
       if (wantsBeam && maxBeamVuln < 20) warnings.push(`主C主攻「${carryAttr}」，但全队缺少「ビーム被ダメ上昇」易伤联动`);
       if (wantsPhys && maxPhysVuln < 20) warnings.push(`主C主攻「${carryAttr}」，但全队缺少「物理被ダメ上昇」易伤联动`);
       if (tacticMode === "outrange" && maxTeamRange < 5) warnings.push("全队最高有效射程不足 5 格，可能吃 BOSS 反击");
-      if (tacticMode === "survive_10" && totalSupDef < 2) warnings.push("全队支援防御次数偏少（<2次），冲 10 机存活建议至少给前排配 1 名双援防耐久机师");
+      if ((tacticMode === "survive_10" || isExpert) && totalSupDef < 2) warnings.push("全队支援防御次数偏少（<2次），抗线与防反杀需注意走位勿扎堆进敌 MAP 范围");
 
       const planScore = Math.round(
         (totalTeamDmg / 1500)
@@ -3876,7 +3959,7 @@ window.SquadSubstitutionEngine = (function () {
         }
       }
 
-      const combat = finalUnit ? computeCombatOutput(finalUnit, finalPilot, activeSup) : null;
+      const combat = finalUnit ? computeCombatOutput(finalUnit, finalPilot, activeSup, stage) : null;
       return {
         squad: sq,
         slotNum: hw.slotNum || (idx + 1),
@@ -3925,7 +4008,8 @@ window.SquadSubstitutionEngine = (function () {
         }
       }
     }
-    lines.push(`请严格围绕上述 10 台实装机体与跨系机师，生成 Turn 1 / Turn 2 / Turn 3 逐手走位与确杀算术剧本！`);
+    lines.push(`【底层机制红线】① 高难关必须先耗光/拆掉敌方「支援防御」盾机才能上破防Debuff（否则Debuff被盾机挡掉）；② 支援攻撃只能用非MAP武装且受支援机 min~max 射程覆盖限制（MAP不能支援）；③ 敌方MAP兵器无视我方支援防御，切勿双机扎堆；④ 同类防御力減少取最高不叠加，跨区 防御減×属性被ダメ上昇 乘算。`);
+    lines.push(`请严格围绕上述 10 台实装机体与跨系机师，分清当前是 HARD（低防CS速通）还是 EXPERT（高防先拆盾后爆发），生成 Turn 1 / Turn 2 / Turn 3 逐手走位与确杀算术剧本！`);
     return lines.join("\n");
   }
 
@@ -4161,17 +4245,342 @@ window.SquadSubstitutionEngine = (function () {
   }
 
   // ==================== ⚡ 最简/少机通关方案 + 🛠️ 资源平替决策 + 🎮 全关通用逐手卡自动生成 ====================
+  function synthesizeTurnScripts(state, stage, dual) {
+    const sq1 = (dual && dual.squad1 && dual.squad1.activePlan) ? dual.squad1.activePlan : null;
+    const sq2 = (dual && dual.squad2 && dual.squad2.activePlan) ? dual.squad2.activePlan : null;
+    const minPlan = buildMinimalClearPlan(state, stage, dual);
+    const isHard = Boolean(stage && stage.diff === "HARD");
+    const isExpert = !isHard;
+    const s1 = (sq1 && sq1.slots) || [];
+    const s2 = (sq2 && sq2.slots) || [];
+    const all = [...s1, ...s2].filter(Boolean);
+    if (!all.length) return [];
+
+    const fmtActor = (s, prefix) => `${prefix} ${s.unit.name} / ${s.pilot ? s.pilot.name : "任意合法机师"}`;
+    const unitTeamTag = (s) => s1.includes(s) ? "1部隊" : "2部隊";
+    const bestWpnDesc = (s, preferDebuff = false) => {
+      const wpns = Array.isArray(s.unit.weapons) ? s.unit.weapons.filter(w => w && w.range !== "MAP" && !w.isMap) : [];
+      let w = null;
+      if (preferDebuff) {
+        w = wpns.find(x => (x.debuffs || []).some(d => /防御|被ダメ/.test(d)) || /防御力減少|被ダメ/.test(`${x.eff || ""} ${x.effect || ""}`));
+      }
+      if (!w) {
+        w = wpns.slice().sort((a, b) => (b.power || 0) - (a.power || 0))[0];
+      }
+      const span = `${s.combat.effMinRange}-${s.combat.effSupMax}格`;
+      if (!w) return `主力单体武装（援攻有效射程 ${span}）`;
+      const isEx = /[(（]EX[)）]/i.test(String(s.unit.name || "")) && /EX|軽減無効/.test(`${w.name} ${w.eff || ""} ${(w.debuffs || []).join("")}`);
+      return `${w.name}（${w.attr || ""}·射程${w.range || span}·威${w.power || "?"}${isEx ? "·無軽減" : ""}${w.debuffs && w.debuffs.length ? "·" + w.debuffs[0] : ""}）`;
+    };
+    const pSkillsStr = (s) => (s.pilot && Array.isArray(s.pilot.skillList) && s.pilot.skillList.length)
+      ? s.pilot.skillList.slice(0, 2).join(" ＋ ")
+      : ((s.pilot && s.pilot.skills) || "アタックバースト / スウェー（按需）");
+
+    const breakers = all.filter(s => s.combat.wp.defDownPct >= 20 || s.combat.wp.beamVulnPct >= 20 || s.combat.wp.physVulnPct >= 20 || s.unit.role === "支援").slice(0, 2);
+    const carries = all.filter(s => s.unit.role === "攻击" || s.unit.rarity === "UR").slice(0, 3);
+    const tanks = all.filter(s => s.unit.role === "耐久").slice(0, 2);
+    const mapStrikers = all.filter(s => s.combat.wp.hasMap);
+    const rawMechs = (stage && Array.isArray(stage.game8Mechanics) && stage.game8Mechanics.length)
+      ? stage.game8Mechanics
+      : (stage && stage.coreMechanics ? [stage.coreMechanics] : []);
+    const mechText = rawMechs.join(" ｜ ");
+    const supRangesHint = breakers.length
+      ? breakers.map(b => `${b.unit.name}(援攻${b.combat.effMinRange}-${b.combat.effSupMax}格 / 破甲${b.combat.effDebuffMin}-${b.combat.effDebuffMax}格)`).join(" · ")
+      : "暂无专职破甲支援机，需主C自带EX减防或高Panel硬破防";
+
+    // ==================== 分支 A：HARD 难度剧本（敌防低≈5200 · 1~3核CS连杀速推） ====================
+    if (isHard) {
+      const preHard = [];
+      for (const c of carries.slice(0, 2)) {
+        preHard.push({
+          actor: fmtActor(c, `${unitTeamTag(c)}-${c.slotNum}番`),
+          skill: pSkillsStr(c),
+          purpose: "HARD 敌方 HP/DEF 偏低（约5千防），主C开 攻爆/ハイスピード 先秒残血触发 CS 即可连续清场！",
+          isShip: false
+        });
+      }
+      if (sq1 && sq1.supporter) {
+        preHard.push({
+          actor: `1部隊支援艦 ${sq1.supporter.name}`,
+          skill: `${sq1.supporter.supportSkill || "HP回復"}（T1保留，残血再开）`,
+          purpose: "HARD 节奏快，第 1 回合通常无需浪费支援舰技能",
+          isShip: true
+        });
+      }
+
+      const hardActs = [];
+      let hHand = 1;
+      if (carries[0]) {
+        hardActs.push({
+          order: `${hHand++}手`,
+          actionType: "move_attack",
+          actor: fmtActor(carries[0], `${unitTeamTag(carries[0])}-${carries[0].slotNum}番`),
+          moveDir: "突击踩怪",
+          move: "找前排一击可秒的低血杂兵（触发 Chance Step 多动推进，不要一开始就白耗支援次数在杂兵身上）",
+          skills: pSkillsStr(carries[0]),
+          target: "前排低血小怪 → 再动贴近精英/BOSS",
+          weapon: bestWpnDesc(carries[0]),
+          supportToggle: "OFF",
+          supportSetting: "打杂兵触发 CS 时关掉援攻（省下支援次数给精英/BOSS）",
+          result: "💥 秒杂兵触发 チャンスステップ 再动逼近核心目标"
+        });
+      }
+      if (breakers[0]) {
+        hardActs.push({
+          order: `${hHand++}手`,
+          actionType: "move_attack",
+          actor: fmtActor(breakers[0], `${unitTeamTag(breakers[0])}-${breakers[0].slotNum}番`),
+          moveDir: `进${breakers[0].combat.effDebuffMin}-${breakers[0].combat.effDebuffMax}格`,
+          move: `切记：必须在「${breakers[0].combat.effDebuffMin}-${breakers[0].combat.effDebuffMax}格」内才能打中并随后联动支援攻撃（不能站出射程外或贴脸盲区）`,
+          skills: pSkillsStr(breakers[0]),
+          target: "敌方核心/BOSS（若前方有敌方支援防御小兵，先由前手清掉再挂Debuff）",
+          weapon: bestWpnDesc(breakers[0], true),
+          supportToggle: "OFF",
+          supportSetting: "先挂上破防/易伤；确保之后留守原地时目标仍在自己非MAP支援射程内",
+          result: breakers[0].combat.wp.defDownPct ? `🩸 挂 防御-${breakers[0].combat.wp.defDownPct}%（破开约5200防）` : "🩸 削血并落入援攻覆盖圈"
+        });
+      }
+      if (carries[0]) {
+        const inRangeSups = breakers.map(b => ({ actor: `${unitTeamTag(b)}-${b.slotNum}番 ${b.unit.name}`, weapon: bestWpnDesc(b, true) }));
+        hardActs.push({
+          order: `${hHand++}手`,
+          actionType: "move_attack",
+          actor: fmtActor(carries[0], `${unitTeamTag(carries[0])}-${carries[0].slotNum}番`) + "（CS第2动）",
+          moveDir: "集火核杀",
+          move: "在已入圈支援机的非MAP射程交集内起手集火",
+          skills: "已于前手开启（按需补 スウェー 防反击）",
+          target: "已破防 BOSS / 剩余高血精英",
+          weapon: bestWpnDesc(carries[0]),
+          supportToggle: inRangeSups.length ? "ON" : "OFF",
+          supportUnits: inRangeSups,
+          supportSetting: inRangeSups.length ? "确认上述支援机已进入其射程区间，全开 支援攻撃 ON 一波确杀！" : "单核直接强杀",
+          result: "💥 HARD 核心敌机击破 / 触发 CS 继续收割"
+        });
+      }
+      return [
+        {
+          turn: `Turn 1（HARD 少机速推轴 · 敌DEF约5,200 · 可1~3核清场）`,
+          enPlan: `【HARD 专属节奏】${mechText || "HARD 难度无需硬凑10人存活；主C踩低血怪刷 CS 后，由破甲机进射程挂 Debuff 再集火带走。"}`,
+          preSkills: preHard,
+          actions: hardActs
+        },
+        {
+          turn: `Turn 2~3（清光增援与残兵 · 1~2回合速通收工）`,
+          enPlan: "HARD 第2回合若有增援，保留的支援舰 HP回復 视血量补一口，再用剩余 CS 主C 收完残余即可（注意避开敌 MAP 多人同格）。",
+          preSkills: sq2 && sq2.supporter ? [{ actor: `2部隊支援艦 ${sq2.supporter.name}`, skill: sq2.supporter.supportSkill || "HP回復", purpose: "收尾期补状态", isShip: true }] : [],
+          actions: carries.slice(0, 2).map((c, idx) => ({
+            order: `${idx + 1}手`,
+            actionType: "move_attack",
+            actor: fmtActor(c, `${unitTeamTag(c)}-${c.slotNum}番`),
+            moveDir: "追击清残",
+            move: "优先击破新刷增援或残血 BOSS",
+            skills: "スウェー / ロックオン（按需防反击暴毙）",
+            target: "Turn 2 增援 / 残余敌机",
+            weapon: bestWpnDesc(c),
+            supportToggle: "ON",
+            result: "STAGE CLEAR（HARD 通关）！"
+          }))
+        }
+      ];
+    }
+
+    // ==================== 分支 B：EXPERT 专属高压战术剧本（敌DEF≈11,500 · 援防护盾链 · MAP无视援防 · 非MAP支援射程对齐） ====================
+    const preExpert = [];
+    if (sq1 && sq1.supporter) {
+      preExpert.push({
+        actor: `1部隊支援艦 ${sq1.supporter.name}`,
+        skill: `${sq1.supporter.supportSkill || "HP回復"}（T1 禁用，留给 T1EP 被集火后 T2 回血）`,
+        purpose: "EXPERT 敌方反击/EP输出极高，支援舰回复务必留给第2回合初救残血主力",
+        isShip: true
+      });
+    }
+    for (const c of carries.slice(0, 2)) {
+      preExpert.push({
+        actor: fmtActor(c, `${unitTeamTag(c)}-${c.slotNum}番`),
+        skill: pSkillsStr(c),
+        purpose: "EXPERT 高防血厚：Stage 0 先开攻爆/EN省耗，若目标反击必死则等动手时必开 スウェー！",
+        isShip: false
+      });
+    }
+
+    const expActs = [];
+    let eHand = 1;
+    // 第1步：优先处理敌方「支援防御×N」护卫圈或 MAP 蹭盾，绝不让破防 Debuff 浪费在护卫盾机身上！
+    if (mapStrikers[0]) {
+      expActs.push({
+        order: `${eHand++}手`,
+        actionType: "move_attack",
+        actor: fmtActor(mapStrikers[0], `${unitTeamTag(mapStrikers[0])}-${mapStrikers[0].slotNum}番`),
+        moveDir: "外围抢MAP",
+        move: "用 MAP 兵器先群刮敌方前排护卫盾机与 BOSS（重要：MAP 兵器不会被敌方支援防御拦截，也不会吃反击！）",
+        skills: "ハイスピード / ロックオン（按需）",
+        target: "敌方护卫盾机群 + BOSS 本体（顺带踩击破刷 CS）",
+        weapon: "MAP兵器（注意：MAP 不能触发我方支援攻撃）",
+        supportToggle: "OFF",
+        supportSetting: "MAP 兵器无法联动援攻；旨在无伤压血＋拆开敌方支援防御圈",
+        result: "🛡️ 无视敌援防刮血破局（为后续单体挂破防扫清障碍）"
+      });
+    } else if (carries[1] || carries[0]) {
+      const baitUnit = carries[1] || carries[0];
+      expActs.push({
+        order: `${eHand++}手`,
+        actionType: "move_attack",
+        actor: fmtActor(baitUnit, `${unitTeamTag(baitUnit)}-${baitUnit.slotNum}番`),
+        moveDir: "先拆盾/骗援防",
+        move: "🚨 底层铁律：EXPERT BOSS 旁常带「支援防御×2~×3」盾机！若不先拆掉或骗光敌援防次数，后面破防机的 Debuff 会被盾机挡掉导致 BOSS 零破防！",
+        skills: "スウェー / アタックバースト（防反杀）",
+        target: "敌方带「支援防御」的护卫盾机（或白嫖射程先骗光其援防次数）",
+        weapon: bestWpnDesc(baitUnit),
+        supportToggle: "OFF",
+        supportSetting: "拆盾阶段先关援攻，避免把我方珍贵的「支援攻撃×2」打在敵方盾机减伤上",
+        result: "🛡️ 消耗/击破敌方「支援防御」盾机，暴露 BOSS 本体"
+      });
+    }
+
+    // 第2步：确认目标无援防遮挡后，支援机进入非MAP射程区间内挂破防/易伤！
+    for (const br of breakers) {
+      const dRangeStr = `${br.combat.effDebuffMin}-${br.combat.effDebuffMax}格`;
+      const sRangeStr = `${br.combat.effMinRange}-${br.combat.effSupMax}格`;
+      expActs.push({
+        order: `${eHand++}手`,
+        actionType: "move_attack",
+        actor: fmtActor(br, `${unitTeamTag(br)}-${br.slotNum}番`),
+        moveDir: `压进 ${dRangeStr}`,
+        move: `⚠️ 必看射程与防区：本机「破防武装」射程仅 ${dRangeStr}（非MAP援攻射程 ${sRangeStr}），必须走到距离目标 ${dRangeStr} 内且避开 1 格盲区；确认 BOSS 身上无敌方残余援防后再打！`,
+        skills: pSkillsStr(br),
+        target: "已无敌方援防保护的 BOSS / 核心高防怪",
+        weapon: bestWpnDesc(br, true),
+        supportToggle: "OFF",
+        supportSetting: "先独立把 30%+ 防御力減少 / 属性被ダメ上昇 挂上 BOSS 本体（同类减防不叠加，取最高即可）",
+        result: br.combat.wp.defDownPct
+          ? `🩸 对 BOSS 挂上「防御力-${br.combat.wp.defDownPct}%」（把约11,500高防撬开至 ~1.6倍实伤！）`
+          : "🩸 挂上属性易伤乘区（并与减防乘算放大主C输出）"
+      });
+    }
+
+    // 第3步：主C 在「支援机有效非MAP射程交集内」触发高爆发集火
+    if (carries[0]) {
+      const carryR = carries[0].combat.effRange;
+      const inRangeSups = breakers.map(b => ({
+        actor: `${unitTeamTag(b)}-${b.slotNum}番 ${b.unit.name}(${b.combat.effMinRange}-${b.combat.effSupMax}格)`,
+        weapon: bestWpnDesc(b, false)
+      }));
+      expActs.push({
+        order: `${eHand++}手`,
+        actionType: "move_attack",
+        actor: fmtActor(carries[0], `${unitTeamTag(carries[0])}-${carries[0].slotNum}番`),
+        moveDir: `射程${carryR}格集火`,
+        move: `确认已破防 BOSS 同时落在主C（射程${carryR}格）和下方支援机（非MAP单体射程）交集内后再出手；若我方仅 SSR 无 EX 武装，更要吃满减防与易伤突破高防！`,
+        skills: "スウェー（必开防BOSS高攻反击！）+ 剩余爆发技",
+        target: "已破防核心 BOSS（或本关机制首杀目标）",
+        weapon: bestWpnDesc(carries[0]),
+        supportToggle: inRangeSups.length ? "ON" : "OFF",
+        supportUnits: inRangeSups,
+        supportSetting: "⚡ 在交集射程内全开 支援攻撃 ON（注意：支援机只能用非MAP武装且消耗其本回合援攻次数）",
+        result: "💥 高防BOSS吃满「减防×易伤×EX軽減無効×援攻×N」打出致命爆发"
+      });
+    }
+
+    // 第4步：耐久护卫与防敌方 MAP 兵器走位警告
+    for (const tk of tanks.slice(0, 1)) {
+      expActs.push({
+        order: `${eHand++}手`,
+        actionType: "move_attack",
+        actor: fmtActor(tk, `${unitTeamTag(tk)}-${tk.slotNum}番`),
+        moveDir: "贴护C · 躲MAP",
+        move: "站在主C身旁的我方「支援防御覆盖圈」内开启护卫；⚠️ 但绝不与主C同站进敌方 MAP 兵器格子（MAP 攻击无视支援防御，扎堆会一起蒸发！）",
+        skills: "フォースガード ＋ 防御/反击保命",
+        target: "安全射程补刀或主C侧翼原地待機",
+        weapon: bestWpnDesc(tk),
+        supportToggle: "OFF",
+        supportSetting: `为周边主C提供 ${tk.combat.pk.supDef || 1} 次单体「支援防御」（1部隊盾机够不着另一侧 2部隊，两队需各自站位错开敌 MAP）`,
+        result: "🛡️ 保住主C吃满敌方 EP 单体反杀"
+      });
+    }
+
+    return [
+      {
+        turn: `Turn 1（EXPERT 专属：拆敌援防 → 入圈挂破防 → 射程交集连环援攻）`,
+        enPlan: `【本关 Game8 核心机制】${mechText || "敌方 DEF 约 11,500+ 且多带属性軽減与支援防御×2~3"} ｜ 【我方援攻射程表】${supRangesHint}`,
+        preSkills: preExpert,
+        actions: expActs
+      },
+      {
+        turn: "Turn 2（支援舰回血续航 · 应对第2回合增援与时钟/激怒机制）",
+        enPlan: "EXPERT 第2回合初优先按支援舰 HP回復 / EN回復；若 BOSS 处于半血/残血反击线，务必用 スウェー 必闪或射程5白嫖接手，防止减员拿不到「生存10体」！",
+        preSkills: sq2 && sq2.supporter ? [{
+          actor: `2部隊支援艦 ${sq2.supporter.name}`,
+          skill: sq2.supporter.supportSkill || "HP回復",
+          purpose: "1EP 吃满单体伤害后拉回安全血线",
+          isShip: true
+        }] : [],
+        actions: carries.slice(0, 2).map((c, idx) => ({
+          order: `${idx + 1}手`,
+          actionType: "move_attack",
+          actor: fmtActor(c, `${unitTeamTag(c)}-${c.slotNum}番`),
+          moveDir: "续破防收割",
+          move: "先由破防支援机续上 1 轮减防/易伤（确认无新护卫拦截），主C再踩入援攻交集收头",
+          skills: "ロックオン / スウェー / ENチャージ（补蓝防卡手）",
+          target: "残血 BOSS / Turn 2 新刷增援",
+          weapon: bestWpnDesc(c),
+          supportToggle: "ON",
+          result: "精准击破（避免无意义换血丢 10 存活成就）"
+        }))
+      },
+      {
+        turn: "Turn 3（最终回合确杀收尾 · 10机存活拿 COMPLETE）",
+        enPlan: "第 3 回合集中所有剩余 SP 与 支援攻撃 次数；分散站位远离敌方残留 MAP 覆盖格，确保无人阵亡通关。",
+        preSkills: [],
+        actions: carries.slice(0, 2).map((c, idx) => ({
+          order: `${idx + 1}手`,
+          actionType: "move_attack",
+          actor: fmtActor(c, `${unitTeamTag(c)}-${c.slotNum}番`),
+          moveDir: "分散总攻",
+          move: "优先使用 射程5 / EX 武装无视残盾收尾",
+          skills: "スウェー / アタックバースト",
+          target: "最终残余目标",
+          weapon: bestWpnDesc(c),
+          supportToggle: "ON",
+          result: "EXPERT STAGE CLEAR / 10机生存達成！"
+        }))
+      }
+    ];
+  }
+
+  function buildAutoDamageCalc(state, stage, dual) {
+    const sq1 = (dual && dual.squad1 && dual.squad1.activePlan) ? dual.squad1.activePlan : null;
+    const sq2 = (dual && dual.squad2 && dual.squad2.activePlan) ? dual.squad2.activePlan : null;
+    const isExpert = Boolean(stage && stage.diff === "EXPERT");
+    const slots = [...((sq1 && sq1.slots) || []), ...((sq2 && sq2.slots) || [])];
+    const carry = slots[0];
+    const breakers = slots.filter(s => s.combat.wp.defDownPct >= 20 || s.combat.wp.beamVulnPct >= 20 || s.combat.wp.physVulnPct >= 20);
+    const lines = [
+      `【难度与敌方防御模型】本关为 ${stage.diff || "EXPERT"}（推奨戦闘力 ${stage.recommendedPower || (isExpert ? "270,000+" : "160,000")} · 地形「${stage.terrain || "宇宙"}」）：估算敌核心 DEF ≈ ${isExpert ? "11,500（带属性軽減/多层支援防御）" : "5,200（无复杂护盾链，可少机 CS 速通）"}。`
+    ];
+    if (sq1) {
+      lines.push(`【1部隊 减防×易伤乘区实算】防御力減少最高 ${sq1.audit.maxDefDown}%（同类不叠加，在 ${isExpert ? "EXPERT高防" : "HARD"} 下实伤抬升约 ×${(sq1.audit.debuffMult / (1 + sq1.audit.alignedVuln / 100)).toFixed(2)}） × 主攻「${sq1.audit.carryAttr}」被ダメ上昇 ${sq1.audit.alignedVuln}% → 综合破甲倍率 ×${sq1.audit.debuffMult}。`);
+    }
+    if (carry) {
+      const exTag = carry.combat.wp.hasExIgnoreShield ? "具备(EX)无视軽減/高贯通" : "⚠️ 非(EX)武装无破盾特攻，面对 I-Field/PS装甲/高防 BOSS 必须先挂满减防再动手";
+      lines.push(`【主C 射程与地形校验】1番「${carry.unit.name}」有效射程 ${carry.combat.effRange} 格 · 地形「${stage.terrain}」适性「${carry.combat.terrainRank}」(${Math.round(carry.combat.terrainMult * 100)}%) · ${exTag}。`);
+    }
+    if (breakers.length) {
+      lines.push(`【支援攻撃射程交集清单】${breakers.map(b => `${b.unit.name}[非MAP援攻 ${b.combat.effMinRange}-${b.combat.effSupMax}格 / 破甲 ${b.combat.effDebuffMin}-${b.combat.effDebuffMax}格 / 援攻×${b.combat.pk.supAtk || 1}]`).join(" · ")} — 只有主C目标同时落在上述区间内且非 MAP 攻击时才会触发援攻。`);
+    }
+    lines.push(`【支援防御红线】只有站在我方耐久机护卫范围内的友军吃得到单体「支援防御」，敌方 MAP 兵器无视援防；同样敌方「支援防御×N」盾机也会挡掉首刀破防 Debuff，EXPERT 务必先破盾/骗完次数再上 Debuff！`);
+    return lines;
+  }
+
   function buildMinimalClearPlan(state, stage, dual) {
-    const isHard = stage.diff === "HARD";
+    const isHard = Boolean(stage && stage.diff === "HARD");
     const sq1 = (dual && dual.squad1 && dual.squad1.activePlan) ? dual.squad1.activePlan : null;
     const sq2 = (dual && dual.squad2 && dual.squad2.activePlan) ? dual.squad2.activePlan : null;
     const allSlots = [...(sq1 ? sq1.slots : []), ...(sq2 ? sq2.slots : [])].filter(s => s && s.unit);
     const ownedSlots = allSlots.filter(s => !s.unit.isDevFiller);
 
-    // 挑选「最少机核心组合」：优先高星主C（有CS/アタックバースト的机师）+ 1名防御减半/属性易伤破甲手 + 必要时1盾
     const carries = ownedSlots
       .filter(s => s.unit.role === "攻击" || (s.unit.rarity === "UR" || s.unit.rarity === "ULT" || s.unit.rarity === "SSR_SP"))
-      .sort((a, b) => (b.combat.rawDmgIndex || 0) - (a.combat.rawDmgIndex || 0));
+      .sort((a, b) => ((isHard ? b.combat.rawDmgIndex : b.combat.expertDmgIndex) || 0) - ((isHard ? a.combat.rawDmgIndex : a.combat.expertDmgIndex) || 0));
     const breakers = ownedSlots
       .filter(s => (s.combat.wp.defDownPct >= 20 || s.combat.wp.beamVulnPct >= 20 || s.combat.wp.physVulnPct >= 20 || s.unit.role === "支援"))
       .sort((a, b) => ((b.combat.wp.defDownPct + b.combat.wp.beamVulnPct) - (a.combat.wp.defDownPct + a.combat.wp.beamVulnPct)));
@@ -4186,17 +4595,19 @@ window.SquadSubstitutionEngine = (function () {
       }
     };
 
-    if (carries[0]) pushSlot(carries[0], isHard ? "单核/双核主C" : "主力爆发C");
-    if (breakers[0]) pushSlot(breakers[0], "破防/易伤援攻");
-    if (!isHard && carries[1]) pushSlot(carries[1], "2号收割C");
-    if (isHard && coreList.length < 2 && ownedSlots[1]) pushSlot(ownedSlots[1], "副输出/清杂");
-    if (!isHard && tanks[0] && coreList.length < 4) pushSlot(tanks[0], "2次援防前排");
+    if (carries[0]) pushSlot(carries[0], isHard ? "单核/双核CS主C" : "主C(高防EX贯通优先)");
+    if (breakers[0]) pushSlot(breakers[0], `破防/援攻(射${breakers[0].combat.effMinRange}-${breakers[0].combat.effSupMax})`);
+    if (!isHard && carries[1]) pushSlot(carries[1], "2号拆盾/收割C");
+    if (isHard && coreList.length < 2 && ownedSlots[1]) pushSlot(ownedSlots[1], "副输出/CS垫刀");
+    if (!isHard && tanks[0] && coreList.length < 4) pushSlot(tanks[0], `援防×${tanks[0].combat.pk.supDef || 1}护卫`);
 
-    const powerNum = Number(String(stage.recommendedPower || "").replace(/[^\d]/g, "")) || (isHard ? 200000 : 290000);
+    const powerNum = Number(String(stage.recommendedPower || "").replace(/[^\d]/g, "")) || (isHard ? 180000 : 290000);
     const highCarryCount = ownedSlots.filter(s => (s.unit.lv >= 90 && (s.unit.rarity === "UR" || s.unit.rarity === "ULT" || s.unit.rarity === "SSR_SP" || s.unit.stars >= 3))).length;
-    const minNeeded = isHard ? (highCarryCount >= 2 ? "1~3 台核心机即可（HARD 可少人甚至单/双机速通，不必强凑10机！）" : "2~4 台主力 + 援护即可") : (highCarryCount >= 4 ? "3~5 台高配主力可压回合速杀（或按下方10机稳过）" : "需善用 2 队破甲 + 援防全员站位");
+    const minNeeded = isHard
+      ? (highCarryCount >= 2 ? "【HARD 低防速推】1~3 台高练 CS 主C 即可单/双机清场（不用强凑10机！）" : "【HARD】2~4 台主力 + 1破防即可")
+      : (highCarryCount >= 4 ? "【EXPERT 高压高防】建议 3~5 核先拆敌援防再集火（或按下方双队10机稳拿全存活）" : "【EXPERT】需双队拆盾＋防减半/易伤对齐＋10机分散防MAP");
 
-    const stageKw = encodeURIComponent(`Gジェネ エターナル ${stage.name} ${stage.diff === "HARD" ? "ハード" : "エキスパート"} 少人数 OR 攻略`);
+    const stageKw = encodeURIComponent(`Gジェネ エターナル ${stage.name} ${stage.diff === "HARD" ? "ハード" : "エキスパート"} 攻略`);
     const ytUrl = `https://www.youtube.com/results?search_query=${stageKw}`;
     const g8Url = stage.game8Url || "https://game8.jp/ggene-eternal/684522";
     const mechanics = (stage.game8Mechanics && stage.game8Mechanics.length)
@@ -4242,7 +4653,6 @@ window.SquadSubstitutionEngine = (function () {
     if (zeroStarUms.length > 0 && (meta.urLimitBreakParts || 0) > 0) {
       bullets.push(`🔧 **UR 突破パーツ（你有 ${meta.urLimitBreakParts} 个 / 武装UR零件 ${meta.weaponUrParts || 0} 个）**：本关可用 0★ UR「${zeroStarUms[0].name}」，仅当差 1 刀斩杀时再考虑 0★→1★（+20% 面板）或 EX 武装升满。`);
     }
-    // 检查开发图纸库存（devSsrProgress）
     const devMatch = (state.devSsrProgress || []).filter(d => d.stars < 3 && (
       stage.restrictionType === "series" ? d.series === stage.restrictionValue : true
     )).slice(0, 3);
@@ -4252,149 +4662,6 @@ window.SquadSubstitutionEngine = (function () {
       bullets.push(`🏭 **Game8 推荐免费开发/配布对策机**：${stage.game8DevUnits.slice(0, 4).join("、")}（缺位随时可在主线/活动开发入手）。`);
     }
     return bullets;
-  }
-
-  function synthesizeTurnScripts(state, stage, dual) {
-    const sq1 = (dual && dual.squad1 && dual.squad1.activePlan) ? dual.squad1.activePlan : null;
-    const sq2 = (dual && dual.squad2 && dual.squad2.activePlan) ? dual.squad2.activePlan : null;
-    const minPlan = buildMinimalClearPlan(state, stage, dual);
-    const s1 = (sq1 && sq1.slots) || [];
-    const s2 = (sq2 && sq2.slots) || [];
-    const all = [...s1, ...s2].filter(Boolean);
-    if (!all.length) return [];
-
-    const fmtActor = (s, prefix) => `${prefix} ${s.unit.name} / ${s.pilot ? s.pilot.name : "任意合法机师"}`;
-    const bestWpnDesc = (s) => {
-      const wpns = Array.isArray(s.unit.weapons) ? s.unit.weapons.filter(w => w && w.range !== "MAP") : [];
-      const sorted = wpns.sort((a, b) => (b.power || 0) - (a.power || 0));
-      const w = sorted[0];
-      if (!w) return "主力高威力射程武装";
-      return `${w.name}（${w.attr || ""}·射程${w.range || ("1-" + (w.maxRange || 4))}·威${w.power || "?"}${w.debuffs && w.debuffs.length ? "·" + w.debuffs[0] : ""}）`;
-    };
-    const pSkillsStr = (s) => (s.pilot && Array.isArray(s.pilot.skillList) && s.pilot.skillList.length)
-      ? s.pilot.skillList.slice(0, 2).join(" ＋ ")
-      : ((s.pilot && s.pilot.skills) || "アタックバースト / スウェー（按需）");
-
-    const preSkills1 = [];
-    if (sq1 && sq1.supporter) {
-      preSkills1.push({
-        actor: `1部隊支援艦 ${sq1.supporter.name}`,
-        skill: `${sq1.supporter.supportSkill || "HP回復"}（T1 保留到反击残血或缺蓝再开）`,
-        purpose: "开局先保留支援舰技能，等第1轮接敌或第2回合集中续航！",
-        isShip: true
-      });
-    }
-    const breakers = all.filter(s => s.combat.wp.defDownPct >= 20 || s.unit.role === "支援").slice(0, 2);
-    const carries = all.filter(s => s.unit.role === "攻击").slice(0, 3);
-    const tanks = all.filter(s => s.unit.role === "耐久").slice(0, 2);
-
-    for (const c of carries.slice(0, 2)) {
-      if (/ハイスピード|EN|バースト/.test(pSkillsStr(c))) {
-        preSkills1.push({
-          actor: fmtActor(c, `${s1.includes(c) ? "1部隊" : "2部隊"}-${c.slotNum}番`),
-          skill: pSkillsStr(c),
-          purpose: "主C先开增益/省蓝，准备踩低血小怪触发 Chance Step 推进！",
-          isShip: false
-        });
-      }
-    }
-
-    const t1Actions = [];
-    let hand = 1;
-    for (const br of breakers) {
-      t1Actions.push({
-        order: `${hand++}手`,
-        actionType: "move_attack",
-        actor: fmtActor(br, `${s1.includes(br) ? "1部隊" : "2部隊"}-${br.slotNum}番`),
-        moveDir: "前压",
-        move: "利用最大射程白嫖前排精英或高血目标",
-        skills: pSkillsStr(br),
-        target: "前排高威胁目标 / BOSS（先上 Debuff）",
-        weapon: bestWpnDesc(br),
-        supportToggle: "OFF",
-        supportSetting: "上破防/易伤 Debuff 时先关队友援攻避免浪费主力再动次数",
-        result: br.combat.wp.defDownPct ? `挂上 防御-${br.combat.wp.defDownPct}% / 易伤，为主C铺平斩杀线` : "削血兼破盾"
-      });
-    }
-    for (const c of carries) {
-      t1Actions.push({
-        order: `${hand++}手`,
-        actionType: "move_attack",
-        actor: fmtActor(c, `${s1.includes(c) ? "1部隊" : "2部隊"}-${c.slotNum}番`),
-        moveDir: "突击",
-        move: "先秒残血/一击必杀小怪触发 CS 再动，第2动合击已挂破防的主目标",
-        skills: pSkillsStr(c),
-        target: "1动清杂刷CS → 2动集火已破防高血目标",
-        weapon: bestWpnDesc(c),
-        supportToggle: "ON",
-        supportSetting: "集火红光精英/BOSS时开启支援攻撃拉满联动爆发！",
-        result: "触发 CS 再动 ＋ 击破核心敌机"
-      });
-    }
-    for (const tk of tanks) {
-      t1Actions.push({
-        order: `${hand++}手`,
-        actionType: "move_attack",
-        actor: fmtActor(tk, `${s1.includes(tk) ? "1部隊" : "2部隊"}-${tk.slotNum}番`),
-        moveDir: "护卫",
-        move: "贴近主C身旁并站在敌方 BOSS/MAP 火力边界内",
-        skills: "フォースガード / 支援防御保留",
-        target: "安全射程补刀或原地待机开启支援防御",
-        weapon: bestWpnDesc(tk),
-        supportToggle: "ON",
-        result: `开启 ${tk.combat.pk.supDef || 1} 次支援防御保住主C反击存活`
-      });
-    }
-
-    const mechHint = minPlan.mechanics.length ? minPlan.mechanics.join("；") : "集中火力先拔除BOSS与援防机，注意走位勿多人同时站进敌方MAP武器范围。";
-
-    return [
-      {
-        turn: `Turn 1（按当前 100% 合法阵容自动编排 · ${minPlan.isHard ? "推荐可用前 2~3 主力少机速推！" : "双队破甲联动推进"}）`,
-        enPlan: `关键要点：${mechHint}`,
-        preSkills: preSkills1,
-        actions: t1Actions
-      },
-      {
-        turn: "Turn 2（支援舰回血/回蓝续航 ＋ 处理第 2 回合增援与残余精英）",
-        enPlan: "回合初先检查主C血量与EN：若接近半血或见底，立即开支援舰 HP回復 / EN回復！第2回合起全军收割残余并留意新刷增援位置。",
-        preSkills: sq2 && sq2.supporter ? [{
-          actor: `2部隊支援艦 ${sq2.supporter.name}`,
-          skill: sq2.supporter.supportSkill || "HP回復",
-          purpose: "1EP反击吃伤害后回满主力状态继续收割",
-          isShip: true
-        }] : [],
-        actions: carries.slice(0, 2).map((c, idx) => ({
-          order: `${idx + 1}手`,
-          actionType: "move_attack",
-          actor: fmtActor(c, `${s1.includes(c) ? "1部隊" : "2部隊"}-${c.slotNum}番`),
-          moveDir: "收割",
-          move: "先由支援机续上 1 轮破防/降攻，再由主力连动清场",
-          skills: "ロックオン / ENチャージ（按需补命中与蓝）",
-          target: "BOSS / Turn 2 增援高威胁单位",
-          weapon: bestWpnDesc(c),
-          supportToggle: "ON",
-          result: "压低 BOSS 血线至斩杀区间 / 清光增援"
-        }))
-      },
-      {
-        turn: "Turn 3（最终集火斩杀收尾 · 全员存活拿 COMPLETE）",
-        enPlan: "第 3 回合集中所有剩余 SP 技能（スウェー必闪 / アタックバースト）稳妥收尾，保证无人阵亡（全达成生存条件）。",
-        preSkills: [],
-        actions: carries.slice(0, 2).map((c, idx) => ({
-          order: `${idx + 1}手`,
-          actionType: "move_attack",
-          actor: fmtActor(c, `${s1.includes(c) ? "1部隊" : "2部隊"}-${c.slotNum}番`),
-          moveDir: "总攻",
-          move: "站位分散防反手MAP，集中全力击破最后目标",
-          skills: "全攻爆发（スウェー防反击暴毙）",
-          target: "残存 BOSS / 末机",
-          weapon: bestWpnDesc(c),
-          supportToggle: "ON",
-          result: "STAGE CLEAR / 达成通关！"
-        }))
-      }
-    ];
   }
 
   return {
@@ -4418,6 +4685,7 @@ window.SquadSubstitutionEngine = (function () {
     buildMinimalClearPlan,
     buildResourceUpgradePlan,
     synthesizeTurnScripts,
+    buildAutoDamageCalc,
     buildAiPromptFromPlan,
     buildDualAiPrompt
   };
@@ -4430,7 +4698,7 @@ window.INITIAL_GAME_DATA = {
   meta: {
     playerName: "指挥官",
     lastUpdated: "2026-12-25",
-    snapshotVersion: "2026-12-26-v29",
+    snapshotVersion: "2026-12-26-v30",
     unitBoxUsed: 1533,
     unitBoxMax: 1650,
     supporterBoxUsed: 42,
@@ -8513,7 +8781,8 @@ window.PlannerUpdater = (function () {
       `1. 严禁出现「工具人」「副手」「副坦」「某输出」等模糊词！必须先在 deployment 中把 1部隊(1番~5番) 与 2部隊(6番~10番) 全部 10 台具体机体 + 10 名具体驾驶员 + 具体 OPパーツ + 核心武装全部排死；后面 turnScripts 每一手都必须直接点名具体编位、机体名和机师名（如「10番 ザクウォーリア(ライブ仕様) / イザーク・ジュール」）。`,
       `2. 玩家玩的是【日文版】：攻略解说文字用简体中文，但所有游戏内专有名词——包括【ユニット名（机体名）、キャラクター名（驾驶员名）、サポーター名（支援舰名）、敵ユニット名、スキル名（如 スウェー / アタックバースト / ロックオン / レンジブースト / ハイスピード / MPアップ / クリティカルブースト / ENチャージ / ENセーブ）、武装名（必须用真实日文全名，如 全弾発射 / レールガン / 大口径メガ粒子砲 / 大型プラズマ砲 / ドラグーンシステム）、OPパーツ名、タグ名】——必须 100% 使用日文原名！绝不要用中文简称（不要写“强自/无正/脉冲/晓/命运/必闪”等）。`,
       `2b. 【绝不胡编 EX武装 & 机师技能铁律（违反直接废稿！）】：本游戏只有名称带「(EX)」的 UR 机体才拥有「EX武装」！任何 SSR / SSR_SP / ULT / SR 机体绝对没有「EX武装」，严禁对任何非(EX)机体写「EX武装」！必须严格引用上方 Box 中该机体的真实日文武装全名（若该机体暂未附带武装表，写明「最高威力射撃武装（非EX）」或「MAP兵器」，绝不编造 EX武装！）；同时每名机师的スキル必须严格取自上方 Box 中该机师真实持有的「技能:...」，绝不给没带 レンジブースト / スウェー 的机师胡编技能！`,
-      `3. damageCalc：列出关键敌人的实查 HP、回合时间分配预算、减防/易伤/爆发叠加倍率，以及每一手集火的分段伤害算术推演（写清合计多少万 ≥ 目标 HP 达成确杀）。`,
+      `3. damageCalc（严格区分 HARD 约5千防速推 vs EXPERT 约1.1万+高防机制！）：列出关键敌人的实查 HP/DEF/属性軽減（如 Iフィールド / PS装甲）与 支援防御×N 盾机数量；说明如何先拆光敌方支援防御再上 减防(取最高不叠加)×属性易伤(跨区乘算)×EX軽減無効 达成确杀。`,
+      `3b. 【支援攻撃/支援防御 真实射程与开关铁律】：① 只有使用非 MAP 单体武装且目标同时落在主攻手与支援机【minRange~maxRange】射程交集内才会触发支援攻撃（minRange≥2 贴脸 1 格无效，MAP 不能援攻）；② 若 BOSS 尚有敌方支援防御护卫，绝不让破防机先白白把 Debuff 打进盾机里，必须先拆盾/MAP绕盾/骗完次数；③ 我方耐久机只保周围护卫圈内单体攻击，敌方 MAP 兵器无视支援防御，绝不双机扎堆进敌 MAP！`,
       `4. 武装省素材分级（极其重要！）：本游戏绝不能让玩家把全队所有武装都升满！你必须在 deployment.weaponFocus、skipWeapons 与 lowWeaponFallback 中明确区分：【🔴 必须升满 LV5 的 1~2 个核心武装（写出具体日文武装名和为什么必满）】、【🟡 推荐升到 LV4 即可的武装】、以及【⚪ LV1 即可完全不用花素材的武装/机体（写入 skipWeapons 数组）】！`,
       `5. turnScripts（可视化战术卡 · 阶段0先交技能 + 方向步数 + 明确目标/援攻武装/击破结果 + EN与支援舰技能铁律）：`,
       `   - 【阶段0 preSkills（先不动、先集体开技能！）】：每回合开始时，把需要先原地触发的机师 Buff 技能（如为了给接下来支援攻撃增伤而先开的 アタックバースト / レンジブースト / ハイスピード / MPアップ / ENチャージ / ENセーブ）以及本回合要按的【サポータースキル（支援舰 HP回復 / EN回復）】全部放进该回合的 preSkills 数组！若回合中途需要某机仅原地交技能暂不移动，可输出 actionType: "skill_only" 独立卡片。`,
@@ -11257,7 +11526,8 @@ window.CloudSync = (function () {
             <div class="gf-name" title="${s.unit.name}">${s.unit.name}</div>
             <div class="gf-mini-badges">
               ${roleBadge(s.unit.role)}
-              <span class="wpn-pill">射${s.combat.effRange}</span>
+              <span class="wpn-pill" title="非MAP援攻有效射程/最大射程">援射${s.combat.effMinRange}-${s.combat.effSupMax}${s.combat.effRange > s.combat.effSupMax ? `/M${s.combat.effRange}` : ""}</span>
+              ${s.combat.terrainRank === "△" ? `<span class="wpn-pill" style="background:rgba(239,68,68,.2);color:#fca5a5;">地形△</span>` : ""}
               ${s.combat.wp.debuffBadges.slice(0, 1).map(b => `<span class="wpn-pill debuff">${b}</span>`).join("")}
             </div>
             ${isDev && s.unit.catalogId ? `<button type="button" class="btn btn-xs btn-primary" style="font-size:9.5px; padding:2px 5px; margin-top:2px;" data-claim-catalog-unit="${s.unit.catalogId}">✅ 已有入库</button>` : ""}
@@ -11676,11 +11946,16 @@ window.CloudSync = (function () {
     }
     const parityOk = parityDiff === 0 && lockConflicts.length === 0;
 
+    const autoCalcs = (!st.damageCalc || !st.damageCalc.length) && eng && eng.buildAutoDamageCalc
+      ? eng.buildAutoDamageCalc(state, st, dual)
+      : [];
+    const shownCalcs = (st.damageCalc && st.damageCalc.length) ? st.damageCalc : autoCalcs;
+
     const step3Html = `
-      ${st.damageCalc && st.damageCalc.length ? `
+      ${shownCalcs && shownCalcs.length ? `
         <div class="calc-box">
-          <strong style="font-size:13.5px; color:#7dd3fc;">📐 伤害与斩杀线算术推演</strong>
-          <ul>${st.damageCalc.map(c => `<li>${c}</li>`).join("")}</ul>
+          <strong style="font-size:13.5px; color:#7dd3fc;">📐 伤害、敌防与支援范围算术推演（${st.diff || "EXPERT"}）</strong>
+          <ul>${shownCalcs.map(c => `<li>${c}</li>`).join("")}</ul>
         </div>
       ` : ""}
       ${st.missions && st.missions.length ? `
