@@ -4430,7 +4430,7 @@ window.INITIAL_GAME_DATA = {
   meta: {
     playerName: "指挥官",
     lastUpdated: "2026-12-25",
-    snapshotVersion: "2026-12-25-v28",
+    snapshotVersion: "2026-12-26-v29",
     unitBoxUsed: 1533,
     unitBoxMax: 1650,
     supporterBoxUsed: 42,
@@ -9499,12 +9499,32 @@ window.CloudSync = (function () {
 
       const data = await res.json();
       const fileObj = data.files && data.files[GIST_FILENAME];
-      if (!fileObj || !fileObj.content) {
+      if (!fileObj || (!fileObj.content && !fileObj.raw_url)) {
         emitStatus("error", "☁️ 云存档为空");
         throw new Error("云端 Gist 中未找到存档文件。");
       }
 
-      const remoteState = JSON.parse(fileObj.content);
+      let rawContent = fileObj.content || "";
+      if (fileObj.truncated && fileObj.raw_url) {
+        const rawRes = await fetch(fileObj.raw_url, { cache: "no-store" });
+        if (!rawRes.ok) {
+          throw new Error(`云端完整存档拉取失败 (${rawRes.status})`);
+        }
+        rawContent = await rawRes.text();
+      }
+      let remoteState;
+      try {
+        remoteState = JSON.parse(rawContent);
+      } catch (parseErr) {
+        if (fileObj.raw_url) {
+          const rawRes = await fetch(fileObj.raw_url, { cache: "no-store" });
+          if (!rawRes.ok) throw parseErr;
+          remoteState = JSON.parse(await rawRes.text());
+        } else {
+          throw parseErr;
+        }
+      }
+      window.__cloudBootPullBlocked = false;
       const remoteTs = Number(remoteState._cloudUpdatedAt || Date.parse(data.updated_at) || 0);
       const localTs = getLocalUpdatedTs();
 
@@ -9524,11 +9544,11 @@ window.CloudSync = (function () {
     }
   }
 
-  // 每次本地修改后防抖 2.5 秒自动静默上传
+  // 每次本地修改后防抖 2.5 秒自动静默上传（若启动拉取曾失败，禁止静默覆盖云端新档）
   function scheduleAutoPush(state) {
     const cfg = getConfig();
     setLocalUpdatedTs(Date.now());
-    if (!cfg.token || !cfg.gistId || !cfg.autoSync) return;
+    if (!cfg.token || !cfg.gistId || !cfg.autoSync || window.__cloudBootPullBlocked) return;
     clearTimeout(pushTimer);
     emitStatus("syncing", "☁️ 等待自动上传...");
     pushTimer = setTimeout(() => {
@@ -14436,6 +14456,7 @@ window.CloudSync = (function () {
     document.getElementById("btn-cloud-push").addEventListener("click", async () => {
       try {
         await window.CloudSync.pushState(state);
+        window.__cloudBootPullBlocked = false;
         refreshCloudModalUI();
         showToast("☁️ 已手动上传最新进度到云端！");
       } catch (err) { showErrorModal(err, { title: "⚠️ 上传云存档失败" }); }
@@ -14485,7 +14506,9 @@ window.CloudSync = (function () {
           needsPostBootCloudPush = false;
           saveState(false);
         }
-      }).catch(() => {});
+      }).catch(() => {
+        window.__cloudBootPullBlocked = true;
+      });
     } else if (needsPostBootCloudPush) {
       needsPostBootCloudPush = false;
       saveState(true);
