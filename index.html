@@ -2874,11 +2874,22 @@ window.SquadSubstitutionEngine = (function () {
       const eff = String(w.effect || "");
       const isMap = Boolean(w.isMap || w.type === "MAP" || /MAP/i.test(w.name || ""));
       let maxR = 4;
+      let cleanRange = isMap ? "MAP" : String(w.range || "");
+      let power = Number(w.power || 0);
       if (isMap) {
         maxR = 0;
       } else {
-        const nums = String(w.range || "").match(/\d+/g);
-        if (nums && nums.length) maxR = Math.max(...nums.map(Number));
+        const nums = cleanRange.match(/\d+/g);
+        if (nums && nums.length) {
+          const parsedMax = Math.max(...nums.map(Number));
+          if (parsedMax > 10) {
+            if (power > 0 && power < 500 && parsedMax >= 1000) power = parsedMax;
+            maxR = 4;
+            cleanRange = "1-4";
+          } else {
+            maxR = Math.max(1, parsedMax);
+          }
+        }
       }
       const debuffs = [];
       if (eff && eff !== "ー") {
@@ -2889,9 +2900,9 @@ window.SquadSubstitutionEngine = (function () {
         name: w.name || "",
         type: w.type || "",
         attr: w.attr || "ビーム",
-        range: isMap ? "MAP" : (w.range || `1-${maxR}`),
+        range: isMap ? "MAP" : (cleanRange || `1-${maxR}`),
         maxRange: maxR,
-        power: Number(w.power || 0),
+        power,
         en: Number(w.en || 0),
         effect: eff,
         debuffs
@@ -3240,8 +3251,13 @@ window.SquadSubstitutionEngine = (function () {
   function parseWeaponRangeSpan(w) {
     const rStr = String((w && w.range) || "");
     const m = rStr.match(/(\d+)\s*[-~〜]\s*(\d+)/);
-    if (m) return { minR: Number(m[1]), maxR: Number(m[2]) };
-    const maxR = Number((w && w.maxRange) || 0) || 4;
+    if (m) {
+      const minR = Math.min(10, Math.max(1, Number(m[1])));
+      const maxR = Number(m[2]) > 10 ? 4 : Math.max(minR, Number(m[2]));
+      return { minR, maxR };
+    }
+    const rawMax = Number((w && w.maxRange) || 0);
+    const maxR = (rawMax > 0 && rawMax <= 10) ? rawMax : 4;
     return { minR: maxR >= 4 ? 2 : 1, maxR };
   }
 
@@ -3273,13 +3289,14 @@ window.SquadSubstitutionEngine = (function () {
         const isMap = w.range === "MAP" || w.isMap || /MAP/.test(String(w.name || ""));
         if (isMap) hasMap = true;
         const span = parseWeaponRangeSpan(w);
-        if ((w.maxRange || span.maxR) > maxRange) maxRange = w.maxRange || span.maxR;
+        const wMax = (w.maxRange && w.maxRange <= 10) ? w.maxRange : span.maxR;
+        if (wMax > maxRange) maxRange = wMax;
         // 支援攻撃只能由非 MAP 单体武装发动！
         if (!isMap) {
           if (span.maxR > supMaxRange) supMaxRange = span.maxR;
           if (span.minR < supMinRange) supMinRange = span.minR;
         }
-        if (/軽減無効|防御.*無視|絶対命中/.test(`${w.eff || ""} ${w.effect || ""} ${(w.debuffs || []).join(" ")}`)) {
+        if (/軽減無効|防御.*無視/.test(`${w.eff || ""} ${w.effect || ""} ${(w.debuffs || []).join(" ")}`)) {
           hasExIgnoreShield = true;
         }
         if (!isMap && (w.power || 0) > bestPower) {
@@ -4698,7 +4715,7 @@ window.INITIAL_GAME_DATA = {
   meta: {
     playerName: "指挥官",
     lastUpdated: "2026-12-25",
-    snapshotVersion: "2026-12-26-v30",
+    snapshotVersion: "2026-12-26-v31",
     unitBoxUsed: 1533,
     unitBoxMax: 1650,
     supporterBoxUsed: 42,
